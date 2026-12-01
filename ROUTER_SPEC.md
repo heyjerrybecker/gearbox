@@ -16,3 +16,5 @@
 **Rule:** Every `Scotty→C-Suite→sub` delegation: harness checks task class + complexity (1-5) + headroom vs matrix; defaults to GLM:low/Flash:low, escalates to Sol/Opus:med only if complexity≥4 AND headroom>10% AND Harness² probe shows ≥ parity at ≤50% cost. Logs model, provider, LoE, reason, cost to MLflow hermes-budget-trends. Unknown ≠ zero.
 
 *Locked 2026-12-01 — single source for all fan-out*
+
+**LFM2 Addendum (2026-12-01 bench 75a3a4ee):** `LFM2-1.2B` proven as *narrow PM triage delegate* under Kirk (`rank 5/0.95` win) — not yet router. Run on `DeepSeek:low` fallback for `model+LoE` and `GLM:low` for `P(relevant)` until calibrated. Logged $0 local cost.
