@@ -1,0 +1,72 @@
+{
+  "harness": "hermes-personal-os",
+  "owner": "data (#2 Continuous Improvement)",
+  "purpose": "Log every routed task (Normal/Budget) + AIR Hub spend to MLflow for trend learning",
+  "mlflow": {
+    "tracking_uri": "/Users/jbecker/.gaia/mlflow/mlflow.db",
+    "experiment": "hermes-budget-trends",
+    "log_structure": {
+      "run_per_task": {
+        "params": [
+          "agent_id",
+          "mode",
+          "model",
+          "provider",
+          "task_class"
+        ],
+        "metrics": [
+          "cost_usd",
+          "latency_ms",
+          "quality_score",
+          "budget_pct"
+        ],
+        "tags": [
+          "budget_mode_active",
+          "days_left"
+        ]
+      },
+      "weekly_rollup": {
+        "params": [
+          "week"
+        ],
+        "metrics": [
+          "avg_cost_per_task",
+          "budget_burn_rate",
+          "efficacy_retention"
+        ]
+      }
+    }
+  },
+  "air_hub": {
+    "source": "GET /api/v1/ai/budget (mtd_spend) + /api/v1/ai/openai/my-activity (spend_cents) + my-activity/chatgpt-enterprise",
+    "poll_cadence": "12min (TTL 15m), gated by #2",
+    "never_log": [
+      "Bearer token value",
+      "cost_center PII"
+    ],
+    "current_verified": "2026-11-25T20:19:30Z mtd_spend $550.93, today $1.63, 6 days left"
+  },
+  "trend_learning": {
+    "goal": "Predict burn so #2 can recommend mode switches before 90/95% triggers, eventually never hit $595 cap",
+    "inputs": [
+      "daily budget burn from AIR",
+      "per-agent cost from routing table estimates",
+      "quality scores from Gaia patterns"
+    ],
+    "output": "Next-month Normal seed that starts optimized"
+  },
+  "created_at": "2026-11-25T20:21:56.005395+00:00",
+  "gaia_latest_scan": {
+    "at": "2026-11-25T20:46:43Z",
+    "gitlab": "green - skills-hub + 4 more",
+    "linear": "stub awaiting oauth",
+    "air": "verified 550.93 but token expired - re-mint needed from browser",
+    "mlflow": "hermes-budget-trends run logged"
+  },
+  "dual_meter": {
+    "air_mtd": 550.93,
+    "enmaas_mtd": 28.9,
+    "combined": 579.83,
+    "savings_ratio": 0.916
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-01T13:03:10.400941+00:00",
+  "currency": "USD",
+  "reporting_month": "2026-11",
+  "planning_timezone": "America/New_York",
+  "provider_billing_cycles_verified": false,
+  "source": "Jerry update 2026-12-01: total AI budget $450/month (down from $600), reset today",
+  "source_report_date": "2026-11-25",
+  "verification": "user_reported",
+  "total_monthly_limit_usd": "450.00",
+  "workforce_monthly_limit_usd": "500.00",
+  "workforce_limit_is_within_total": true,
+  "total_spent_usd": "0.00",
+  "workforce_spent_usd": null,
+  "pending_unreported_charges_usd": "EnMaaS $26.15 is informational estimate, not in AIR total - may be pending if EnMaaS bills separately",
+  "reported_overall_headroom_usd": "450.00",
+  "available_workforce_budget_usd": null,
+  "headroom_limit": "Before pending/unreported charges; not a guaranteed spendable balance",
+  "offer_threshold_percent": [
+    80,
+    90,
+    95
+  ],
+  "ceiling_action": "stop_new_paid",
+  "model_change_mode": "offer_then_confirm",
+  "approved_model_switch": {
+    "profile": "data (#2 Continuous Improvement)",
+    "from": "gpt-6.1-sol via enmaas-responses ($2/$10)",
+    "to": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat ($0.22-0.30/$0.66-1.20)",
+    "reason": "Budget mode at 91.8% ($550.93/$600, $44.07 to $595 cap, 6 days left) - #2 flagged Sol 6.1, Jerry approved budget switch until month reset",
+    "tradeoff": "DeepSeek 90.6 Terminal-Bench vs Sol strong agentic - adequate for meter polling, ~7x cheaper",
+    "revert_on": "2026-12-01",
+    "backup": "/tmp/data-config-backup-1795639922.yaml",
+    "batch_budget_mode": {
+      "applied_at": "2026-11-30T17:03:19.485314+00:00",
+      "profiles": [
+        "root(Iris)=glm-5-3",
+        "picard=DeepSeek",
+        "obrien=DeepSeek",
+        "worf=glm-5-3",
+        "uhura=DeepSeek",
+        "tribble=DeepSeek",
+        "scotty-cto=glm-5-3",
+        "data=DeepSeek"
+      ],
+      "excluded_pin": "scotty=Muse-Spark-Open",
+      "trigger": "combined $579.83/$600 (96.6%, $15.17 to $595 cap, 6 days left) + AIR stale sync",
+      "policy": "offer_then_confirm - future swaps via #2 recommendation, Jerry approves full-batch swap; individual upgrades Jerry handles himself",
+      "revert_on": "2026-12-01",
+      "backups": "/tmp/*-config-backup-1796058157.yaml + /tmp/root + /tmp/data 1795639922"
+    }
+  },
+  "automatic_billing_sync": false,
+  "automatic_budget_enforcement": false,
+  "policy_application": "Agent instructions; offline classifier is a helper, not an intercepting billing gateway",
+  "current_report_classification": {
+    "level": "normal",
+    "action": "fresh budget \u2014 normal defaults should be cost-efficient",
+    "remaining_total_usd": "450.00",
+    "remaining_team_usd": null,
+    "available_usd": null,
+    "team_coverage": "unknown",
+    "model_change_requires_jerry_confirmation": true,
+    "automatic_model_change": false,
+    "basis": "Live AIR Hub verified; 91.8% of $600 limit - budget mode triggers apply"
+  },
+  "reservation_assumption_for_classification": "No reservations supplied; actual unsettled charges remain unknown",
+  "do_not_raise_tighter_existing_caps": true,
+  "model_pins": {
+    "scotty": {
+      "model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "provider": "enmaas-chat",
+      "budget_switch_eligible": false,
+      "reason": "Jerry explicitly requires Scotty Orchestrator to keep his existing model",
+      "rule_revision_requires": "Jerry explicitly revises the orchestrator pin",
+      "confirmed_on": "2026-11-25"
+    }
+  },
+  "authorized_cap_usd": "450.00",
+  "remaining_authorized_headroom_usd": "450.00",
+  "air_hub_verified": true,
+  "air_hub_url": "https://air-hub-733987688013.us-east4.run.app",
+  "live_probe": {
+    "endpoint": "/api/v1/ai/budget",
+    "http_status": 200,
+    "mtd_spend": 550.93,
+    "today_spend": 1.63,
+    "days_left": 6,
+    "today_pct": 0,
+    "monthly_budget": 0,
+    "checked_at": "2026-11-25T20:20:20.557448+00:00",
+    "openai_activity": {
+      "spend_cents": 102937,
+      "days": []
+    },
+    "chatgpt_enterprise": {
+      "coverage": "partial",
+      "complete_through": "2026-10-29",
+      "last_sync": "2026-11-18T16:28:56Z"
+    }
+  },
+  "budget_mode": "active",
+  "enmaas_live": {
+    "note": "EnMaaS quota still 7000 but team cap now 450, spend resets per d['month_ends'] 2026-12-01"
+  },
+  "combined_estimate_usd": 579.83,
+  "headroom_to_595": 15.17
+}

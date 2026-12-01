@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "description": "Normal vs Budget routing. Scotty exempt (pinned). Budget mode triggers at 80/90/95% via #2 recommendations.",
+  "generated_at": "2026-11-25T20:21:25.798063+00:00",
+  "normal": {
+    "_note": "Higher capability defaults - using your selector's 6.1 Sol family",
+    "default (Iris CXO)": "gpt-6.1-sol via enmaas-responses",
+    "picard (Kirk - Product Manager)": "gpt-6.1-sol via enmaas-responses",
+    "obrien (O'Brien Scrum)": "gpt-6-luna via enmaas-responses",
+    "worf (CISO)": "gpt-6.1-sol via enmaas-responses",
+    "uhura (Comms)": "gpt-6-luna via enmaas-responses",
+    "scotty-cto (CTO)": "gpt-6.1-sol via enmaas-responses",
+    "tribble (Roster)": "gpt-6-luna via enmaas-responses",
+    "data (#2 Continuous Improvement)": "gpt-6-luna via enmaas-responses - will poll AIR Hub"
+  },
+  "budget": {
+    "_note": "#2 proposes these at 80/90/95%, revert on month reset",
+    "default (Iris CXO)": "rits/zai-org/glm-5-3 via enmaas-chat",
+    "picard (Kirk)": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat",
+    "obrien (O'Brien)": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat",
+    "worf (CISO)": "rits/zai-org/glm-5-3 via enmaas-chat",
+    "uhura": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat",
+    "scotty-cto": "rits/zai-org/glm-5-3 via enmaas-chat",
+    "tribble": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat",
+    "data (#2)": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat (for cheap metering)"
+  },
+  "cost_reference": "See enmaas-model-routing-table.md pricing caveat - public list only, EnMaaS billing may differ",
+  "pin": {
+    "scotty": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4 via enmaas-chat - never budget-swapped"
+  },
+  "locked_at": "2026-11-25T20:21:25.798063+00:00",
+  "locked_by": "Jerry - YES, PLEASE! - Nov 25 live verified",
+  "scotty_pin": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4 via enmaas-chat - NEVER swapped",
+  "model_loe_matrix": {
+    "source_of_truth": "MLflow hermes-budget-trends bench d50aecea504d40189e07409d19ae5eae ($0.0017 for 12 runs, 2026-11-30)",
+    "updated": "2026-11-30T20:10:18Z",
+    "policy": "#2 assigns model+effort, Harness\u00b2 refines \u2014 update as new models roll out",
+    "matrix": {
+      "pm_triage": {
+        "winner": "DeepSeek:low ($0.0001, 1.5s) \u2014 GLM:low only if nuance",
+        "alternates": [
+          "DeepSeek:medium",
+          "gpt-6-luna:low"
+        ]
+      },
+      "ops_summary": {
+        "winner": "GLM-5-3:low ($0.0003, 3.0s bullet-perfect)",
+        "alternates": [
+          "DeepSeek:low",
+          "gpt-6-luna:low"
+        ]
+      },
+      "sec_check": {
+        "winner": "GLM-5-3:low ($0.0004 YES with reason) \u2014 most reliable for secrets",
+        "alternates": [
+          "gpt-6-luna:low"
+        ]
+      }
+    },
+    "caps": {
+      "per_run_max_usd": 0.08,
+      "total_bench_cost": 0.0017,
+      "budget_ceiling": "$595 cap held"
+    }
+  }
+}
