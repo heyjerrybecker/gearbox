@@ -1,14 +1,48 @@
 {
   "version": "1.0",
   "defaults": {
-    "scotty": {"id": "scotty", "display": "Scotty", "role": "CoS Orchestrator"},
-    "kirk": {"id": "picard", "display": "Kirk", "role": "Product"},
-    "iris": {"id": "default", "display": "Iris", "role": "UX"},
-    "worf": {"id": "worf", "display": "Worf", "role": "Security"},
-    "obrien": {"id": "obrien", "display": "O'Brien", "role": "Scrum"},
-    "uhura": {"id": "uhura", "display": "Uhura", "role": "Comms"},
-    "tribble": {"id": "tribble", "display": "Tribble", "role": "Roster"},
-    "data": {"id": "data", "display": "#2", "role": "Improvement"}
+    "scotty": {
+      "id": "scotty",
+      "display": "Pike",
+      "role": "CoS Orchestrator",
+      "note": "Pike = Main CoS Orchestrator (renamed from Scotty to avoid confusion with Scotty CTO)"
+    },
+    "kirk": {
+      "id": "picard",
+      "display": "Kirk",
+      "role": "Product"
+    },
+    "iris": {
+      "id": "default",
+      "display": "Troi",
+      "role": "UX",
+      "note": "CXO default is Troi (was Iris)"
+    },
+    "worf": {
+      "id": "worf",
+      "display": "Worf",
+      "role": "Security"
+    },
+    "obrien": {
+      "id": "obrien",
+      "display": "O'Brien",
+      "role": "Scrum"
+    },
+    "uhura": {
+      "id": "uhura",
+      "display": "Uhura",
+      "role": "Comms"
+    },
+    "tribble": {
+      "id": "tribble",
+      "display": "Tribble",
+      "role": "Roster"
+    },
+    "data": {
+      "id": "data",
+      "display": "#2",
+      "role": "Improvement"
+    }
   },
-  "name_propagation_rule": "All SOUL.md references must use {{display}} variables — rerender all templates when any display name changes (e.g., #2 → Devin must update every file mentioning Data/#2)"
+  "name_propagation_rule": "All SOUL.md references must use {{display}} variables \u2014 rerender all templates when any display name changes (e.g., #2 \u2192 Devin must update every file mentioning Data/#2)"
 }
