@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "defaults": {
+    "scotty": {"id": "scotty", "display": "Scotty", "role": "CoS Orchestrator"},
+    "kirk": {"id": "picard", "display": "Kirk", "role": "Product"},
+    "iris": {"id": "default", "display": "Iris", "role": "UX"},
+    "worf": {"id": "worf", "display": "Worf", "role": "Security"},
+    "obrien": {"id": "obrien", "display": "O'Brien", "role": "Scrum"},
+    "uhura": {"id": "uhura", "display": "Uhura", "role": "Comms"},
+    "tribble": {"id": "tribble", "display": "Tribble", "role": "Roster"},
+    "data": {"id": "data", "display": "#2", "role": "Improvement"}
+  },
+  "name_propagation_rule": "All SOUL.md references must use {{display}} variables — rerender all templates when any display name changes (e.g., #2 → Devin must update every file mentioning Data/#2)"
+}
