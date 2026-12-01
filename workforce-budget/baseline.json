@@ -8,8 +8,8 @@
   "source": "Jerry update 2026-12-01: total AI budget $450/month (down from $600), reset today",
   "source_report_date": "2026-11-25",
   "verification": "user_reported",
-  "total_monthly_limit_usd": "450.00",
-  "workforce_monthly_limit_usd": "500.00",
+  "total_monthly_limit_usd": "300.00",
+  "workforce_monthly_limit_usd": "300.00",
   "workforce_limit_is_within_total": true,
   "total_spent_usd": "0.00",
   "workforce_spent_usd": null,
@@ -105,5 +105,6 @@
     "note": "EnMaaS quota still 7000 but team cap now 450, spend resets per d['month_ends'] 2026-12-01"
   },
   "combined_estimate_usd": 579.83,
-  "headroom_to_595": 15.17
+  "headroom_to_595": 15.17,
+  "notes": "Default $300 for most Red Hatters; Jerry override to $450 via install.sh prompt"
 }
