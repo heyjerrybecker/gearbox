@@ -63,3 +63,7 @@
 
 ## Reporting
 #2 posts a status after each milestone: done / blocked / spend so far. Blockers go to Scotty, decisions go to Jerry.
+**Report back with `message_agent` to Scotty, not by posting in your own thread.** Thread posts made after the first reply never reach Scotty.
+
+## M1.2 resolution (Jerry chose option c, 2026-12-02)
+`catalog_refresh.py` reads the key from the environment first, then falls back to the macOS keychain (`enmaas-anthropic-api-key`, then `enmaas-api-key`). No key is passed into cron and nothing new is stored. `GEARBOX_NO_KEYCHAIN=1` turns the fallback off in tests. 16/16 tests pass. A real cron run of `8e9a16f55204` refreshed the catalog: 40 models, both wires 200.
