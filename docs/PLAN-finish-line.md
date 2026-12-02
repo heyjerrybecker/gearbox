@@ -21,6 +21,20 @@
 
 ---
 
+## Decisions (Jerry, 2026-12-02)
+- **Source of truth:** `~/.hermes/workforce-budget/` is the live copy. The repo `workforce-budget/` is the public template. Live → template sync is deliberate, never automatic.
+- **Security gate:** Worf, running GLM 5.3 via `enmaas-chat`.
+- **#2's delegation routes (M0):** `cheap_worker` (DeepSeek V4.1 Flash) and `standard_worker` (GLM 5.3). No frontier route; frontier use goes to Jerry.
+
+## M0 — give #2 a model ladder ✅
+`profiles/data/config.yaml` gained `cheap_worker` + `standard_worker` routes (backup `config.yaml.bak-M0-20261202T175321Z`; roll back by copying it back). Both routes live-probed OK.
+
+## Known substitutions
+- No test harness exists in the repo: M3.1 builds one from scratch (`node --test`, no dependencies).
+- MLflow isn't reachable from #2's profile yet: log to a JSONL ledger at `~/.hermes/workforce-budget/ledger.jsonl` and backfill to MLflow later.
+- Validated LoE is `low`. Use `medium` only for M2.2 (the config-writing script).
+- The M2.3 test target is `claude-sonnet-5-5`, not `claude-sonnet-5`.
+
 ## M1 — #2 can see everything (shared live catalog)
 
 | Task | Owner | Model + LoE (from matrix) | Acceptance criteria |
