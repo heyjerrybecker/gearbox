@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Normal vs Budget routing. Scotty exempt (pinned). Budget mode triggers at 80/90/95% via #2 recommendations.",
+  "description": "Gearbox routing with enmaas-anthropic dynamic catalog. Defaults stay low-cost cost-efficient; #2 can see full suite and change any agent (except Scotty) to best-fit model+LoE per task. Jerry retains manual /model dial.",
   "generated_at": "2026-11-25T20:21:25.798063+00:00",
   "normal": {
     "_note": "Higher capability defaults - using your selector's 6.1 Sol family",
@@ -26,7 +26,8 @@
   },
   "cost_reference": "See enmaas-model-routing-table.md pricing caveat - public list only, EnMaaS billing may differ",
   "pin": {
-    "scotty": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4 via enmaas-chat - never budget-swapped"
+    "scotty": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4 via enmaas-chat - never budget-swapped",
+    "scotty_note": "Scotty Orchestrator is pinned to rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4 via enmaas-chat \u2014 never budget-swapped, even though enmaas-anthropic is now available. Only Jerry can revise this pin."
   },
   "locked_at": "2026-11-25T20:21:25.798063+00:00",
   "locked_by": "Jerry - YES, PLEASE! - Nov 25 live verified",
@@ -62,5 +63,13 @@
       "total_bench_cost": 0.0017,
       "budget_ceiling": "$595 cap held"
     }
-  }
+  },
+  "providers": {
+    "enmaas-anthropic": "Dynamic catalog via EnMaaS Messages API \u2014 no hardcoded list, always live (haiku/sonnet/opus 4.5-5.5 + open-weights). Browse interactively with `hermes model` in a terminal.",
+    "enmaas-chat": "Open-weights (Muse Spark Open, GLM 5.3, DeepSeek Flash)",
+    "enmaas-responses": "GPT family (6.1 Sol, Luna) + Gemini",
+    "anthropic-direct": "Optional fallback if EnMaaS unavailable"
+  },
+  "how_to_use": "Inside any agent session: /model enmaas-anthropic:claude-opus-5-5  or  /model enmaas-anthropic:claude-sonnet-5  \u2014 full catalog is live. Run `hermes model` outside a session for picker.",
+  "per_profile_secrets": "Each profile has its own profiles/<name>/.env with its own copy of the EnMaaS key (Hermes scopes per-profile, no global share) \u2014 same static key as Scotty's, chmod 600, never commit."
 }
