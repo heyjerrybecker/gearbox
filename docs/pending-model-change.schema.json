@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/heyjerrybecker/gearbox/docs/pending-model-change.schema.json",
+  "title": "Pending model change",
+  "description": "A proposed model/LoE change for one teammate profile. Produced by #2 (router/selector), consumed by scripts/apply_model_change.py. Nothing is applied on the strength of this file alone: down-changes may auto-apply, up-changes need Jerry's approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent",
+    "current",
+    "proposed",
+    "direction",
+    "task",
+    "reason",
+    "est_cost_delta_usd",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "UUID for this proposal; used as the ledger key and rollback handle."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO8601 UTC, e.g. 2026-12-02T19:40:00Z"
+    },
+    "requested_by": {
+      "type": "string",
+      "description": "Who produced the proposal. Expected 'data' (#2).",
+      "default": "data"
+    },
+    "agent": {
+      "type": "string",
+      "description": "Target profile id. NEVER the orchestrator (scotty) or any of its reserved aliases.",
+      "not": {
+        "enum": [
+          "scotty",
+          "pike",
+          "scotty-orchestrator",
+          "orchestrator"
+        ]
+      },
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "current": {
+      "$ref": "#/definitions/route"
+    },
+    "proposed": {
+      "$ref": "#/definitions/route"
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["up", "down"],
+      "description": "'down' means provably cheaper on BOTH input and output list price, with a known price basis. Everything else is 'up' and needs approval. There is deliberately no 'lateral' value: a same-price switch to a different provider is an approval event, not a free action."
+    },
+    "task": {
+      "type": "string",
+      "minLength": 8,
+      "description": "The task class or concrete job the change is for, e.g. 'ops_summary' or 'M2.2 config-writer build'."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Why this change. Must cite evidence, not branding: measured bench result, failure cause, or explicit capability gap."
+    },
+    "est_cost_delta_usd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["per_task", "basis"],
+      "properties": {
+        "per_task": {
+          "type": "number",
+          "description": "Estimated USD change per task. Negative = cheaper. Use 0 with basis 'unknown' when neither side is priced; never guess a number."
+        },
+        "basis": {
+          "type": "string",
+          "enum": ["measured", "list_price", "estimated", "unknown"],
+          "description": "Provable provenance. 'measured' = ran on our harness. 'list_price' = published per-1M price. 'unknown' = at least one side is unpriced; the delta must then be 0 and approval is mandatory."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "pending_approval", "approved", "applied", "rejected", "rolled_back"],
+      "default": "draft"
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at"],
+      "properties": {
+        "approved_by": {
+          "type": "string",
+          "description": "Human approver. Must be 'jerry' for up-changes."
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "Required before applying any direction:'up' change. Null or absent for down-changes."
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config_backup_path"],
+      "properties": {
+        "config_backup_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Absolute path to the byte-exact copy of the target's config.yaml taken before any edit."
+        },
+        "verified_restore": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "bench_run": {"type": "string"},
+        "tests": {"type": "string"},
+        "catalog_generated_at": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"direction": {"const": "up"}},
+        "required": ["direction"]
+      },
+      "then": {
+        "required": ["approval"],
+        "properties": {"approval": {"type": "object"}},
+        "description": "An up-change cannot be valid without a recorded approval object."
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "est_cost_delta_usd": {
+            "properties": {"basis": {"const": "unknown"}},
+            "required": ["basis"]
+          }
+        },
+        "required": ["est_cost_delta_usd"]
+      },
+      "then": {
+        "properties": {
+          "est_cost_delta_usd": {
+            "properties": {"per_task": {"const": 0}}
+          }
+        },
+        "description": "An unknown price basis forbids inventing a delta number."
+      }
+    }
+  ],
+  "definitions": {
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Hermes provider key, e.g. enmaas-chat, enmaas-anthropic, enmaas-responses."
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Model id exactly as returned by the live catalog, e.g. rits/zai-org/glm-5-3."
+        },
+        "reasoning_effort": {
+          "type": ["string", "null"],
+          "enum": ["low", "medium", "high", null],
+          "description": "LoE for this route. Null when the model does not publish effort support (see live-catalog.json loe_support)."
+        },
+        "price_usd_per_mtok": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "in": {"type": ["number", "null"]},
+            "out": {"type": ["number", "null"]}
+          }
+        }
+      }
+    }
+  }
+}
