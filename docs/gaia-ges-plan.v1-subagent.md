@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-12-04 (D0, Jerry commit `6900dff`):** `docs/gaia-ges-plan.md` (Kirk v2) is canonical. This v1 is preserved for the salvage record — see the canonical plan's Addendum A for what was folded vs declined.
+
 # Gaia Generative Experience Service (GES) — Product Plan
 
 **Author:** Kirk (picard), Product Manager

@@ -1,7 +1,7 @@
 # Gaia Generative Experience Service (GES) — Build Plan (Kirk v2)
 
 **Author:** Kirk (Product) · **Input:** `docs/gaia-ges-brief.md`
-**Status:** DRAFT — not committed, not handed off.
+**Status:** COMMITTED (Jerry, gearbox `6900dff`) — canonical per D0; build authorized per D1. G0 consolidation addenda A/B appended 2026-12-04; body otherwise unchanged.
 **Relationship to `docs/gaia-ges-plan.md`:** that file already existed (untracked, authored by a `glm-5-3` PM subagent) when I went to write. I did not overwrite it. This v2 adds what the brief asked for and v1 lacks: per-phase $ caps, negative-test acceptance, the two-client ownership proof design, L1→L3 entry criteria, Tribble wiring, and a mapping onto the existing Gaia backlog. Someone should merge the two (**D0**).
 **LoE/model package:** #2's routing package was not received. Caps and sizes below are my proposals for #2 to replace.
 
@@ -124,3 +124,47 @@ R1 displacing containment (#132/#198/#227 audit) — P5 external exposure is gat
 
 ## §11 Handoff status
 Not committed or pushed (the gearbox tree has unrelated modified files). **Not handed to the Gaia Orchestrator:** the brief's preconditions were #2's routing package (not received) and the orchestrator existing ([?]). I asked Tribble for nothing.
+
+---
+
+## Addendum A (2026-12-04) — G0 consolidation: salvage from v1
+
+*Added by Gearbox Project Orchestrator (G0, kanban `t_4b02a93d`). The body above is Jerry's committed `6900dff` text, unchanged except the Status line. Naming note: the header's self-references to `docs/gaia-ges-plan.md` mean the pre-merge v1 draft, now preserved as `docs/gaia-ges-plan.v1-subagent.md` (superseded; one-line header added there).*
+
+**Folded from v1 (unique to v1 and still valuable):**
+
+1. **R8 — composition-memory poisoning / degenerate reuse** (v1 §5): learned compositions in the P3 composition ledger must pass a quality gate before reuse; degenerate-reuse detection is owned by P3 QA. Was absent from §9.
+2. **R9 — schema churn** (v1 §5): the Experience Contract will want to evolve after P1 — version the contract from day one; P0 must treat `spec_version` as load-bearing (bump on any breaking change) so clients don't break.
+3. **Deferred engineering questions for Scotty-CTO** (v1 §5, not previously enumerated here): profile-store storage choice (P4); composition-memory representation (P3). (Renderer stack and MCP capability detection are already covered by D3/D4 and the P0 spike.)
+4. **Research breadcrumb, unverified here by design** (v1 §0): v1 cites the MCP Apps extension as "SEP-1865" (modelcontextprotocol.io/seps/1865) with SDK packages `@modelcontextprotocol/ext-apps` (+ react/server/app-bridge variants, Node 20+). Kirk did not confirm these identifiers; the P0 `ui://` spike verifies them — plus the Python-server SDK question — directly against `specification/2026-01-26/apps.mdx`.
+
+**Declined from v1 (with reason):**
+
+- Fallback-ladder order `render_url` | `render_spec` | MCP Apps — superseded by §0's delivery order (MCP Apps `ui://` first; `render_url` gated on parked hosting #124/#126).
+- v1 R1's full `gaia.execute` and `update`/`save` at surface-build time — superseded by the v2 safety posture (`gaia.execute` stubbed until P6; `update`/`save` arrive P5; L2 gated by D7).
+- v1 R3's brick families including `form`, plus in-scope Kanban/sprint/scenario-explorer patterns — superseded by §5 (8 read-only bricks; writes → L2). This is D2, pending Jerry.
+- v1 Phase 4 (Headless Work Management sequencing) — covered by §6 P6's L1→L3 table, D7, and R7.
+- v1 §6 handoff reference list (`docs/PLAN-finish-line.md`, `workforce-budget/live-catalog.json`, `live-skills.json`) — redundant: every phase card carries its own context-first reading list.
+
+**Consolidation notes (2026-12-04):** §7's `[?]` on `gaia-orchestrator` existing is resolved — the profile exists and is running [V: `hermes profile list`, 2026-12-04]. #2's routing package (header note, §10 D6) still has not arrived.
+
+---
+
+## Addendum B (2026-12-04) — §2 backlog refresh (live GitLab deltas)
+
+*§2 above is Nov-16-stale by design and is left untouched (history preserved). Deltas below are [V] against the live GitLab API (gitlab.cee.redhat.com/pnd/ai/gaia, project 222270), fetched 2026-12-04T19:55Z. Raw snapshot attached to G0 card `t_4b02a93d` (`backlog_snapshot_2026-12-04.json`).*
+
+| Item | Plan §2 said (Nov 16) | Live state 2026-12-04 [V] | Impact |
+|---|---|---|---|
+| #195 CSE Advisor dashboard integration | "open / unwired" (D5a fold candidate) | **CLOSED 2026-09-23**, `status::done` (innovation-challenge) | Drops out of D5a as an open item — already delivered as dashboard integration; a GES-pattern version would be re-implementation, not a fold |
+| `feat/narrative-card-schema` (InsightCard) | "exists, unmerged [V]" | Exists **locally only** — absent from the GitLab remote (remote has 7 branches; `ls-remote` empty; API 404) | P1's InsightCard merge/review dependency has no remote MR path — P1 must push the branch (or explicitly decide a local-only workflow) first |
+| `codex/gaia-mcp-pilot` (#228 base, `63b0183`) | "exists [V]" | Exists **locally only** — absent from the remote; `63b0183` verified as local commit "Add scoped SOMA MCP gateway for PlanIQ pilot" (2026-10-29) | Same implication for the P2 `gaia.query` base branch |
+| #231 observation scope/privacy | "description empty as of Oct 26" | Still open, `status::todo`, description still empty | Unchanged — prerequisite for any audience beyond Jerry |
+| #228 productionize MCP server | read-only, no entitlement propagation [R] | Still open, `status::todo` (updated 2026-10-21); FastMCP implementation present in `gaia/mcp_server/` per issue text | Unchanged — entitlement propagation remains the P2 hard gate |
+| #227 evidence inflation | "fix on main; historical audit open [R]" | Still open, `status::todo` (updated 2026-10-12) | Unchanged — R1 gate stands (no external display of promoted-pattern claims until audit scope closes) |
+| #197 data-quality display | "spec pending" | Still open, `status::backlog`; description carries summary + requirements framing | Mild delta — further spec'd than "pending"; coverage annotation stays non-personalizable (I5) |
+| #149 / #233 / #230 | "open / unwired" (D5a candidates) | All still open, `status::todo` (#149 has a summary; #233/#230 descriptions empty) | Unchanged — D5a fold set, minus #195 |
+| #132 / #198 containment | fix local-branch-only as of Nov 16 [R] | Both still open (`status::backlog`, tech-debt / hardening) | Unchanged — GES must not displace them (R1) |
+| #124 / #126 hosting | parked | Both still open, `status::backlog`, still parked pending executive sponsorship | Unchanged — `render_url` stays gated (R6); local viewer remains the interim |
+
+No open or merged MRs match narrative-card / mcp-pilot / GES [V].
