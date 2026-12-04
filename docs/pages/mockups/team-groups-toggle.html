@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Groups Toggle — Mockup v2 · Hermes Theme · Scotty Centered</title>
+<style>
+  /* Inherits Hermes app theme via vars — no background/font overrides */
+  *{box-sizing:border-box;margin:0;padding:0}
+  .wrap{max-width:960px}
+  .kicker{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted-foreground, #6b7280)}
+  h1{font-size:1.15rem;font-weight:700;color:var(--foreground, #111)}
+  .toggle{border:1px solid var(--border, #e5e7eb);background:var(--card, #fff);color:var(--foreground, #111);
+    padding:8px 12px;font-size:.78rem;cursor:pointer;border-radius:8px}
+  .toggle b{color:var(--accent, #0e7490)}
+  .hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:520px}
+  /* Left-nav — respects Hermes theme, no custom paper background */
+  .nav{border:1px solid var(--border, #e5e7eb);border-radius:10px;overflow:hidden;background:var(--card, #fff)}
+  .centered-top{padding:18px 12px 10px;text-align:center;border-bottom:1px solid var(--border, #e5e7eb)}
+  .centered-top img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--border, #e5e7eb);display:block;margin:0 auto 8px}
+  .centered-top .who{font-size:.92rem;font-weight:700;color:var(--foreground, #111)}
+  .centered-top .role{font-size:.72rem;color:var(--muted-foreground, #6b7280)}
+  .nav-label{padding:10px 12px 6px;font-size:.66rem;letter-spacing:.12em;color:var(--muted-foreground, #6b7280);text-transform:uppercase}
+  .group{margin:0;border-top:1px solid var(--border, #e5e7eb)}
+  .group:first-of-type{border-top:none}
+  .group-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;cursor:pointer;user-select:none}
+  .group-hdr:hover{background:color-mix(in srgb, var(--accent, #e5e7eb) 10%, transparent)}
+  .group-hdr:focus-visible{outline:2px solid var(--accent, #0e7490);outline-offset:-2px}
+  .group-hdr .left{display:flex;gap:8px;align-items:center}
+  .chev{transition:transform 150ms ease;font-size:.85rem;display:inline-block;width:14px;text-align:center}
+  .chev.collapsed{transform:rotate(-90deg)}
+  .count{font-size:.72rem;color:var(--muted-foreground, #6b7280)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#c2410c;display:inline-block;margin-left:6px}
+  .agents{padding:2px 0 6px 0}
+  .agent{display:flex;align-items:center;gap:10px;padding:7px 12px;font-size:.84rem;color:var(--foreground, #111)}
+  .agent:hover{background:color-mix(in srgb, var(--accent, #e5e7eb) 8%, transparent)}
+  .agent img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;border:1px solid var(--border, #e5e7eb)}
+  .agent .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .content{padding:18px 20px}
+  .content h2{font-size:1rem;margin-bottom:6px;color:var(--foreground, #111)}
+  .content p{font-size:.82rem;color:var(--muted-foreground, #6b7280);max-width:58ch}
+  .note{margin-top:12px;border:1px solid var(--border, #e5e7eb);padding:10px 12px;background:var(--card, #fff);font-size:.74rem;border-radius:8px}
+  @media(prefers-reduced-motion:reduce){.chev{transition:none}}
+  @media(max-width:720px){.layout{grid-template-columns:1fr}.sheet{margin:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div><div class="kicker">DWG GB-300 · MOCKUP V2 · TEAM GROUPS TOGGLE</div><h1>Grouped by Team — Scotty Centered, C-Suite First</h1></div>
+    <button class="toggle" id="modeToggle" type="button" aria-pressed="false">By <b>Project</b> ↔ By Team</button>
+  </div>
+  <div class="layout">
+    <nav class="nav" aria-label="DM groups (mockup v2 — Hermes theme)">
+      <div class="centered-top" aria-label="You — centered at top">
+        <img src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" alt="Scotty avatar" onerror="this.style.display='none'">
+        <div class="who">Scotty</div><div class="role">You · Orchestrator</div>
+      </div>
+      <div class="nav-label" id="modeLabel">By Team — from org-chart.json</div>
+      <div class="group" data-key="csuite">
+        <div class="group-hdr" tabindex="0" role="button" aria-expanded="true" data-group="csuite"><span class="left"><span class="chev">▾</span><span>C-Suite</span><span class="count">7</span></span><span></span></div>
+        <div class="agents">
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.opacity='0'"><span class="name">Scotty · Orchestrator</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty-cto/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Scotty CTO · Eng</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/picard/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Kirk · Product</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/default/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Troi · CXO/UX</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/worf/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Worf · Security</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/obrien/assets/avatar.png" onerror="this.style.display='none'"><span class="name">O'Brien · Ops</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/uhura/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Uhura · Comms</span></div>
+        </div>
+      </div>
+      <div class="group" data-key="gaia">
+        <div class="group-hdr" tabindex="0" role="button" aria-expanded="true" data-group="gaia"><span class="left"><span class="chev">▾</span><span>Gaia</span><span class="count">6</span></span><span><span class="dot" title="unread" aria-label="unread"></span></span></div>
+        <div class="agents">
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/tribble/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gaia Orchestrator</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gaia Dev</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gaia PM</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gaia UX</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gaia Security</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gaia Researcher</span></div>
+        </div>
+      </div>
+      <div class="group" data-key="gearbox">
+        <div class="group-hdr" tabindex="0" role="button" aria-expanded="false" data-group="gearbox"><span class="left"><span class="chev collapsed">▾</span><span>Gearbox</span><span class="count">4</span></span><span></span></div>
+        <div class="agents" hidden>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gearbox Orchestrator</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gearbox Dev</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gearbox PM</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Gearbox UX</span></div>
+        </div>
+      </div>
+      <div class="group" data-key="jira-alt">
+        <div class="group-hdr" tabindex="0" role="button" aria-expanded="true" data-group="jira-alt"><span class="left"><span class="chev">▾</span><span>Jira Alt</span><span class="count">3</span></span><span></span></div>
+        <div class="agents"><div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Jira Alt PM</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Jira Alt Researcher</span></div>
+          <div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">Jira Alt UX</span></div></div>
+      </div>
+      <div class="group" data-key="plm">
+        <div class="group-hdr" tabindex="0" role="button" aria-expanded="true" data-group="plm"><span class="left"><span class="chev">▾</span><span>PLM AI Enablement</span><span class="count">2</span></span><span class="dot" title="unread" aria-label="unread"></span></div>
+        <div class="agents"><div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">PLM Orchestrator</span></div><div class="agent"><img alt="" src="file:///Users/jbecker/.hermes/profiles/scotty/assets/avatar.png" onerror="this.style.display='none'"><span class="name">PLM Dev</span></div></div>
+      </div>
+    </nav>
+    <section class="content">
+      <h2>Tap a group name to expand/collapse</h2>
+      <p>Scotty is centered at the top (Grok-style). Every agent row has its avatar left of its name. C-Suite is first. Hermes background is untouched.</p>
+      <div class="note"><b>Spec:</b> <code>gearbox/docs/team-groups-toggle-spec.md</code> · Worf-gated (read-only v1) · <b>C-Suite first</b> per Jerry · No group chats — DMs stay 1:1.</div>
+    </section>
+  </div>
+</div>
+<script>
+(function(){
+  const headers = document.querySelectorAll('.group-hdr');
+  function toggle(h){
+    const grp = h.closest('.group');
+    const list = grp.querySelector('.agents');
+    const chev = h.querySelector('.chev');
+    const open = h.getAttribute('aria-expanded') === 'true';
+    h.setAttribute('aria-expanded', String(!open));
+    list.hidden = open;
+    chev.classList.toggle('collapsed', open);
+    try{ localStorage.setItem('gb-team-groups:'+h.dataset.group, String(!open)); }catch(e){}
+  }
+  headers.forEach(h=>{
+    h.addEventListener('click', ()=>toggle(h));
+    h.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(h);} });
+    try{ const v=localStorage.getItem('gb-team-groups:'+h.dataset.group); if(v==='false'||v==='true'){ const want=v==='true'; const has=h.getAttribute('aria-expanded')==='true'; if(want!==has) toggle(h);} }catch(e){}
+  });
+  document.getElementById('modeToggle').addEventListener('click', function(){
+    const pressed = this.getAttribute('aria-pressed') === 'true';
+    this.setAttribute('aria-pressed', String(!pressed));
+    this.innerHTML = pressed ? 'By <b>Project</b> ↔ By Team' : 'By Project ↔ By <b>Team</b>';
+  });
+})();
+</script>
+</body>
+</html>
