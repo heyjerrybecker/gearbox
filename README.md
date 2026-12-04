@@ -1,5 +1,9 @@
 # Gearbox — Automated Model + LoE Selection for Hermes
 
+[![Live: GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-0e7490?style=flat-square)](https://heyjerrybecker.github.io/gearbox/)
+
+**🌐 Live experience:** **[heyjerrybecker.github.io/gearbox](https://heyjerrybecker.github.io/gearbox/)** — router × workforce, living org chart, $300 default.
+
 **You → Muse Spark (Scotty) → GLM C-Suite → Flash/Luna subs — with harness-level routing.**
 
 Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / GLM-5-3 / DeepSeek Flash) and *dials up* to frontier (6.1 Sol / Opus 5.5 via EnMaaS + Anthropic) only when task complexity + $450 budget headroom (80/90/95% at $360/$405/$427.5) warrant it. Every delegation logs model, provider, LoE, reason + cost to `~/.gaia/mlflow` (`hermes-budget-trends`) for continuous learning.
