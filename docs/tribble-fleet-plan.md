@@ -1,6 +1,6 @@
 # Tribble Fleet Architecture — Project Operating System
 
-**Vision:** Jerry prompts Scotty once. Everything else routes, builds, and QA's itself.
+**Vision:** Associate prompts Scotty once. Everything else routes, builds, and QA's itself.
 
 ```
 Jerry ──► Scotty Orchestrator (Muse Spark, pinned)
@@ -130,7 +130,7 @@ Each phase: $ cap, one level deep delegation, max 2 concurrent, Worf PASS before
 
 ## Acceptance Criteria (Whole System)
 
-- Jerry prompts once → C-suite plans → Project orchestrator assigns → Workers execute → Dual QA loops → Verified artifact back to Jerry, with ledger entry.
+- Associate prompts once → C-suite plans → Project orchestrator assigns → Workers execute → Dual QA loops → Verified artifact back to Jerry, with ledger entry.
 - #2's packages visibly improve over 10+ tasks (cost down or quality up vs baseline).
 - Tribble's org chart is accurate, persistent agents hold project context, ephemeral agents leave no cruft.
 - No secrets in logs, every config change via draft card + human tap for ups, Scotty never auto-targeted.

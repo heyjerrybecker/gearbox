@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gearbox — Router × Workforce · DWG GB-300</title>
+<style>
+  :root{
+    --paper:#f5f2ea;
+    --paper-deep:#eceada;
+    --ink:#1f3a44;
+    --ink-mid:#3d6470;
+    --ink-soft:#6b8a93;
+    --red:#c2410c;
+    --red-dim:rgba(194,65,12,.1);
+    --grid-major:rgba(31,58,68,.1);
+    --grid-minor:rgba(31,58,68,.045);
+    --stroke:1.6px;
+    --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--mono);color:var(--ink);line-height:1.62;background:var(--paper);overflow-x:hidden}
+  .grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(var(--grid-major) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+      linear-gradient(var(--grid-minor) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-minor) 1px,transparent 1px);
+    background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+  .grid-bg::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 90% 80% at 50% 30%,transparent 60%,rgba(31,58,68,.05) 100%)}
+  .sheet{position:relative;z-index:1;max-width:1180px;margin:28px auto;
+    border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.42);
+    box-shadow:0 2px 0 var(--ink),12px 12px 0 rgba(31,58,68,.1)}
+  .sheet::before{content:"";position:absolute;inset:9px;border:1px solid var(--grid-major);pointer-events:none;z-index:5}
+  section{padding:78px 56px;border-bottom:1px dashed var(--grid-major);position:relative}
+  .kicker{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-mid);
+    display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .kicker::before{content:"";width:30px;height:1.6px;background:var(--ink)}
+  h2{font-size:clamp(1.45rem,3.2vw,2.1rem);color:var(--ink);font-weight:700;letter-spacing:-.005em}
+  h2 em{font-style:normal;color:var(--red)}
+  .lede{max-width:64ch;font-size:.9rem;color:var(--ink-mid);margin-top:8px}
+  .lede b{color:var(--ink)}
+  .dim-note{font-size:.7rem;color:var(--ink-soft);font-style:italic}
+  .rv{opacity:0;transform:translateY(22px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.75,.25,1)}
+  .rv.on{opacity:1;transform:none}
+
+  /* ============ HERO ============ */
+  .hero{padding-top:76px}
+  .hero .head{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:end;margin-bottom:40px}
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.06;font-weight:800;text-transform:uppercase;letter-spacing:.015em;color:var(--ink)}
+  .hero h1 em{font-style:normal;color:var(--ink-mid);outline:2.4px solid var(--ink);padding:0 .18em}
+  .hero .sub{margin-top:16px;max-width:54ch;font-size:.9rem;color:var(--ink-mid)}
+  .hero .sub b{color:var(--ink)}
+  .thesis{border-left:3px solid var(--red);padding:6px 0 6px 18px;font-size:.86rem;color:var(--ink);max-width:46ch}
+  .thesis b{color:var(--red)}
+  .spec-row{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;font-size:.72rem}
+  .spec-row .chip{border:1px solid var(--ink);background:rgba(255,255,255,.6);padding:6px 12px}
+  .spec-row .chip b{color:var(--red);font-weight:700}
+  .gear-rig{position:relative}
+  .gear-rig svg{width:100%;height:auto;display:block}
+  .fig-tag{font-size:10px;fill:var(--ink-mid);font-family:var(--mono);letter-spacing:.05em}
+
+  /* ============ FLOW ============ */
+  .flow-grid{display:grid;grid-template-columns:repeat(4,1fr);margin-top:38px}
+  .stage{border:var(--stroke) solid var(--ink);padding:24px 20px;position:relative;background:rgba(255,255,255,.62);
+    transition:transform .45s cubic-bezier(.2,.75,.25,1),box-shadow .3s}
+  .stage + .stage{border-left:none}
+  .stage:hover{transform:translateY(-3px);box-shadow:0 6px 0 rgba(31,58,68,.12);z-index:2}
+  .stage .num{position:absolute;top:-14px;left:14px;background:var(--paper);border:var(--stroke) solid var(--ink);
+    padding:1px 9px;font-size:.7rem;font-weight:700;color:var(--ink)}
+  .stage h3{font-size:.98rem;margin:10px 0 8px;color:var(--ink)}
+  .stage p{font-size:.78rem;color:var(--ink-mid)}
+  .stage .model{margin-top:12px;font-size:.7rem;color:var(--red);border-top:1px dotted var(--grid-major);padding-top:9px;letter-spacing:.02em}
+  .stage.escalate{background:var(--red-dim)}
+  .stage.escalate .num{color:#fff;background:var(--red);border-color:var(--red)}
+  .flow-rule{margin-top:30px;border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.6);padding:16px 20px;font-size:.8rem}
+  .flow-rule strong{color:var(--ink)}
+  .flow-rule .rz{color:var(--red);font-weight:700}
+  .matrix{margin-top:26px;border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.6);font-size:.74rem}
+  .matrix table{width:100%;border-collapse:collapse}
+  .matrix th,.matrix td{padding:9px 14px;text-align:left;border-bottom:1px dotted var(--grid-major)}
+  .matrix th{font-size:.62rem;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft)}
+  .matrix td b{color:var(--red)}
+  .matrix .cap{padding:8px 14px;font-size:.64rem;color:var(--ink-soft);font-style:italic}
+
+  /* ============ DUAL METER ============ */
+  .meter-block{margin-top:38px;border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.6);padding:30px 32px}
+  .tape{position:relative;margin-top:22px}
+  .tape .rail-lbl{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mid);margin-bottom:8px;display:flex;justify-content:space-between}
+  .tape .rail-lbl b{color:var(--ink)}
+  .bar{position:relative;height:26px;border:1.6px solid var(--ink);background:var(--paper-deep);overflow:hidden}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(31,58,68,.28),rgba(31,58,68,.42));
+    transition:width 1.6s cubic-bezier(.25,.7,.3,1)}
+  .bar .tick{position:absolute;top:-7px;bottom:-7px;width:2px;background:var(--ink-soft)}
+  .bar .tick.t80{left:80%;background:var(--red)}
+  .bar .tick.t90{left:90%;background:var(--red)}
+  .bar .tick.t95{left:95%;background:var(--red)}
+  .bar .tick i{position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+    font-style:normal;font-size:.62rem;color:var(--ink-soft);white-space:nowrap;letter-spacing:.05em}
+  .bar .tick.t80 i,.bar .tick.t90 i,.bar .tick.t95 i{color:var(--red);font-weight:700}
+  .meter-note{margin-top:20px;font-size:.74rem;color:var(--ink-soft)}
+  .meter-note b{color:var(--red)}
+
+  /* ============ PROOF ============ */
+  .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:38px}
+  .proof-card{border:var(--stroke) solid var(--ink);padding:26px 22px;background:rgba(255,255,255,.62);text-align:center;
+    position:relative;transition:transform .45s cubic-bezier(.2,.75,.25,1)}
+  .proof-card:hover{transform:translateY(-4px)}
+  .proof-card .val{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;color:var(--red);letter-spacing:-.02em}
+  .proof-card .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.13em;margin-top:6px;color:var(--ink);font-weight:700}
+  .proof-card .src{font-size:.67rem;color:var(--ink-soft);margin-top:12px;font-style:italic;line-height:1.5}
+  .proof-card svg{width:52px;height:52px;margin:0 auto 10px;display:block}
+
+  /* ============ WORKFORCE ============ */
+  .tree{margin-top:38px;border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.6);padding:22px 26px;font-size:.78rem}
+  .tnode{padding:8px 0;border-bottom:1px dotted var(--grid-major)}
+  .tnode:last-child{border-bottom:none}
+  .tnode .role{color:var(--red);font-weight:700}
+  .tnode .duty{color:var(--ink-soft);font-size:.7rem}
+  .tindent{margin-left:24px;border-left:1px dashed var(--grid-major);padding-left:18px}
+  .wf-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+  .wf-card{border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.62);padding:22px 20px}
+  .wf-card h3{font-size:.92rem;color:var(--ink);margin-bottom:4px}
+  .wf-card .fig{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:10px}
+  .wf-card ul{list-style:none;font-size:.74rem;color:var(--ink-mid)}
+  .wf-card li{padding:5px 0 5px 16px;position:relative;border-bottom:1px dotted var(--grid-major)}
+  .wf-card li:last-child{border-bottom:none}
+  .wf-card li::before{content:"▸";position:absolute;left:0;color:var(--red)}
+  .wf-card li b{color:var(--ink)}
+  .qa-strip{margin-top:34px;display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+  .qa-step{flex:1;min-width:180px;border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.62);padding:16px 18px;font-size:.74rem;position:relative}
+  .qa-step .qn{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .qa-step b{color:var(--ink)}
+  .qa-step.pass{background:var(--red-dim)}
+  .qa-arrow{display:flex;align-items:center;color:var(--red);font-weight:700;font-size:1.1rem}
+  .ptable{width:100%;border-collapse:collapse;font-size:.74rem;margin-top:34px}
+  .ptable th,.ptable td{border:1px solid var(--grid-major);padding:9px 14px;text-align:left}
+  .ptable th{background:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.12em;font-size:.62rem;color:var(--ink-soft)}
+  .ptable td b{color:var(--red)}
+  .ptable caption{caption-side:bottom;font-size:.64rem;color:var(--ink-soft);font-style:italic;padding-top:8px;text-align:left}
+  /* living org chart */
+  .orgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:38px;border:var(--stroke) solid var(--ink);
+    background:rgba(255,255,255,.5)}
+  .orgwrap svg{display:block;width:100%;height:auto;min-width:860px}
+  .org-hint{display:none;font-size:.64rem;color:var(--ink-soft);font-style:italic;margin-top:8px;letter-spacing:.08em}
+
+  /* ============ CTA ============ */
+  .cta{text-align:center}
+  .steps{margin-top:38px;text-align:left;border:var(--stroke) solid var(--ink)}
+  .step{display:grid;grid-template-columns:58px 1fr;gap:18px;padding:20px 24px;border-bottom:1px solid var(--grid-major);background:rgba(255,255,255,.55)}
+  .step:last-child{border-bottom:none}
+  .step .n{font-size:1.4rem;font-weight:800;color:var(--red)}
+  .step h3{font-size:.98rem;color:var(--ink);margin-bottom:4px}
+  .step p{font-size:.78rem;color:var(--ink-mid)}
+  .step code{display:block;margin-top:10px;font-size:.7rem;color:var(--ink);background:var(--paper-deep);
+    border:1px solid var(--grid-major);padding:10px 14px;overflow-x:auto;white-space:pre;line-height:1.7}
+  .step code b{color:var(--red);font-weight:400}
+  .cta .btn{display:inline-block;margin-top:26px;padding:15px 42px;border:var(--stroke) solid var(--ink);
+    background:var(--ink);color:#fdfcf8;text-decoration:none;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;font-size:.82rem;transition:background .2s,transform .15s,box-shadow .15s}
+  .cta .btn:hover{background:var(--red);border-color:var(--red);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+  .cta .btn:focus-visible{outline:2.5px solid var(--red);outline-offset:3px}
+
+  /* ============ FOOTER ============ */
+  footer{padding:30px 56px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-size:.7rem;color:var(--ink-mid)}
+  footer .tb{border:1px solid var(--ink);padding:7px 14px;background:rgba(255,255,255,.6)}
+  footer .tb b{color:var(--ink)}
+  footer a{color:var(--red);text-decoration:none;border-bottom:1px dotted var(--red)}
+  footer a:hover{border-bottom-style:solid}
+
+  @media (max-width:960px){
+    .hero .head{grid-template-columns:1fr;align-items:start}
+    .flow-grid{grid-template-columns:1fr 1fr}
+    .stage + .stage{border-left:var(--stroke) solid var(--ink);border-top:none}
+    .stage:nth-child(2){border-left:none}
+    .stage:nth-child(n+3){border-top:var(--stroke) solid var(--ink)}
+    .proof{grid-template-columns:1fr}
+    .wf-cards{grid-template-columns:1fr}
+    section{padding:56px 28px}
+    footer{padding:24px 28px}
+    .tree{font-size:.7rem;padding:16px 14px}
+    .tindent{margin-left:14px;padding-left:10px}
+    .org-hint{display:block}
+  }
+  @media (max-width:560px){
+    .flow-grid{grid-template-columns:1fr}
+    .stage{border-left:var(--stroke) solid var(--ink)!important;border-top:none!important}
+    .stage:first-child{border-top:var(--stroke) solid var(--ink)!important}
+    .step{grid-template-columns:40px 1fr}
+    .ptable{font-size:.62rem}
+    .ptable th,.ptable td{padding:6px 8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none}
+    .bar .fill{transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<div class="sheet">
+
+  <!-- ============ 1 · HERO — ROUTER POWERS WORKFORCE ============ -->
+  <section class="hero">
+    <div class="head">
+      <div class="rv">
+        <div class="kicker">DWG NO. GB-300 · SHEET 1 OF 1 · SCALE 1:1</div>
+        <h1>gearbox<br><em>router × workforce</em></h1>
+        <p class="sub">Automated model + LoE selection <b>and</b> a self-routing digital workforce — one machine with two faces. Every delegation runs on cost-efficient defaults; every project builds, QA's, and delivers itself.</p>
+      </div>
+      <div class="rv">
+        <div class="thesis"><b>One powertrain.</b> The routing engine decides where every token runs — and it physically drives the org. The router is the gears; the org chart is the gears. Same machine.</div>
+        <div class="spec-row">
+          <div class="chip">BUDGET <b>$300/mo</b> default</div>
+          <div class="chip">ALERTS <b>$240/$270/$285</b></div>
+          <div class="chip">CATALOG <b>40 models</b></div>
+          <div class="chip">TELEMETRY <b>MLflow</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-rig rv" aria-label="Dual-concept gear train: the routing engine gear drives the workforce gear train">
+      <svg id="gearSvg" viewBox="0 0 720 560" role="img" aria-label="The routing engine gear, driven by YOU, meshes with and powers the workforce: Scotty orchestrator, C-Suite agents, project orchestrators, working agents and ephemeral subs">
+        <g id="zoneLayer">
+          <rect x="40" y="140" width="178" height="390" fill="rgba(31,58,68,.05)" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="6 4"/>
+          <rect x="236" y="140" width="440" height="390" fill="rgba(194,65,12,.04)" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="6 4"/>
+          <text x="129" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)" font-family="var(--mono)" letter-spacing="2">① ROUTING ENGINE</text>
+          <text x="456" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="var(--red)" font-family="var(--mono)" letter-spacing="2">② DIGITAL WORKFORCE</text>
+        </g>
+        <g id="gearLayer"></g>
+        <g id="labelLayer"></g>
+        <text x="20" y="30" class="fig-tag">FIG. 1 — ONE POWERTRAIN · MODULE m CONST · ALTERNATING ω · ωK = ω₀·N₀/NK</text>
+        <text x="20" y="546" class="fig-tag">ROUTING ENGINE DRIVES THE WORKFORCE — POWER CROSSES THE BOUNDARY AT THE MESH · UNKNOWN ≠ ZERO</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============ 2 · ROUTER MECHANISM ============ -->
+  <section id="router">
+    <div class="kicker rv">FIG. 2 — ROUTING MECHANISM · HARNESS-LEVEL CONTRACT</div>
+    <h2 class="rv">The harness routes. <em>Agents never do.</em></h2>
+    <p class="lede rv">Every <b>Associate → Scotty → C-Suite → sub</b> delegation passes the harness router: task class + complexity (1–5) + budget headroom checked against the model×LoE matrix before a single token is spent. The contract lives at harness level — no agent hardcodes a model.</p>
+    <div class="flow-grid">
+      <div class="stage rv">
+        <span class="num">01</span>
+        <h3>Triage</h3>
+        <p>Task classified; complexity scored 1–5; budget headroom read from the EnMaaS dual-meter.</p>
+        <div class="model">DeepSeek-Flash:low · 1.5 s · ~$0.0001</div>
+      </div>
+      <div class="stage rv">
+        <span class="num">02</span>
+        <h3>Plan</h3>
+        <p>C-Suite planners reason over the task with deep-reasoning defaults — no frontier spend unless warranted.</p>
+        <div class="model">GLM-5-3:low · 3 s · ~$0.0003</div>
+      </div>
+      <div class="stage escalate rv">
+        <span class="num">03</span>
+        <h3>Escalate (conditional)</h3>
+        <p>Sol / Opus only if complexity ≥ 4 <b>and</b> headroom &gt; 10% <b>and</b> probe shows ≥ parity at ≤ 50% cost.</p>
+        <div class="model">gpt-6.1-sol / opus-5-5 · frontier · gated</div>
+      </div>
+      <div class="stage rv">
+        <span class="num">04</span>
+        <h3>Log &amp; learn</h3>
+        <p>Model, provider, LoE, reason, and cost logged per class — #2 re-ranks the matrix nightly from the ledger.</p>
+        <div class="model">MLflow · hermes-budget-trends</div>
+      </div>
+    </div>
+
+    <div class="matrix rv">
+      <table>
+        <thead><tr><th>Task class</th><th>Default package</th><th>Bench signal</th></tr></thead>
+        <tbody>
+          <tr><td><b>pm_triage</b></td><td>DeepSeek-Flash:low · 1.5 s · $0.0001</td><td>conf 0.78 — GLM:low if nuance</td></tr>
+          <tr><td><b>ops_summary</b></td><td>GLM-5-3:low · 3 s · $0.0003</td><td>conf 0.81</td></tr>
+          <tr><td><b>sec_check</b></td><td>GLM-5-3:low · 3 s · $0.0003</td><td>conf 0.85</td></tr>
+        </tbody>
+      </table>
+      <div class="cap">model_loe_matrix — source: MLflow bench d50aecea ($0.0017 for 12 runs) · policy: #2 assigns model+effort, Harness² refines as models roll out</div>
+    </div>
+
+    <div class="flow-rule rv">
+      <strong>ROUTING RULE (locked 2026-12-01):</strong> default to GLM:low / Flash:low; escalate to frontier only on proof. <span class="rz">Unknown ≠ zero</span> — a missing meter reading is never treated as $0 spend.
+    </div>
+
+    <div class="meter-block rv">
+      <div class="kicker" style="margin-bottom:0">FIG. 3 — DUAL-METER BUDGET TAPE · $300/MO DEFAULT</div>
+      <div class="tape">
+        <div class="rail-lbl"><span>AIR HUB RAIL</span><b>$77 · 26% of cap</b></div>
+        <div class="bar" data-fill="13">
+          <div class="fill"></div>
+          <div class="tick t80"><i>$240</i></div>
+          <div class="tick t90"><i>$270</i></div>
+          <div class="tick t95"><i>$285</i></div>
+        </div>
+      </div>
+      <div class="tape">
+        <div class="rail-lbl"><span>ENMAAS RAIL</span><b>$109 · 36% of cap</b></div>
+        <div class="bar" data-fill="36">
+          <div class="fill"></div>
+          <div class="tick t80"><i>$240</i></div>
+          <div class="tick t90"><i>$270</i></div>
+          <div class="tick t95"><i>$285</i></div>
+        </div>
+      </div>
+      <p class="meter-note"><b>Combined: $186 of $300 — 62%, headroom 38%.</b> Illustrative reading; live values stream from the dual-meter into MLflow. A missing rail reading is unsettled spend, not zero — it counts before any escalation decision. Scotty stays pinned to Muse Spark Open — never budget-swapped; only the Associate can revise the pin.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3 · ROUTER CAPABILITY ============ -->
+  <section id="proof">
+    <div class="kicker rv">FIG. 4 — ACCEPTANCE TEST RESULTS</div>
+    <h2 class="rv">Router capability, <em>measured</em></h2>
+    <p class="lede rv">Measured against frontier-default baselines. Bench ref d50aecea (Model×LoE, 12 runs) from the Harness² sandbox.</p>
+    <div class="proof">
+      <div class="proof-card rv">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 44 L24 24 L36 34 L54 10"/><path d="M40 10 h14 v14"/></g></svg>
+        <div class="val" data-count="60" data-suffix="%+">&gt;0%+</div>
+        <div class="lbl">Cost reduction vs frontier defaults</div>
+        <div class="src">≤$0.0003 avg on default routes (GLM:low / DeepSeek:low) · bench d50aecea: $0.0017 / 12 runs</div>
+      </div>
+      <div class="proof-card rv">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="30" r="20"/><path d="M30 18 v12 l9 6"/></g></svg>
+        <div class="val" data-count="25" data-suffix="%+">&gt;0%+</div>
+        <div class="lbl">Faster · p50 latency</div>
+        <div class="src">p50 ≤3 s on defaults (1.5 s triage / 3 s ops+sec) vs ~4–5 s heavy reasoning</div>
+      </div>
+      <div class="proof-card rv">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="26" width="10" height="24"/><rect x="25" y="16" width="10" height="34"/><rect x="42" y="8" width="10" height="42"/></g></svg>
+        <div class="val">≥<span data-count="20">0</span>%</div>
+        <div class="lbl">Monthly budget headroom</div>
+        <div class="src">vs monthly cap · pre-Gearbox baseline ran frequent Budget mode at 91.8% of allowance</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · WORKFORCE ORG ============ -->
+  <section id="workforce">
+    <div class="kicker rv">FIG. 5 — WORKFORCE ORGANIZATION · THE ORG CHART IS THE GEAR TRAIN</div>
+    <h2 class="rv">One prompt in, <em>verified work out</em></h2>
+    <p class="lede rv">Associate prompts Scotty once. Everything else routes, builds, and QA's itself. Persistent agents hold context; ephemeral subs do one task and disappear; the dual QA loop won't let work bubble up until it passes.</p>
+
+    <div class="orgwrap rv">
+      <svg id="orgSvg" viewBox="0 0 1100 640" role="img" aria-label="Animated org chart: tasks flow from you through Scotty and the C-Suite to project working agents, results bubble back up through dual QA, Tribble spawns and prunes ephemeral agents, and number two stamps each task with a model, LoE and skill package">
+        <defs>
+          <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#1f3a44"/>
+          </marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+          </marker>
+        </defs>
+        <g id="orgWires"></g>
+        <g id="orgNodes"></g>
+        <g id="orgDyn"></g>
+        <text x="20" y="16" class="fig-tag">FIG. 5A — LIVING ORG CHART · LOOP ≈ 19 S · TASKS DOWN, RESULTS UP</text>
+        <text x="20" y="632" class="fig-tag">DUAL QA GATES · TRIBBLE SPAWNS + PRUNES · #2 STAMPS model+LoE+skill FROM COMPASS LIBRARY (748 INDEXED · 12 CURATED)</text>
+      </svg>
+    </div>
+    <p class="org-hint">← swipe the living chart · full tree below →</p>
+
+    <div class="tree rv" role="img" aria-label="Workforce organization tree">
+      <div class="tnode"><span class="role">ASSOCIATE</span> — intent · priorities · final human approval</div>
+      <div class="tindent">
+        <div class="tnode"><span class="role">SCOTTY ORCHESTRATOR</span> · Muse Spark, pinned — routes intent → C-Suite + #2, verifies before apply <span class="duty">· overall gate</span></div>
+        <div class="tindent">
+          <div class="tnode"><span class="role">#2 CONTINUOUS IMPROVEMENT</span> — model + LoE + Compass Skill per subtask <span class="duty">· recursive: learns from ledger.jsonl</span></div>
+          <div class="tnode"><span class="role">C-SUITE AGENTS</span> · persistent — Kirk (Product) · Worf (Security) · O'Brien (Ops) · Troi (CXO) · Uhura (Comms) · Scotty-CTO (Eng) · Data (#2) <span class="duty">· each owns a cross-project fleet + domain QA gate #2</span></div>
+          <div class="tnode"><span class="role">PROJECT TEAMS</span> · per initiative — Gaia · Gearbox · Jira Alternatives · PLM AI Enablement</div>
+          <div class="tindent">
+            <div class="tnode"><span class="role">PROJECT ORCHESTRATOR</span> — owns acceptance criteria, breaks the plan, assigns work <span class="duty">· QA gate #1 · /loops until pass</span></div>
+            <div class="tnode"><span class="role">WORKING AGENTS</span> · persistent — hold project context, own a slice, spawn subs <span class="duty">· report to project orchestrator</span></div>
+            <div class="tnode"><span class="role">EPHEMERAL SUB-AGENTS</span> — one-task workers ("write test for X", "probe API Y") <span class="duty">· torn down after the task, no cruft</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf-cards">
+      <div class="wf-card rv">
+        <div class="fig">TRIBBLE BOT-FACTORY</div>
+        <h3>Reuse before create</h3>
+        <ul>
+          <li><b>Persistent</b> when context pays off across ≥ 3 tasks or state accumulates</li>
+          <li><b>Ephemeral</b> for one-shot tool use — probe, fixture, benchmark</li>
+          <li><b>Split</b> when context outgrows an agent — fork, copy history, retire the overloaded name</li>
+          <li>Org chart stays accurate; ledger tracks every fork + reason</li>
+        </ul>
+      </div>
+      <div class="wf-card rv">
+        <div class="fig">DUAL QA LOOP</div>
+        <h3>Nothing bubbles up unverified</h3>
+        <ul>
+          <li><b>QA #1 — Project Orchestrator:</b> checks acceptance criteria; fail → specific fixes → /loop</li>
+          <li><b>QA #2 — C-Suite domain:</b> Worf for security, Scotty-CTO for tech soundness; fail → /loop</li>
+          <li>Both PASS → verified artifact + test results + ledger entry → you</li>
+        </ul>
+      </div>
+      <div class="wf-card rv">
+        <div class="fig">#2 RECURSIVE LEARNING</div>
+        <h3>Every task is a training point</h3>
+        <ul>
+          <li><b>ledger.jsonl</b> — cost · latency · quality · skills_used per task</li>
+          <li><b>Nightly re-rank</b> — model_loe_matrix: cheapest-that-passes per task class</li>
+          <li><b>Skill relevance re-rank</b> — which Compass skills actually saved cost</li>
+          <li>Next task's package improves. No manual re-tuning.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-strip rv" role="img" aria-label="Closed loop from prompt to verified artifact">
+      <div class="qa-step"><div class="qn">INPUT</div><b>Associate → Scotty</b> — "Build X for PLM": intent + acceptance criteria</div>
+      <div class="qa-arrow">→</div>
+      <div class="qa-step"><div class="qn">PLAN</div><b>C-Suite + #2 in parallel</b> — implementation plan + model/LoE/skill package per subtask</div>
+      <div class="qa-arrow">→</div>
+      <div class="qa-step"><div class="qn">BUILD</div><b>Project orchestrator → workers</b> — subtasks assigned, ephemeral subs spawned</div>
+      <div class="qa-arrow">→</div>
+      <div class="qa-step"><div class="qn">QA #1</div><b>Project gate</b> — vs acceptance criteria · /loop with specific fixes</div>
+      <div class="qa-arrow">→</div>
+      <div class="qa-step"><div class="qn">QA #2</div><b>C-Suite domain gate</b> — security · tech soundness · /loop</div>
+      <div class="qa-arrow">→</div>
+      <div class="qa-step pass"><div class="qn">DELIVER</div><b>Verified artifact</b> + test results + ledger entry → back to you</div>
+    </div>
+
+    <table class="ptable rv">
+      <thead><tr><th>Project</th><th>Orchestrator</th><th>Example working agents</th></tr></thead>
+      <tbody>
+        <tr><td><b>Gaia</b></td><td>gaia-orchestrator</td><td>gaia-scanner · gaia-signal-bus · gaia-pattern-council</td></tr>
+        <tr><td><b>Gearbox</b></td><td>gearbox-orchestrator</td><td>gearbox-router · gearbox-catalog-refresh · gearbox-model-apply</td></tr>
+        <tr><td><b>Jira Alternatives</b></td><td>jira-alt-orchestrator</td><td>jira-alt-researcher · jira-alt-comparison-engine</td></tr>
+        <tr><td><b>PLM AI Enablement</b></td><td>plm-orchestrator</td><td>plm-triage · plm-compliance · plm-cmdb-enrichment</td></tr>
+      </tbody>
+      <caption>Current project teams — cross-functional as needed (e.g., PLM team carries a Worf-aligned security check and a Troi-aligned UX check).</caption>
+    </table>
+  </section>
+
+  <!-- ============ 5 · INSTALL ============ -->
+  <section class="cta" id="deploy">
+    <div class="kicker rv" style="justify-content:center">ASSEMBLY INSTRUCTIONS</div>
+    <h2 class="rv">Deploy the whole machine</h2>
+    <p class="lede rv" style="margin-left:auto;margin-right:auto">Packaged for any Red Hatter: <b>hermes-budget</b> + <b>modes.json</b> + MLflow harness + the fleet plan. Five steps, no build tooling. Keys live in the macOS keychain — never in chat.</p>
+    <div class="steps rv">
+      <div class="step">
+        <div class="n">01</div>
+        <div>
+          <h3>Clone</h3>
+          <p>Pull the repo and step inside.</p>
+          <code><b>$</b> git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <div>
+          <h3>Keys — never in chat</h3>
+          <p>EnMaaS and AIR credentials go into the macOS keychain, not conversation.</p>
+          <code><b>$</b> security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY
+<b>$</b> scripts/store_air_token.sh   <b># AIR token, after SSO on dashboard.enmaas.devshift.net</b></code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <div>
+          <h3>Budget</h3>
+          <p>The installer asks once. Hit enter for the $300 default — thresholds at $240 / $270 / $285 set themselves. Type a custom cap if you want.</p>
+          <code><b>$</b> ./scripts/install.sh
+Monthly AI budget? [300] &gt; ⏎</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">04</div>
+        <div>
+          <h3>Personalize</h3>
+          <p>Name your orchestrator (default Scotty); keep or rename the crew — Iris, Kirk, Worf, O'Brien.</p>
+          <code>Main CoS orchestrator name? [Scotty] &gt; ⏎
+Other agents? [keep/rename] &gt; keep</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">05</div>
+        <div>
+          <h3>Go</h3>
+          <p>Your agent reads the architecture + fleet plan, arms hermes-budget + mlflow hermes-budget-trends, and routes via Harness² freshness-vs-drift.</p>
+          <code><b>$</b> hermes model   <b># live catalog: enmaas-anthropic · 40 models</b></code>
+        </div>
+      </div>
+    </div>
+    <a class="btn" href="https://github.com/heyjerrybecker/gearbox" target="_blank" rel="noopener">Clone from GitHub →</a>
+  </section>
+
+  <!-- ============ 6 · FOOTER ============ -->
+  <footer>
+    <div class="tb"><b>GEARBOX</b> · router × workforce · harness-level routing</div>
+    <div class="tb">DWG <b>GB-300</b> · REV 2026-12-01 · UNITS: USD</div>
+    <div class="tb">CHECKED: HARNESS² SANDBOX · <a href="https://github.com/heyjerrybecker/gearbox" target="_blank" rel="noopener">GitHub</a> · <a href="architecture.html">architecture</a> · <a href="tribble-fleet-plan.md">fleet plan</a> · <a href="https://github.com/heyjerrybecker/gearbox/blob/main/workforce-budget/modes.json">modes.json</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================================================================
+     DUAL-CONCEPT GEAR TRAIN — one powertrain, computed meshing.
+     Left: routing engine (YOU → Router). Right: the workforce
+     (Scotty → C-Suite → Project Orchestrators → Working Agents).
+     Shared module m; pitch radii r = N·m/2; center distances =
+     r_i + r_j; alternating directions; ratio-correct ω_k = ω_0·N_0/N_k;
+     phases solved so driver teeth sit in driven valleys along each
+     line of centers — set synchronously at build, engaged even
+     without any animation frame.
+     ================================================================ */
+  var TAU = Math.PI * 2;
+
+  function gearPath(N, r){
+    var m = (2 * r) / N;
+    var rTip  = r + 0.85 * m;
+    var rRoot = r - 0.95 * m;
+    var pAng  = TAU / N;
+    var wTipHalf  = 0.30 * pAng / 2;
+    var wRootHalf = 0.46 * pAng / 2;
+    var d = '', i, a;
+    for (i = 0; i < N; i++){
+      a = i * pAng;
+      if (i === 0){ d += 'M' + pt(rRoot, a - wRootHalf); }
+      d += 'L' + pt(rTip, a - wTipHalf);
+      d += 'L' + pt(rTip, a + wTipHalf);
+      d += 'L' + pt(rRoot, a + wRootHalf);
+      d += 'A' + rRoot + ' ' + rRoot + ' 0 0 1 ' + pt(rRoot, a + pAng - wRootHalf);
+    }
+    return d + 'Z';
+  }
+  function pt(rad, ang){
+    return (rad * Math.cos(ang)).toFixed(2) + ',' + (rad * Math.sin(ang)).toFixed(2);
+  }
+  function mod(a, n){ return ((a % n) + n) % n; }
+
+  // ---- the five gears: the router drives the workforce ----
+  var m = 6.2;
+  var specs = [
+    { name: 'HARNESS² ROUTER',        sub: 'MODEL×LoE MATRIX · N=14',        N: 14 },
+    { name: 'SCOTTY ORCHESTRATOR',    sub: 'MUSE SPARK · PINNED · N=24',     N: 24 },
+    { name: 'C-SUITE AGENTS',         sub: 'DOMAIN QA #2 · N=16',            N: 16 },
+    { name: 'PROJECT ORCHESTRATORS',  sub: 'QA #1 · /LOOP · N=12',           N: 12 },
+    { name: 'WORKING AGENTS + SUBS',  sub: 'PERSISTENT + EPHEMERAL · N=9',   N:  9 }
+  ];
+  specs.forEach(function(g){ g.r = g.N * m / 2; g.tip = g.r + 0.85 * ((2 * g.r) / g.N); });
+
+  // ---- layout: chain with desired weave, snapped to valid mesh angles ----
+  var desired = [-0.32, 0.55, -0.45, 0.50];
+  var pos = [{ x: 170, y: 330 }];
+  var thetas = [desired[0]];
+  var i, phi;
+  for (i = 0; i < 4; i++){
+    if (i === 0){
+      phi = desired[0];
+    } else {
+      var pAngI = TAU / specs[i].N;
+      var k = Math.round(mod(desired[i] - thetas[i], TAU) / pAngI);
+      phi = mod(thetas[i] + k * pAngI, TAU);
+    }
+    var dist = specs[i].r + specs[i + 1].r;
+    pos.push({
+      x: pos[i].x + dist * Math.cos(phi),
+      y: pos[i].y + dist * Math.sin(phi)
+    });
+    thetas.push(mod(phi + Math.PI - Math.PI / specs[i + 1].N, TAU / specs[i + 1].N));
+  }
+
+  // ---- build SVG ----
+  var gearLayer = document.getElementById('gearLayer');
+  var labelLayer = document.getElementById('labelLayer');
+  var NS = 'http://www.w3.org/2000/svg';
+  var nodes = [];
+  function mk(tag, attrs, parent){
+    var el = document.createElementNS(NS, tag);
+    for (var k2 in attrs) el.setAttribute(k2, attrs[k2]);
+    (parent || gearLayer).appendChild(el);
+    return el;
+  }
+
+  var routerColor = 'var(--ink)';
+  var workforceColor = 'var(--red)';
+  specs.forEach(function(g, i){
+    var grp = mk('g', { transform: 'translate(' + pos[i].x.toFixed(1) + ',' + pos[i].y.toFixed(1) + ')' });
+    var col = (i === 0) ? routerColor : workforceColor;
+    mk('circle', { r: g.r.toFixed(1), fill: 'none', stroke: 'var(--ink-soft)',
+      'stroke-width': '1', 'stroke-dasharray': '5 4', opacity: '.8' }, grp);
+    var rot = mk('g', {}, grp);
+    mk('path', { d: gearPath(g.N, g.r), fill: (i === 0 ? 'rgba(255,255,255,.55)' : 'rgba(194,65,12,.06)'),
+      stroke: col, 'stroke-width': '2.4', 'stroke-linejoin': 'round' }, rot);
+    mk('circle', { r: (g.r * 0.16).toFixed(1), fill: 'none', stroke: col, 'stroke-width': '2.4' }, rot);
+    mk('circle', { r: '3', fill: col }, rot);
+    mk('path', { d: 'M-9,0 H9 M0,-9 V9', stroke: 'var(--ink-soft)', 'stroke-width': '1',
+      'stroke-dasharray': '3 3' }, grp);
+    nodes.push({ rot: rot });
+    rot.setAttribute('transform', 'rotate(' + (thetas[i] * 180 / Math.PI).toFixed(2) + ')');
+  });
+
+  // ---- callout labels: above the up-gears, below the down-gears ----
+  var side = ['below', 'above', 'below', 'above', 'below'];
+  specs.forEach(function(g, i){
+    var col = (i === 0) ? routerColor : workforceColor;
+    var up = side[i] === 'above';
+    var mainY = up ? pos[i].y - g.tip - 36 : pos[i].y + g.tip + 30;
+    var leaderA = up ? [pos[i].x, mainY + 21] : [pos[i].x, mainY - 9];
+    var leaderB = up ? [pos[i].x, pos[i].y - g.tip - 5] : [pos[i].x, pos[i].y + g.tip + 5];
+    mk('line', { x1: leaderA[0], y1: leaderA[1], x2: leaderB[0], y2: leaderB[1],
+      stroke: col, 'stroke-width': '1.2' }, labelLayer);
+    mk('circle', { cx: leaderB[0], cy: leaderB[1], r: '2.4', fill: col }, labelLayer);
+    var t1 = mk('text', { x: pos[i].x.toFixed(0), y: mainY.toFixed(0), 'text-anchor': 'middle', 'font-size': '11',
+      'font-weight': '700', fill: col, 'font-family': 'var(--mono)', 'letter-spacing': '1.2' }, labelLayer);
+    t1.textContent = g.name;
+    var t2 = mk('text', { x: pos[i].x.toFixed(0), y: (mainY + 15).toFixed(0), 'text-anchor': 'middle', 'font-size': '8',
+      fill: 'var(--ink-soft)', 'font-family': 'var(--mono)', 'letter-spacing': '1' }, labelLayer);
+    t2.textContent = g.sub;
+  });
+
+  // ---- "YOU" input arrow — torque enters the routing engine ----
+  mk('line', { x1: 58, y1: 330, x2: 108, y2: 330, stroke: 'var(--ink)', 'stroke-width': '1.8' }, labelLayer);
+  mk('path', { d: 'M117,330 L107,325 M117,330 L107,335', stroke: 'var(--ink)', 'stroke-width': '1.8', fill: 'none' }, labelLayer);
+  var you = mk('text', { x: 104, y: 316, 'text-anchor': 'end', 'font-size': '11', 'font-weight': '700',
+    fill: 'var(--ink)', 'font-family': 'var(--mono)', 'letter-spacing': '2' }, labelLayer);
+  you.textContent = 'YOU';
+
+  // ---- animation: ratio-correct, alternating, rAF-driven ----
+  var w = 0.00040;
+  var N0 = specs[0].N;
+  var start = null;
+  function frame(t){
+    if (start === null) start = t;
+    var dt = t - start;
+    for (var i = 0; i < nodes.length; i++){
+      var dir = (i % 2 === 0) ? 1 : -1;
+      var a = thetas[i] + dir * w * (N0 / specs[i].N) * dt;
+      nodes[i].rot.setAttribute('transform', 'rotate(' + (a * 180 / Math.PI).toFixed(2) + ')');
+    }
+    requestAnimationFrame(frame);
+  }
+  if (!reduce){ requestAnimationFrame(frame); }
+
+  /* ================================================================
+     LIVING ORG CHART (FIG. 5A) — tasks flow down, results bubble up.
+     One rAF clock, ~19 s loop, pauses off-screen (IntersectionObserver),
+     reduced-motion renders the static final chart. Node/wire geometry
+     is laid out here; particles ride polylines along the connectors.
+     ================================================================ */
+  (function(){
+    var svgEl = document.getElementById('orgSvg');
+    if (!svgEl) return;
+    var INK = '#1f3a44', SOFT = '#6b8a93', RED = '#c2410c', PAPER = 'rgba(255,255,255,.78)';
+    var NS = 'http://www.w3.org/2000/svg';
+    var wires = document.getElementById('orgWires');
+    var nodesG = document.getElementById('orgNodes');
+    var dyn = document.getElementById('orgDyn');
+
+    function mk(tag, attrs, parent){
+      var el = document.createElementNS(NS, tag);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      (parent || nodesG).appendChild(el);
+      return el;
+    }
+    function line(x1, y1, x2, y2, arrow, red){
+      mk('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: red ? RED : INK,
+        'stroke-width': '1.4', fill: 'none',
+        'marker-end': arrow ? 'url(#' + (red ? 'arrR' : 'arrI') + ')' : 'none' }, wires);
+    }
+    function node(x, y, w, h, role, sub, opts){
+      opts = opts || {};
+      var g = mk('g', { transform: 'translate(' + x + ',' + y + ')' });
+      if (opts.shadow){ // persistent agents: steady drafting shadow = glow
+        mk('rect', { x: 4, y: 4, width: w, height: h, fill: 'rgba(31,58,68,.08)' }, g);
+      }
+      mk('rect', { width: w, height: h, fill: opts.fill || PAPER, stroke: opts.red ? RED : INK,
+        'stroke-width': '1.6', 'stroke-dasharray': opts.dashed ? '5 4' : 'none',
+        'stroke-linejoin': 'round' }, g);
+      var t1 = mk('text', { x: w / 2, y: h / 2 - (sub ? 3 : -4), 'text-anchor': 'middle',
+        'font-size': opts.big ? '11' : '9.5', 'font-weight': '700',
+        fill: opts.red ? RED : INK, 'font-family': 'var(--mono)', 'letter-spacing': '1' }, g);
+      t1.textContent = role;
+      if (sub){
+        var t2 = mk('text', { x: w / 2, y: h / 2 + 13, 'text-anchor': 'middle', 'font-size': '7.5',
+          fill: SOFT, 'font-family': 'var(--mono)', 'letter-spacing': '.8' }, g);
+        t2.textContent = sub;
+      }
+      return g;
+    }
+    function chip(cx, cy, text, red, w){
+      w = w || Math.max(64, text.length * 5.6 + 18);
+      var g = mk('g', { opacity: '0' }, dyn);
+      mk('rect', { x: -w / 2, y: -10, width: w, height: 20, fill: red ? RED : PAPER,
+        stroke: red ? RED : INK, 'stroke-width': '1.4', rx: 2 }, g);
+      var t = mk('text', { y: 4, 'text-anchor': 'middle', 'font-size': '8', 'font-weight': '700',
+        fill: red ? '#fdfcf8' : INK, 'font-family': 'var(--mono)', 'letter-spacing': '.8' }, g);
+      t.textContent = text;
+      g.setAttribute('transform', 'translate(' + cx + ',' + cy + ')');
+      g._cx = cx; g._cy = cy;
+      return g;
+    }
+
+    /* ---------- static structure ---------- */
+    // row 1: YOU · Scotty · #2 · Tribble
+    node(40, 60, 120, 50, 'YOU', 'ASSOCIATE · HUMAN', { big: true });
+    node(250, 56, 200, 58, 'SCOTTY ORCHESTRATOR', 'MUSE SPARK · PINNED', { big: true, red: true });
+    node(560, 56, 220, 58, '#2 CONTINUOUS IMPROVEMENT', 'COMPASS · 748 INDEXED · 12 CURATED', { big: true });
+    node(930, 56, 140, 58, 'TRIBBLE', 'BOT SPAWNER · ORG HYGIENE', { dashed: true, red: true });
+
+    line(160, 85, 242, 85, true);            // YOU → Scotty
+    line(450, 85, 552, 85, true);            // Scotty → #2
+    line(350, 114, 350, 154, true);          // Scotty ↓ rail A
+
+    // rail A + C-Suite (persistent, steady shadow)
+    var csuite = [
+      ['KIRK · PRODUCT', 50], ['WORF · SECURITY', 220], ["O'BRIEN · DATA OPS", 390],
+      ['TROI · UX', 560], ['UHURA · COMMS', 730], ['SCOTTY-CTO · ENG', 900]
+    ];
+    line(125, 158, 975, 158);                // rail A
+    csuite.forEach(function(c){
+      node(c[1], 196, 150, 50, c[0], 'PERSISTENT FLEET', { shadow: true });
+      line(c[1] + 75, 158, c[1] + 75, 192, true);   // rail A → node
+      line(c[1] + 75, 246, c[1] + 75, 288);          // node → rail B
+    });
+
+    // rail B + project orchestrators
+    line(175, 288, 985, 288);                // rail B
+    var projects = [
+      ['GAIA · ORCHESTRATOR', 90, ['SCANNER', 'SIGNAL BUS']],
+      ['GEARBOX · ORCH', 360, ['ROUTER', 'CATALOG']],
+      ['JIRA ALT · ORCH', 630, ['RESEARCHER', 'COMPARE']],
+      ['PLM · ORCHESTRATOR', 900, ['TRIAGE', 'COMPLIANCE']]
+    ];
+    var ephNodes = [];
+    projects.forEach(function(p){
+      var colx = p[1], cx = colx + 85;
+      node(colx, 326, 170, 50, p[0], 'QA GATE #1 · /LOOP', {});
+      line(cx, 288, cx, 322, true);          // rail B → orchestrator
+      // two working agents
+      node(colx + 2, 424, 78, 46, p[2][0], 'AGENT', {});
+      node(colx + 90, 424, 78, 46, p[2][1], 'AGENT', {});
+      line(cx, 376, colx + 41, 420, true);   // orch → agent 1
+      line(cx, 376, colx + 129, 420, true);  // orch → agent 2
+      line(colx + 41, 470, colx + 41, 508);  // agent 1 → eph
+      line(colx + 129, 470, colx + 129, 508);
+      // ephemeral sub (dashed) — animated by Tribble in the Gaia column
+      var eph = node(colx, 512, 170, 40, 'EPHEMERAL SUB', 'ONE TASK · TORN DOWN', { dashed: true });
+      ephNodes.push(eph);
+    });
+
+    /* ---------- dynamic actors ---------- */
+    // task pill
+    function pill(){
+      var g = mk('g', { opacity: '0' }, dyn);
+      mk('rect', { x: -19, y: -8, width: 38, height: 16, rx: 8, fill: PAPER, stroke: RED, 'stroke-width': '1.6' }, g);
+      var t = mk('text', { y: 3.5, 'text-anchor': 'middle', 'font-size': '7.5', 'font-weight': '700',
+        fill: RED, 'font-family': 'var(--mono)', 'letter-spacing': '1' }, g);
+      t.textContent = 'TASK';
+      return g;
+    }
+    var pill1 = pill(), pill2 = pill();
+    // result dot
+    var result = mk('g', { opacity: '0' }, dyn);
+    mk('circle', { r: '5', fill: RED }, result);
+    mk('circle', { r: '9', fill: 'none', stroke: RED, 'stroke-width': '1.2', opacity: '.5' }, result);
+    // #2 badge (compass)
+    var badge2 = mk('g', { opacity: '0' }, dyn);
+    mk('circle', { r: '13', fill: PAPER, stroke: RED, 'stroke-width': '1.8' }, badge2);
+    mk('path', { d: 'M0,-8 V8 M-8,0 H8 M0,-2 L4,3 L-2,4 Z', stroke: RED, 'stroke-width': '1.3', fill: 'none' }, badge2);
+    // scotty pulse
+    var pulse = mk('circle', { cx: 350, cy: 85, r: 0, fill: 'none', stroke: RED, 'stroke-width': '2', opacity: '0' }, dyn);
+    // work spinner (dashed arc around Gaia agent 1)
+    var spin = mk('circle', { cx: 131, cy: 447, r: 17, fill: 'none', stroke: RED, 'stroke-width': '1.6',
+      'stroke-dasharray': '8 7', opacity: '0' }, dyn);
+    var workLbl = chip(66, 492, 'WORKING', true, 62);
+    var probeDot = mk('circle', { cx: 245, cy: 532, r: 3.5, fill: RED, opacity: '0' }, dyn);
+    // chips
+    var stamp1 = chip(350, 34, '✓ MODEL+LoE+SKILL · COMPASS', true);
+    var stamp2 = chip(535, 301, '✓ MODEL+LoE+SKILL', true);
+    var qa1 = chip(238, 384, 'QA #1 ✓', true, 58);
+    var qa2 = chip(190, 264, 'QA #2 ✓', true, 58);
+    var delivered = chip(100, 140, 'VERIFIED ✓ + LEDGER', true, 132);
+    var tribbleChip = chip(175, 585, 'TRIBBLE · REUSE BEFORE CREATE', false);
+    var retiredChip = chip(175, 585, 'TRIBBLE · RETIRED', false);
+    var eph = ephNodes[0]; // Gaia column ephemeral
+
+    /* ---------- path helpers ---------- */
+    function poly(pts, p){
+      var segs = [], total = 0, i;
+      for (i = 0; i < pts.length - 1; i++){
+        var d = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]);
+        segs.push(d); total += d;
+      }
+      var target = Math.max(0, Math.min(1, p)) * total, acc = 0;
+      for (i = 0; i < segs.length; i++){
+        if (acc + segs[i] >= target){
+          var q = segs[i] ? (target - acc) / segs[i] : 0;
+          return [pts[i][0] + (pts[i+1][0]-pts[i][0])*q, pts[i][1] + (pts[i+1][1]-pts[i][1])*q];
+        }
+        acc += segs[i];
+      }
+      return pts[pts.length - 1];
+    }
+    function ease(p){ return p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p); }
+    function seg(t, a, b){ return ease((t - a) / (b - a)); }
+    function place(el, pt){ el.setAttribute('transform', 'translate(' + pt[0].toFixed(1) + ',' + pt[1].toFixed(1) + ')'); }
+    function show(el, on){ el.setAttribute('opacity', on ? '1' : '0'); }
+
+    var P1  = [[160,85],[242,85]];                                   // YOU → Scotty
+    var P2  = [[350,114],[350,158],[125,158],[125,192]];             // Scotty → Kirk
+    var P3  = [[125,246],[125,288],[175,288],[175,322]];             // Kirk → Gaia orch
+    var P4  = [[175,376],[131,420]];                                 // orch → agent 1
+    var PUP = [[131,510],[131,447],[175,378]];                       // eph → agent → orch
+    var P3r = [[175,324],[175,288],[125,288],[125,248]];             // orch → Kirk (up)
+    var P2r = [[125,194],[125,158],[350,158],[350,116]];             // Kirk → Scotty (up)
+    var P1r = [[244,85],[162,85]];                                   // Scotty → YOU (up)
+    var P2w = [[350,114],[350,158],[295,158],[295,192]];             // Scotty → Worf
+    var P3w = [[295,246],[295,288],[445,288],[445,322]];             // Worf → Gearbox orch
+    var P4w = [[445,376],[401,420]];                                 // orch → agent
+
+    /* ---------- timeline (ms, 19 s loop) ---------- */
+    function popIn(t, a){ // 0→1 over 500ms from a
+      var s = seg(t, a, a + 500);
+      return { s: 0.25 + 0.75 * s, o: s };
+    }
+    function update(t){
+      // task 1: down the chain
+      var v1 = seg(t, 0, 1600);
+      show(pill1, t < 6900);
+      place(pill1, poly(P1, v1));
+      // #2 badge flight + stamp
+      var bf = seg(t, 1600, 2400);
+      show(badge2, t >= 1600 && t < 2500);
+      place(badge2, [670 - (670 - 352) * bf, 118 - (118 - 98) * bf]);
+      show(stamp1, t >= 2200 && t < 3600);
+      var pl = 1 + 0.15 * Math.sin(Math.min(1, (t - 2200) / 240) * Math.PI); // stamp pop
+      stamp1.setAttribute('transform', 'translate(350,34) scale(' + pl.toFixed(3) + ')');
+      // scotty pulse on arrival
+      var pp = (t - 1500) / 500;
+      if (pp >= 0 && pp <= 1){
+        pulse.setAttribute('r', (16 + 30 * pp).toFixed(1));
+        pulse.setAttribute('opacity', (1 - pp).toFixed(2));
+      } else pulse.setAttribute('opacity', '0');
+      // continue down
+      var v2 = seg(t, 2600, 4400), v3 = seg(t, 4600, 5800), v4 = seg(t, 6000, 6900);
+      if (t >= 2600) place(pill1, t < 4600 ? poly(P2, v2) : t < 6000 ? poly(P3, v3) : poly(P4, v4));
+      // agent works
+      var wk = t >= 6900 && t < 7900;
+      show(spin, wk); show(workLbl, wk);
+      if (wk) spin.setAttribute('transform', 'rotate(' + ((t / 12) % 360).toFixed(1) + ' 131 447)');
+      // tribble spawns the ephemeral
+      var pop = popIn(t, 7200);
+      if (t >= 7200){
+        var pruned = t >= 16400;
+        var po = pruned ? Math.max(0, 1 - (t - 16400) / 1000) : pop.o;
+        eph.setAttribute('opacity', po.toFixed(2));
+        eph.setAttribute('transform', 'translate(90,512) scale(' + (pruned ? po : pop.s).toFixed(3) + ')');
+      } else { eph.setAttribute('opacity', '0'); }
+      show(tribbleChip, t >= 7400 && t < 13000);
+      show(probeDot, t >= 7900 && t < 8900 && Math.floor(t / 300) % 2 === 0);
+      // result bubbles up
+      var r1 = seg(t, 8900, 10100);
+      show(result, t >= 8900 && t < 17100);
+      if (t >= 8900) place(result, t < 10900 ? poly(PUP, r1)
+        : t < 12500 ? poly(P3r, seg(t, 10900, 12500))
+        : t < 14900 ? poly(P2r, seg(t, 12500, 14900))
+        : poly(P1r, seg(t, 14900, 17100)));
+      show(qa1, t >= 10100 && t < 10900);
+      show(qa2, t >= 12500 && t < 13300);
+      show(delivered, t >= 17100);
+      // task 2: quick parallel run to Gearbox
+      var u1 = seg(t, 14600, 15100), u2 = seg(t, 15100, 16100), u3 = seg(t, 16100, 17000), u4 = seg(t, 17000, 17600);
+      show(pill2, t >= 14600 && t < 18800);
+      if (t >= 14600) place(pill2, t < 15100 ? poly(P1, u1)
+        : t < 16100 ? poly(P2w, u2)
+        : t < 17000 ? poly(P3w, u3) : poly(P4w, u4));
+      show(stamp2, t >= 17200 && t < 18800);
+      show(retiredChip, t >= 16600 && t < 18200);
+    }
+
+    function staticState(){
+      // reduced motion: the full chart, mid-story, everything readable
+      show(pill1, true); place(pill1, poly(P1, 1));
+      show(stamp1, true);
+      show(qa1, true); show(qa2, true); show(delivered, true);
+      show(pill2, true); place(pill2, poly(P4w, 1));
+      show(stamp2, true);
+      show(tribbleChip, true);
+      eph.setAttribute('opacity', '1');
+    }
+
+    var orgVisible = true, clock = 0, last = null;
+    var hasIO = 'IntersectionObserver' in window;
+    if (hasIO && !reduce){
+      orgVisible = false;
+      var obs = new IntersectionObserver(function(es){ orgVisible = es[0].isIntersecting; }, { threshold: .05 });
+      obs.observe(svgEl);
+    }
+    if (reduce){
+      staticState();
+    } else {
+      (function frame(now){
+        if (last !== null && orgVisible){ clock += now - last; }
+        last = now;
+        if (orgVisible) update(clock % 19000);
+        requestAnimationFrame(frame);
+      })(performance.now());
+    }
+  })();
+
+  /* ============ scroll reveals ============ */
+  var hasIO = 'IntersectionObserver' in window;
+  var io = hasIO ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+  }, { threshold: .15, rootMargin: '0px 0px -5% 0px' }) : null;
+  document.querySelectorAll('.rv').forEach(function(el, i){
+    if (io){ el.style.transitionDelay = (Math.min(i * .05, .3)) + 's'; io.observe(el); }
+    else el.classList.add('on');
+  });
+
+  /* ============ count-ups ============ */
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var run = function(){
+      var t2 = parseInt(el.dataset.count, 10), s = el.dataset.suffix || '';
+      if (reduce || isNaN(t2)){ el.textContent = '>' + t2 + s; return; }
+      var t0 = null, dur = 950;
+      (function tick(now){
+        if (!t0) t0 = now;
+        var p = Math.min((now - t0) / dur, 1);
+        var e = 1 - Math.pow(1 - p, 3);
+        el.textContent = '>' + Math.round(t2 * e) + s;
+        if (p < 1) requestAnimationFrame(tick);
+      })(performance.now());
+    };
+    if (hasIO && !reduce){
+      var o = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ run(); o.disconnect(); } }, { threshold: .45 });
+      o.observe(el);
+    } else run();
+  });
+
+  /* ============ budget tape fills ============ */
+  document.querySelectorAll('.bar[data-fill]').forEach(function(bar){
+    var fill = function(){ bar.querySelector('.fill').style.width = bar.dataset.fill + '%'; };
+    if (hasIO && !reduce){
+      var o = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ fill(); o.disconnect(); } }, { threshold: .4 });
+      o.observe(bar);
+    } else fill();
+  });
+})();
+</script>
+</body>
+</html>
