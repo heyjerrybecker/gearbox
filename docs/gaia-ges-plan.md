@@ -1,7 +1,7 @@
 # Gaia Generative Experience Service (GES) — Build Plan (Kirk v2)
 
 **Author:** Kirk (Product) · **Input:** `docs/gaia-ges-brief.md`
-**Status:** COMMITTED (Jerry, gearbox `6900dff`) — canonical per D0; build authorized per D1. G0 consolidation addenda A/B appended 2026-12-04; body otherwise unchanged.
+**Status:** COMMITTED (Jerry, gearbox `6900dff`) — canonical per D0; build authorized per D1. G0 consolidation addenda A/B/C appended 2026-12-04 (C records D2/D5a/D6 ratified by Jerry — decision-complete for P0–P6); body otherwise unchanged.
 **Relationship to `docs/gaia-ges-plan.md`:** that file already existed (untracked, authored by a `glm-5-3` PM subagent) when I went to write. I did not overwrite it. This v2 adds what the brief asked for and v1 lacks: per-phase $ caps, negative-test acceptance, the two-client ownership proof design, L1→L3 entry criteria, Tribble wiring, and a mapping onto the existing Gaia backlog. Someone should merge the two (**D0**).
 **LoE/model package:** #2's routing package was not received. Caps and sizes below are my proposals for #2 to replace.
 
@@ -168,3 +168,15 @@ Not committed or pushed (the gearbox tree has unrelated modified files). **Not h
 | #124 / #126 hosting | parked | Both still open, `status::backlog`, still parked pending executive sponsorship | Unchanged — `render_url` stays gated (R6); local viewer remains the interim |
 
 No open or merged MRs match narrative-card / mcp-pilot / GES [V].
+
+---
+
+## Addendum C (2026-12-04) — Jerry decisions D2/D5a/D6 ratified (G0 decision package closed)
+
+*Added by Gearbox Project Orchestrator (G0 run 12, kanban `t_4b02a93d`). Source [V]: Jerry's approval relayed by scotty as a board comment on `t_4b02a93d` (2026-12-04 15:11 EST) — scotty as single routing point per fleet standing orders. D0/D1 were already settled (Jerry commit `6900dff`; org-chart "GES D1 approved by Jerry"). With C, every §10 decision in G0 scope is dispositioned and this plan is decision-complete as the input to the P0–P6 phase cards.*
+
+- **D2 — brick list: RATIFIED.** §5's 8 read-only bricks are the v0.1 set: `table`, `filter`, `insight_card`, `layout`, `trend_chart`, `heatmap`, `network_graph`, `timeline`. `form` and all write patterns stay deferred to L2 (D7). Resolves the brief's trend_chart/form discrepancy in favor of the plan.
+- **D5a — fold, not separate renderers: RATIFIED.** #149, #233, #230 fold into GES as read-only patterns. #195 is CLOSED (2026-09-23, Addendum B) and drops out — no GES re-implementation was requested. The notification-channel half remains D5b (P5, default pull).
+- **D6 — per-phase $ caps: RATIFIED as ceilings.** P0 $0 · P1 ≤$5 · P2 $5 · P3 $25 · P4 $25 · P5 $15 · P6 $20 — total ≤$95 if fully spent = 21.11% of the $450 December allowance (user-reported 2026-12-01; not a verified billing feed). A later routing package from #2 can only lower these, never raise. P0's $0 cap is unaffected by D6 in any case.
+
+*Not changed by this addendum: D3/D4 (P0 ADR), D5b (P5), D7 (P6) — they remain with their phase cards per §10.*
