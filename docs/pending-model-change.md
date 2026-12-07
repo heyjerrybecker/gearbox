@@ -51,8 +51,9 @@ Consequences enforced by the schema:
 Scotty Orchestrator is pinned to `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4`
 via `enmaas-chat` by Jerry's explicit rule, revisable only by Jerry. The schema
 rejects `agent` values `scotty`, `pike`, `scotty-orchestrator`, and `orchestrator`
-(the display name in `team.json` is Pike, so the alias list matters — rejecting
-only the literal string `scotty` would leave a trivial bypass).
+(the default display name in `team.json` is Scotty, and renames like `pike` stay
+in the alias list — rejecting only the literal string `scotty` would leave a
+trivial bypass).
 
 This is a schema-level rejection, and `apply_model_change.py` must **also** refuse
 independently. Defence in depth: a caller that never validates the schema must

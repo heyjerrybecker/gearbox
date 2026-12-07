@@ -49,7 +49,7 @@
 |---|---|---|---|
 | M2.1 Define `pending-model-change.json` schema: agent, current, proposed, LoE, task, est. cost delta, reason, direction (up/down) | #2 | DeepSeek Flash : low | Schema documented in `docs/`; rejects `scotty` as target. |
 | M2.2 Build `scripts/apply_model_change.py`: validates proposal, backs up `profiles/<agent>/config.yaml`, applies, verifies effective route, logs to MLflow, writes rollback | Scotty-CTO | GLM-5.3 : medium | Unit tests: down-change applies; up-change blocked without approval flag; `scotty` always refused; rollback restores byte-identical config. |
-| M2.3 Approval flow: up-changes create a draft card for Jerry; on approve, Scotty runs apply | Scotty-CTO + Troi/Iris (UX of the card) | GLM-5.3 : low | Live test: #2 proposes picard DeepSeek:low → claude-sonnet-5:medium, Jerry approves, change verified, logged. |
+| M2.3 Approval flow: up-changes create a draft card for Jerry; on approve, Scotty runs apply | Scotty-CTO + Iris (UX of the card) | GLM-5.3 : low | Live test: #2 proposes picard DeepSeek:low → claude-sonnet-5:medium, Jerry approves, change verified, logged. |
 | M2.4 Security review | Worf | GLM-5.3 : medium | PASS: no privilege escalation, no key exposure, scotty guard can't be bypassed. |
 
 ## M3 — per-task best fit

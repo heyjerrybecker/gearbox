@@ -25,7 +25,7 @@ PLM AI Enablement 3 ▾
   PLM Orchestrator
   ...
 C-Suite 7 ▾
-  Scotty · Orchestrator (Pike)
+  Scotty · Main Orchestrator
   Worf · CISO
   ...
 ```
@@ -58,7 +58,7 @@ C-Suite 7 ▾
 
 - No console errors on toggle, collapsible headers toggle on click + keyboard, unread dots roll up correctly, fallback to `By Project` when org-chart missing.
 - Worf: no new permissions, no cross-profile writes, no secrets surfaced, no background jobs scheduled.
-- Troi (optional): pass on grouping affordance copy if we ship copy changes.
+- Iris (optional): pass on grouping affordance copy if we ship copy changes.
 
 ## 6) Rollout
 

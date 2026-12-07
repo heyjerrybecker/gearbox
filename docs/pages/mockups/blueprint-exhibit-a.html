@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gearbox — Exhibit A</title>
+<style>
+  :root{
+    --cream:#f7f3ec; --cream2:#efe9de;
+    --ink:#1c1917; --ink-soft:#57534e;
+    --orange:#ea580c; --orange-dim:rgba(234,88,12,.1);
+    --hair:rgba(28,25,23,.16);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--cream);color:var(--ink);font-family:var(--serif);line-height:1.65;overflow-x:hidden}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 36px}
+  section{padding:120px 0}
+  .rule{border:none;border-top:1px solid var(--ink);margin:0}
+  .rule.thin{border-top:1px solid var(--hair)}
+  .cap{font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft)}
+  .cap b{color:var(--orange);font-weight:600}
+  h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:500;letter-spacing:-.01em;line-height:1.12;margin-top:14px}
+  h2 em{font-style:italic;color:var(--orange)}
+  .lede{max-width:58ch;font-size:1.02rem;color:var(--ink-soft);margin-top:16px}
+  .lede b{color:var(--ink);font-weight:600}
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+  .rv.on{opacity:1;transform:none}
+
+  /* ---------- HERO ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:end;padding:90px 0 110px;position:relative}
+  .hero .no{font-family:var(--mono);font-size:.72rem;letter-spacing:.3em;color:var(--orange);margin-bottom:26px}
+  .hero h1{font-size:clamp(3.4rem,9vw,7rem);font-weight:500;line-height:.95;letter-spacing:-.02em}
+  .hero h1 em{font-style:italic;color:var(--orange)}
+  .hero .dek{margin-top:30px;max-width:44ch;font-size:1.1rem;color:var(--ink-soft);font-style:italic}
+  .plate{position:relative}
+  .plate .frame{border:1px solid var(--ink);padding:26px;background:var(--cream2);position:relative}
+  .plate .frame::after{content:"EXHIBIT A";position:absolute;top:-9px;right:18px;background:var(--cream);
+    padding:0 10px;font-family:var(--mono);font-size:.62rem;letter-spacing:.28em;color:var(--orange)}
+  .plate svg{width:100%;height:auto;display:block}
+  .plate .legend{margin-top:14px;font-family:var(--mono);font-size:.66rem;color:var(--ink-soft);line-height:1.8}
+  .gear-slow{animation:spin 46s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+  .gear-med{animation:spin 28s linear infinite reverse;transform-origin:50% 50%;transform-box:fill-box}
+  .gear-fast{animation:spin 17s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .anno{font-family:var(--mono);font-size:9.5px;fill:#ea580c;letter-spacing:.08em}
+
+  /* ---------- NUMBERS BAND ---------- */
+  .band{background:var(--ink);color:var(--cream)}
+  .band .cap{color:rgba(247,243,236,.55)}
+  .band h2{color:var(--cream)}
+  .band .lede{color:rgba(247,243,236,.72)}
+  .band .lede b{color:var(--cream)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px}
+  .stat{padding:34px 30px;border-left:1px solid rgba(247,243,236,.18)}
+  .stat:first-child{border-left:none;padding-left:0}
+  .stat .v{font-size:clamp(2.6rem,5.5vw,3.8rem);font-weight:500;color:var(--cream);line-height:1}
+  .stat .v em{font-style:normal;color:var(--orange)}
+  .stat .l{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(247,243,236,.6);margin-top:12px;line-height:1.7}
+  .stat .s{font-family:var(--mono);font-size:.62rem;color:rgba(247,243,236,.4);margin-top:10px;line-height:1.6}
+
+  /* ---------- FLOW ---------- */
+  .steps{margin-top:60px;counter-reset:step}
+  .fstep{display:grid;grid-template-columns:120px 1fr;gap:36px;padding:38px 0;border-top:1px solid var(--hair);position:relative}
+  .fstep .big{font-family:var(--serif);font-size:clamp(2.6rem,5vw,4rem);font-weight:400;color:var(--orange);
+    line-height:1;font-style:italic}
+  .fstep h3{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+  .fstep .who{font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-soft);margin:6px 0 12px}
+  .fstep .who b{color:var(--orange);font-weight:600}
+  .fstep p{font-size:.98rem;max-width:56ch;color:var(--ink-soft)}
+  .fstep p b{color:var(--ink)}
+  .placard{margin-top:44px;border:1px solid var(--ink);background:var(--orange-dim);padding:24px 28px;
+    font-family:var(--mono);font-size:.78rem;line-height:1.8}
+  .placard b{color:var(--orange)}
+
+  /* ---------- PROOF ---------- */
+  .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:56px;border-top:2px solid var(--ink)}
+  .pcard{padding:36px 30px 30px;border-right:1px solid var(--hair);position:relative}
+  .pcard:last-child{border-right:none}
+  .pcard .v{font-size:clamp(2.2rem,4.5vw,3.2rem);font-weight:500;line-height:1}
+  .pcard .v em{font-style:normal;color:var(--orange)}
+  .pcard .l{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-top:10px}
+  .pcard .s{font-size:.86rem;color:var(--ink-soft);margin-top:16px;line-height:1.6}
+  .pcard .tick{position:absolute;top:36px;right:30px;width:34px;height:34px}
+  .pcard .tick svg{width:100%;height:100%}
+  .tick .t-arc{stroke-dasharray:88;stroke-dashoffset:88;transition:stroke-dashoffset 1.4s ease}
+  .pcard.on .t-arc{stroke-dashoffset:var(--o)}
+
+  /* ---------- CTA ---------- */
+  .cta{background:var(--cream2)}
+  .install{margin-top:56px;border-top:2px solid var(--ink)}
+  .istep{display:grid;grid-template-columns:56px 200px 1fr;gap:28px;padding:30px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+  .istep .n{font-family:var(--mono);font-size:.7rem;color:var(--orange);letter-spacing:.2em}
+  .istep h3{font-size:1.2rem;font-weight:600}
+  .istep .d{font-size:.92rem;color:var(--ink-soft)}
+  .istep .d code{display:block;margin-top:10px;font-family:var(--mono);font-size:.7rem;color:var(--ink);
+    background:var(--cream);border:1px solid var(--hair);padding:10px 14px;overflow-x:auto;white-space:pre;line-height:1.7}
+  .istep .d code b{color:var(--orange);font-weight:400}
+  .go-btn{display:inline-block;margin-top:40px;padding:17px 46px;background:var(--ink);color:var(--cream);
+    text-decoration:none;font-family:var(--mono);font-size:.8rem;font-weight:600;letter-spacing:.18em;
+    text-transform:uppercase;transition:background .25s,transform .15s}
+  .go-btn:hover{background:var(--orange);transform:translateY(-2px)}
+  .go-btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+
+  footer{padding:30px 0 46px}
+  .frow{display:flex;flex-wrap:wrap;gap:12px 36px;justify-content:space-between;font-family:var(--mono);
+    font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .frow b{color:var(--ink)}
+
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;align-items:start;padding:60px 0 80px}
+    .stats{grid-template-columns:1fr}
+    .stat{border-left:none;padding-left:0;border-top:1px solid rgba(247,243,236,.18);padding-top:24px}
+    .stat:first-child{border-top:none}
+    .proof{grid-template-columns:1fr}
+    .pcard{border-right:none;border-bottom:1px solid var(--hair)}
+    .fstep{grid-template-columns:70px 1fr;gap:20px}
+    .istep{grid-template-columns:44px 1fr}
+    .istep .d{grid-column:2}
+    section{padding:80px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .gear-slow,.gear-med,.gear-fast{animation:none}
+    .rv{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div>
+      <div class="no rv">COLLECTION GB-450 · ACQUIRED 2026 · ON LOAN FROM HARNESS²</div>
+      <h1 class="rv">Gearbox,<br><em>the router</em></h1>
+      <p class="dek rv">An instrument for spending deliberately. Automated model and level-of-effort selection for Hermes — cost-efficient by default, extravagant only on proof.</p>
+    </div>
+    <div class="plate rv">
+      <div class="frame">
+        <svg viewBox="0 0 380 340" role="img" aria-label="Fine-line gear assembly with red annotations: Muse Spark, GLM C-Suite, Flash and Luna subs">
+          <defs>
+            <g id="eg">
+              <path fill="none" stroke="#1c1917" stroke-width="1.4" stroke-linejoin="round"
+                d="M0,-70 L6,-66 L10,-60 L18,-62 L20,-54 L28,-52 L28,-44 L34,-38 L32,-30 L60,-24 L58,-16 L62,-8 L58,0 L62,8 L58,16 L60,24 L32,30 L34,38 L28,44 L28,52 L20,54 L18,62 L10,60 L6,66 L0,70 L-6,66 L-10,60 L-18,62 L-20,54 L-28,52 L-28,44 L-34,38 L-32,30 L-60,24 L-58,16 L-62,8 L-58,0 L-62,-8 L-58,-16 L-60,-24 L-32,-30 L-34,-38 L-28,-44 L-28,-52 L-20,-54 L-18,-62 L-10,-60 L-6,-66 Z"/>
+              <circle cx="0" cy="0" r="46" fill="none" stroke="#1c1917" stroke-width=".8"/>
+              <circle cx="0" cy="0" r="12" fill="none" stroke="#1c1917" stroke-width="1.4"/>
+              <circle cx="0" cy="0" r="3" fill="#ea580c"/>
+            </g>
+          </defs>
+          <line x1="14" y1="170" x2="366" y2="170" stroke="#1c1917" stroke-width=".7" stroke-dasharray="14 4 2 4"/>
+          <g transform="translate(125,170)">
+            <g class="gear-slow"><use href="#eg"/></g>
+          </g>
+          <g transform="translate(268,126)">
+            <g class="gear-med"><use href="#eg" transform="scale(.7)"/></g>
+          </g>
+          <g transform="translate(282,266)">
+            <g class="gear-fast"><use href="#eg" transform="scale(.48)"/></g>
+          </g>
+          <!-- red annotations -->
+          <g>
+            <circle cx="125" cy="170" r="82" fill="none" stroke="#ea580c" stroke-width=".8" stroke-dasharray="3 4"/>
+            <line x1="125" y1="88" x2="125" y2="60" stroke="#ea580c" stroke-width=".8"/>
+            <text x="125" y="50" text-anchor="middle" class="anno">① MUSE SPARK · ORCHESTRATOR</text>
+            <line x1="268" y1="176" x2="268" y2="204" stroke="#ea580c" stroke-width=".8"/>
+            <text x="268" y="216" text-anchor="middle" class="anno">② GLM C-SUITE</text>
+            <line x1="282" y1="302" x2="282" y2="322" stroke="#ea580c" stroke-width=".8"/>
+            <text x="282" y="334" text-anchor="middle" class="anno">③ FLASH / LUNA SUBS</text>
+          </g>
+          <text x="14" y="24" class="anno">FIG. 1 — ESCALATION TRAIN · SCALE 1:1</text>
+        </svg>
+        <div class="legend">
+          MATERIAL — HARNESS² · TOLERANCE — ±COMPLEXITY 0.5<br>
+          MOVEMENT — CONTINUOUS · ESCAPEMENT — PROOF-DRIVEN
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule thin">
+
+  <!-- ============ NUMBERS BAND ============ -->
+  <section class="band">
+    <div class="cap rv">PLATE II — THE ARGUMENT, IN THREE FIGURES</div>
+    <h2 class="rv">Extravagance is a decision.<br><em>Gearbox makes it deliberately.</em></h2>
+    <p class="lede rv">Every <b>You → Scotty → C-Suite → sub</b> delegation passes the harness router: task class + complexity (1–5) + budget headroom checked against the Model×LoE matrix before a single token is spent. Measured against frontier-default baselines; bench d50aecea (Model×LoE, 12 runs).</p>
+    <div class="stats">
+      <div class="stat rv">
+        <div class="v" data-count="60" data-suffix="%+">&gt;0%+</div>
+        <div class="l">Cost reduction vs frontier defaults</div>
+        <div class="s">≤$0.0003 avg on default routes (GLM:low / DeepSeek:low) · d50aecea: $0.0017 / 12 runs</div>
+      </div>
+      <div class="stat rv">
+        <div class="v" data-count="25" data-suffix="%+">&gt;0%+</div>
+        <div class="l">Faster · p50 latency</div>
+        <div class="s">p50 ≤3s on defaults (1.5s triage / 3s ops+sec) vs ~4–5s heavy reasoning</div>
+      </div>
+      <div class="stat rv">
+        <div class="v">≥<em data-count="20">0</em>%</div>
+        <div class="l">Monthly budget headroom</div>
+        <div class="s">vs $450 cap · baseline hit 91.8% ($550/$600) in frequent Budget mode</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ============ FLOW ============ -->
+  <section id="flow">
+    <div class="cap rv">PLATE III — THE MOVEMENT</div>
+    <h2 class="rv">Four beats, <em>one tempo</em></h2>
+    <div class="steps">
+      <div class="fstep rv">
+        <div class="big">i.</div>
+        <div>
+          <h3>Triage</h3>
+          <div class="who"><b>DeepSeek-Flash:low</b> · 1.5s · $0.0001</div>
+          <p>The task is classified, its complexity scored 1–5, and budget headroom read from the <b>EnMaaS dual-meter</b> — before a single token is spent.</p>
+        </div>
+      </div>
+      <div class="fstep rv">
+        <div class="big">ii.</div>
+        <div>
+          <h3>Plan</h3>
+          <div class="who"><b>GLM-5-3:low</b> · 3s · $0.0003</div>
+          <p>C-Suite planners reason over the task on deep-reasoning defaults. Ordinary work never touches frontier spend.</p>
+        </div>
+      </div>
+      <div class="fstep rv">
+        <div class="big">iii.</div>
+        <div>
+          <h3>Escalate — conditionally</h3>
+          <div class="who"><b>gpt-6.1-sol / opus-5-5</b> · frontier · gated</div>
+          <p>Sol / Opus only if complexity ≥ 4 <b>and</b> headroom &gt; 10% <b>and</b> the probe shows ≥ parity at ≤ 50% cost. Three locks, all required.</p>
+        </div>
+      </div>
+      <div class="fstep rv">
+        <div class="big">iv.</div>
+        <div>
+          <h3>Log &amp; learn</h3>
+          <div class="who"><b>MLflow</b> · hermes-budget-trends</div>
+          <p>Model, provider, LoE, reason, and cost recorded per class — Harness² refines routing as new models roll out.</p>
+        </div>
+      </div>
+    </div>
+    <div class="placard rv">
+      <b>WALL TEXT — ROUTING RULE, LOCKED 2026-12-01:</b> Default to GLM:low / Flash:low; escalate to frontier only on proof. <b>Unknown ≠ zero</b> — a missing meter reading is never treated as $0. The contract lives at harness level, never inside agents. Budget $450/mo; alerts at 80/90/95% → $360/$405/$427.50, read from the live AIR Hub + EnMaaS dual-meter ($579.83 combined reference).
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ============ PROOF ============ -->
+  <section id="proof">
+    <div class="cap rv">PLATE IV — PROVENANCE</div>
+    <h2 class="rv">Shown with <em>receipts</em></h2>
+    <div class="proof">
+      <div class="pcard rv">
+        <div class="tick"><svg viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="17" cy="17" r="14" fill="none" stroke="rgba(28,25,23,.15)" stroke-width="2"/>
+          <circle class="t-arc" cx="17" cy="17" r="14" fill="none" stroke="#ea580c" stroke-width="2"
+            stroke-linecap="round" transform="rotate(-90 17 17)" style="--o:66"/>
+        </svg></div>
+        <div class="v" data-count="60" data-suffix="%+">&gt;0%+</div>
+        <div class="l">Cheaper</div>
+        <div class="s">≤$0.0003 average per default-route task, against ~$0.02+ with frontier defaults everywhere. Bench d50aecea: $0.0017 across 12 runs.</div>
+      </div>
+      <div class="pcard rv">
+        <div class="tick"><svg viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="17" cy="17" r="14" fill="none" stroke="rgba(28,25,23,.15)" stroke-width="2"/>
+          <circle class="t-arc" cx="17" cy="17" r="14" fill="none" stroke="#ea580c" stroke-width="2"
+            stroke-linecap="round" transform="rotate(-90 17 17)" style="--o:48"/>
+        </svg></div>
+        <div class="v" data-count="25" data-suffix="%+">&gt;0%+</div>
+        <div class="l">Faster</div>
+        <div class="s">p50 ≤3s on defaults — 1.5s triage, 3s ops+sec — versus ~4–5s of heavy reasoning on every call.</div>
+      </div>
+      <div class="pcard rv">
+        <div class="tick"><svg viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="17" cy="17" r="14" fill="none" stroke="rgba(28,25,23,.15)" stroke-width="2"/>
+          <circle class="t-arc" cx="17" cy="17" r="14" fill="none" stroke="#ea580c" stroke-width="2"
+            stroke-linecap="round" transform="rotate(-90 17 17)" style="--o:32"/>
+        </svg></div>
+        <div class="v">≥<em data-count="20">0</em>%</div>
+        <div class="l">Headroom</div>
+        <div class="s">Monthly budget headroom versus the $450 cap. The pre-Gearbox baseline hit 91.8% ($550/$600) in frequent Budget mode.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta" id="deploy">
+    <div class="cap rv">PLATE V — ASSEMBLY INSTRUCTIONS</div>
+    <h2 class="rv">Take it home in <em>five</em></h2>
+    <p class="lede rv">Packaged for any Red Hatter: <b>hermes-budget</b> + <b>modes.json</b> + MLflow harness. No build tooling. Keys live in the macOS keychain — never in chat.</p>
+    <div class="install rv">
+      <div class="istep">
+        <div class="n">01</div><h3>Clone</h3>
+        <div class="d">Pull the repo and step inside.
+        <code><b>$</b> git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox</code></div>
+      </div>
+      <div class="istep">
+        <div class="n">02</div><h3>Keys</h3>
+        <div class="d">EnMaaS and AIR credentials, sealed — never pasted into conversation.
+        <code><b>$</b> security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY
+<b>$</b> scripts/store_air_token.sh   <b># AIR token, after SSO on dashboard.enmaas.devshift.net</b></code></div>
+      </div>
+      <div class="istep">
+        <div class="n">03</div><h3>Budget</h3>
+        <div class="d">Budget defaults to $300 — thresholds auto-set at 80/90/95%. Override with a flag, no prompt.
+        <code><b>$</b> ./scripts/install.sh --budget 450</code></div>
+      </div>
+      <div class="istep">
+        <div class="n">04</div><h3>Personalize</h3>
+        <div class="d">Name your Main Orchestrator (default Scotty). The crew keeps skill defaults — #2, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura.
+        <code>Main Orchestrator name? [Scotty] &gt;</code></div>
+      </div>
+      <div class="istep">
+        <div class="n">05</div><h3>Go</h3>
+        <div class="d">Your agent reads the architecture, arms hermes-budget + mlflow hermes-budget-trends, and routes via Harness² freshness-vs-drift.
+        <code><b>$</b> hermes model   <b># live catalog: enmaas-anthropic · 40 models</b></code></div>
+      </div>
+    </div>
+    <a class="go-btn" href="#flow">Study the movement →</a>
+  </section>
+
+  <hr class="rule">
+
+  <footer>
+    <div class="frow">
+      <div><b>GEARBOX</b> · harness-level model + LoE routing</div>
+      <div>CAT. <b>GB-450</b> · REV 2026-12-01 · UNITS: USD</div>
+      <div>CHECKED — HARNESS² SANDBOX</div>
+      <div>VARIATION C — EXHIBIT A</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO = 'IntersectionObserver' in window;
+
+  var io = hasIO ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+  },{threshold:.16}) : null;
+  document.querySelectorAll('.rv').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+
+  /* count-ups + ticks fire on reveal */
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var start = function(){
+      var t=parseInt(el.dataset.count,10), s=el.dataset.suffix||'';
+      if(reduce||isNaN(t)){ el.textContent='>'+t+s; return; }
+      var t0=null,dur=1200;
+      (function tick(now){ if(!t0)t0=now; var p=Math.min((now-t0)/dur,1);
+        var e=1-Math.pow(1-p,3);
+        el.textContent='>'+Math.round(t*e)+s; if(p<1)requestAnimationFrame(tick); })(performance.now());
+    };
+    if(hasIO && !reduce){ var o=new IntersectionObserver(function(es){ if(es[0].isIntersecting){start();o.disconnect();} },{threshold:.5}); o.observe(el); }
+    else start();
+  });
+  document.querySelectorAll('.pcard').forEach(function(card){
+    if(hasIO){ var c=new IntersectionObserver(function(es){ if(es[0].isIntersecting){card.classList.add('on');c.disconnect();} },{threshold:.4}); c.observe(card); }
+    else card.classList.add('on');
+  });
+
+  /* subtle hero plate drift */
+  if(!reduce){
+    var plate=document.querySelector('.plate'), ticking=false;
+    window.addEventListener('scroll',function(){
+      if(ticking) return; ticking=true;
+      requestAnimationFrame(function(){
+        var y=window.scrollY;
+        if(y<900) plate.style.transform='translateY('+(y*0.04).toFixed(1)+'px)';
+        ticking=false;
+      });
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>

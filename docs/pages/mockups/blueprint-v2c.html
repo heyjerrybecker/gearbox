@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gearbox — Blueprint v2c / Immersive Depth</title>
+<style>
+  :root{
+    --paper:#f0f6fd;
+    --paper2:#e4eef9;
+    --ink:#0e7490;
+    --ink-dark:#113a4a;
+    --ink-light:#38bdf8;
+    --ink-faint:rgba(14,116,144,.13);
+    --ink-faint2:rgba(14,116,144,.06);
+    --accent:#0284c7;
+    --cyan:#06b6d4;
+    --cyan-bright:#22d3ee;
+    --warm:rgba(255,196,90,.06);
+    --stroke:1.5px;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --tick:cubic-bezier(.68,-.55,.27,1.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+    background:var(--paper);
+    color:var(--ink-dark);
+    line-height:1.55;
+    overflow-x:hidden;
+  }
+
+  /* ===== CINEMATIC WASH ===== */
+  .wash{
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(ellipse 1200px 520px at 50% -8%, rgba(6,182,212,.14), transparent 68%),
+      radial-gradient(ellipse 900px 500px at 88% 92%, rgba(2,132,199,.10), transparent 62%),
+      radial-gradient(ellipse 700px 400px at 8% 55%, rgba(14,116,144,.07), transparent 60%),
+      linear-gradient(180deg, rgba(255,255,255,.55), rgba(240,246,253,.15) 40%, rgba(228,238,249,.45));
+  }
+  /* layered vignette shadows — cinematic */
+  .vignette{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(17,58,74,.07) 88%, rgba(17,58,74,.13) 100%),
+      linear-gradient(180deg, rgba(17,58,74,.06) 0%, transparent 14%, transparent 86%, rgba(17,58,74,.05) 100%);
+  }
+  /* film grain */
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size:200px 200px;
+  }
+
+  /* ===== DEPTH-OF-FIELD LAYERS ===== */
+  .dof-back{
+    position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;
+    will-change:transform;
+    /* background grid — soft-focus */
+    background:
+      linear-gradient(var(--ink-faint) 1px, transparent 1px),
+      linear-gradient(90deg,var(--ink-faint) 1px, transparent 1px),
+      linear-gradient(var(--ink-faint2) 1px, transparent 1px),
+      linear-gradient(90deg,var(--ink-faint2) 1px, transparent 1px);
+    background-size:140px 140px,140px 140px,28px 28px,28px 28px;
+    filter:blur(1.6px);
+    opacity:.85;
+  }
+  .dof-mid{
+    position:fixed;inset:0;pointer-events:none;z-index:1;
+    will-change:transform;
+    opacity:.55;
+    background:
+      radial-gradient(ellipse 800px 360px at 22% 18%, rgba(6,182,212,.11), transparent 65%),
+      radial-gradient(ellipse 600px 300px at 82% 72%, rgba(2,132,199,.07), transparent 60%);
+    filter:blur(.7px);
+  }
+  .dof-mid .mid-grid{
+    position:absolute;inset:0;
+    background:
+      linear-gradient(rgba(14,116,144,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14,116,144,.07) 1px, transparent 1px);
+    background-size:56px 56px;
+  }
+  .draft-nums{position:absolute;inset:0;overflow:hidden;font-size:10px;letter-spacing:.18em;color:rgba(14,116,144,.09);line-height:1}
+  .draft-nums span{position:absolute;white-space:nowrap}
+
+  /* ===== PROGRESS BAR ===== */
+  .scrollbar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--accent));z-index:20;width:0%;transition:width .08s linear}
+
+  /* ===== SHEET — foreground razor-sharp ===== */
+  .sheet{
+    position:relative;z-index:2;
+    max-width:1180px;margin:24px auto;
+    border:var(--stroke) solid var(--ink);
+    background:rgba(255,255,255,.66);
+    backdrop-filter:blur(3px);
+    box-shadow:
+      0 1px 0 var(--ink),
+      0 18px 40px rgba(17,58,74,.12),
+      0 2px 12px rgba(17,58,74,.08),
+      10px 10px 0 rgba(14,116,144,.10);
+    filter:contrast(1.02);
+  }
+  .sheet::before{content:"";position:absolute;inset:8px;border:1px solid var(--ink-faint);pointer-events:none;z-index:3}
+  section{padding:64px 48px;border-bottom:1px dashed var(--ink-faint);position:relative}
+
+  .kicker{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .kicker::before{content:"";width:28px;height:1.5px;background:var(--ink)}
+  .kicker .live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.68rem;letter-spacing:.14em}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 6px rgba(6,182,212,.18);animation:pulse 1.6s ease infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(6,182,212,.18)}50%{box-shadow:0 0 0 10px rgba(6,182,212,.08)}}
+  h2{font-size:clamp(1.4rem,3.2vw,2rem);color:var(--ink-dark);margin-bottom:6px;font-weight:600}
+  .lede{max-width:64ch;color:var(--ink);font-size:.92rem}
+  .dim-note{font-size:.72rem;color:var(--ink);opacity:.75;font-style:italic}
+
+  /* ===== HERO ===== */
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:72px}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);color:var(--ink-dark);line-height:1.05;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+  .hero h1 em{font-style:normal;color:var(--ink);outline:2px solid var(--ink);padding:0 .2em;background:rgba(255,255,255,.6)}
+  .hero p.sub{margin-top:16px;max-width:52ch;font-size:.95rem}
+  .spec-list{margin-top:24px;list-style:none;font-size:.82rem}
+  .spec-list li{display:flex;justify-content:space-between;gap:16px;padding:7px 10px;border-bottom:1px dotted var(--ink-faint)}
+  .spec-list li span:last-child{color:var(--accent);font-weight:600}
+
+  /* ===== GEAR RIG — foreground razor-sharp with cinematic shadows ===== */
+  .gear-rig{position:relative;isolation:isolate;filter:drop-shadow(0 14px 28px rgba(17,58,74,.13)) drop-shadow(0 2px 8px rgba(17,58,74,.12))}
+  .gear-rig svg{width:100%;height:auto;display:block;overflow:visible}
+  .fig{font-size:10px;fill:var(--ink);font-family:monospace;letter-spacing:.04em}
+
+  /* idle slow spin — overridden when choreographed */
+  .spin-idle{animation:spin 28s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+  .spin-idle-rev{animation:spin 18s linear infinite reverse;transform-origin:50% 50%;transform-box:fill-box}
+  .spin-idle-fast{animation:spin 9s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  /* click-into-place: audible-tick keyframes (visual tick: micro-overshoot + settle) */
+  .gear-tick{
+    animation: gearTick .55s var(--tick) forwards;
+    transform-origin:50% 50%;transform-box:fill-box;
+  }
+  @keyframes gearTick{
+    0%{transform:rotate(-18deg) scale(.92); filter:brightness(1.25)}
+    45%{transform:rotate(5deg) scale(1.04); filter:brightness(1.15)}
+    72%{transform:rotate(-2deg) scale(.99)}
+    100%{transform:rotate(0deg) scale(1); filter:brightness(1)}
+  }
+  /* second tick variant for counter-rotation */
+  .gear-tick-rev{animation: gearTickRev .55s var(--tick) forwards; transform-origin:50% 50%;transform-box:fill-box}
+  @keyframes gearTickRev{
+    0%{transform:rotate(18deg) scale(.92); filter:brightness(1.25)}
+    45%{transform:rotate(-5deg) scale(1.04); filter:brightness(1.15)}
+    72%{transform:rotate(2deg) scale(.99)}
+    100%{transform:rotate(0deg) scale(1); filter:brightness(1)}
+  }
+  /* click dot pulse */
+  .click-ring{
+    fill:none;stroke:var(--cyan);stroke-width:2;opacity:0;
+  }
+  .click-ring.pop{animation:ringPop .6s ease-out forwards}
+  @keyframes ringPop{
+    0%{opacity:.9;transform:scale(.6);transform-origin:center}
+    100%{opacity:0;transform:scale(1.8);transform-origin:center}
+  }
+
+  .gear-highlight{filter:drop-shadow(0 0 10px rgba(6,182,212,.75)) drop-shadow(0 0 22px rgba(6,182,212,.35))}
+  .gear-highlight path,.gear-highlight circle{stroke:var(--cyan)!important}
+
+  /* reveal states */
+  .gear-group{opacity:0;transform:translateY(10px) scale(.96)}
+  .gear-group.placed{opacity:1;transform:none;transition:opacity .3s ease, transform .3s ease}
+
+  /* ===== FLOW ===== */
+  .assembly-wrap{margin-top:28px;position:relative}
+  .conveyor{width:100%;height:82px;display:block;overflow:visible;margin-bottom:6px}
+  .conveyor .rail{stroke:var(--ink);stroke-width:1.6;fill:none}
+  .conveyor .progress{stroke:var(--cyan);stroke-width:3.6;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(6,182,212,.65))}
+  .conveyor .progress-glow{stroke:var(--cyan-bright);stroke-width:9;fill:none;stroke-linecap:round;opacity:.13;filter:blur(4px)}
+  .conveyor .tick{stroke:var(--ink-faint);stroke-width:1}
+  .conveyor .node{fill:var(--paper);stroke:var(--ink);stroke-width:1.7;transition:all .35s var(--ease)}
+  .conveyor .node.active{fill:var(--cyan);stroke:var(--ink-dark);filter:drop-shadow(0 0 8px rgba(6,182,212,.7))}
+  .conveyor .node-label{font-size:9px;fill:var(--ink-dark);font-family:monospace;text-anchor:middle;font-weight:700;letter-spacing:.06em}
+  .conveyor .arrow-head{fill:var(--cyan)}
+
+  .flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .stage{border:var(--stroke) solid var(--ink);padding:20px 18px;position:relative;background:rgba(255,255,255,.78);transition:border-color .25s,box-shadow .25s,transform .25s,background .25s;cursor:default}
+  .stage + .stage{border-left:none}
+  .stage:hover,.stage.is-active{background:#fff;border-color:var(--cyan);box-shadow:0 4px 18px rgba(6,182,212,.18),inset 0 0 0 1px rgba(6,182,212,.18);transform:translateY(-2px)}
+  .stage .num{position:absolute;top:-12px;left:14px;background:var(--paper);border:var(--stroke) solid var(--ink);padding:1px 8px;font-size:.72rem;font-weight:700;color:var(--ink);transition:all .25s}
+  .stage:hover .num,.stage.is-active .num{background:var(--ink-dark);color:#fff;border-color:var(--ink-dark)}
+  .stage h3{font-size:.95rem;color:var(--ink-dark);margin:8px 0 6px;display:flex;align-items:center;gap:8px}
+  .stage h3 i{width:8px;height:8px;border-radius:50%;background:var(--ink-faint);display:inline-block;transition:all .25s}
+  .stage.is-active h3 i,.stage:hover h3 i{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .stage p{font-size:.78rem}
+  .stage .model{margin-top:10px;font-size:.72rem;color:var(--accent);border-top:1px dotted var(--ink-faint);padding-top:8px}
+  .flow-rule{margin-top:18px;border:var(--stroke) solid var(--ink);background:rgba(232,241,250,.85);padding:14px 18px;font-size:.8rem;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .flow-rule strong{color:var(--ink-dark)}
+  .flow-rule .mini-gear{width:28px;height:28px;flex:none;opacity:.7}
+
+  /* ===== PROOF ===== */
+  .proof{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+  .proof-card{border:var(--stroke) solid var(--ink);padding:22px 20px;background:rgba(255,255,255,.82);text-align:center;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s;box-shadow:0 6px 18px rgba(17,58,74,.06)}
+  .proof-card::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(6,182,212,.07) 50%,transparent 70%);transform:translateX(-100%);transition:transform .7s}
+  .proof-card:hover::after{transform:translateX(100%)}
+  .proof-card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(14,116,144,.14);border-color:var(--cyan)}
+  .proof-card .val{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700;color:var(--accent)}
+  .proof-card .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;margin-top:6px}
+  .proof-card .src{font-size:.68rem;color:var(--ink);opacity:.7;margin-top:10px;font-style:italic;line-height:1.4}
+  .proof-card svg{width:52px;height:52px;margin:0 auto 8px;display:block}
+
+  /* ===== CTA ===== */
+  .cta{text-align:center;overflow:visible}
+  .cta .btn{display:inline-block;margin-top:20px;padding:14px 36px;border:var(--stroke) solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem;transition:all .2s var(--ease);position:relative;box-shadow:0 8px 20px rgba(14,116,144,.18)}
+  .cta .btn:hover{background:var(--accent);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink-dark),0 12px 28px rgba(14,116,144,.18)}
+  .cta .btn:active{transform:none;box-shadow:none}
+  .cta-trail{display:flex;justify-content:center;gap:6px;margin-top:18px;opacity:.5}
+  .cta-trail span{width:26px;height:2px;background:var(--cyan);border-radius:2px;display:inline-block}
+  .cta-trail span:nth-child(2){opacity:.6;width:18px}
+  .cta-trail span:nth-child(3){opacity:.35;width:12px}
+
+  /* footer */
+  footer{padding:22px 48px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:.72rem;color:var(--ink);background:rgba(232,241,250,.45)}
+  footer .tb{border:1px solid var(--ink);padding:6px 12px;background:rgba(255,255,255,.7)}
+  footer .tb b{color:var(--ink-dark)}
+
+  @media (prefers-reduced-motion:reduce){
+    .spin-idle,.spin-idle-rev,.spin-idle-fast{animation:none}
+    .live-dot{animation:none}
+    .click-ring.pop{animation:none !important}
+    .gear-tick,.gear-tick-rev{animation:none}
+    .gear-group{opacity:1;transform:none}
+  }
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:48px}
+    .flow-grid{grid-template-columns:1fr 1fr}
+    .stage + .stage{border-left:var(--stroke) solid var(--ink);border-top:none}
+    .stage:nth-child(2){border-left:none}
+    .stage:nth-child(n+3){border-top:var(--stroke) solid var(--ink)}
+    .proof{grid-template-columns:1fr}
+    .conveyor{height:64px}
+  }
+  @media (max-width:560px){
+    section{padding:42px 22px}
+    footer{padding:18px}
+    .flow-grid{grid-template-columns:1fr}
+    .stage{border-left:var(--stroke) solid var(--ink)!important;border-top:none!important}
+    .stage:first-child{border-top:var(--stroke) solid var(--ink)!important}
+  }
+</style>
+</head>
+<body>
+<div class="scrollbar" id="progressBar" aria-hidden="true"></div>
+<div class="dof-back" id="dofBack" aria-hidden="true"></div>
+<div class="dof-mid" id="dofMid" aria-hidden="true">
+  <div class="mid-grid"></div>
+  <div class="draft-nums" id="draftNums" aria-hidden="true">
+    <span style="left:6%;top:12%">GB-450 REV 2026-12-01</span>
+    <span style="left:52%;top:38%">TOL ±0.5 COMPLEXITY</span>
+    <span style="left:14%;top:72%">HARNESS² SANDBOX</span>
+    <span style="left:68%;top:18%">ENMAAS DUAL-METER $579.83</span>
+    <span style="left:74%;top:82%">SCALE 1:1</span>
+    <span style="left:4%;top:48%">DWG GB-450 SHEET 1 / 1</span>
+  </div>
+</div>
+<div class="wash" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="sheet" id="sheet">
+
+  <!-- 1 HERO -->
+  <section class="hero" id="hero">
+    <div style="position:relative;z-index:1">
+      <div class="kicker">DWG NO. GB-450 / SHEET 1 OF 1 / SCALE 1:1 <span class="live"><i class="live-dot"></i> HARNESS² LIVE</span></div>
+      <h1>gearbox<br><em>kinetic router</em></h1>
+      <p class="sub">Automated model + LoE selection for Hermes. Cost-efficient defaults, proof-driven escalation — the routing contract lives at harness level, never inside agents.</p>
+      <ul class="spec-list">
+        <li><span>BUDGET CAP</span><span>$450 / mo</span></li>
+        <li><span>ALERTS</span><span>80 / 90 / 95% · $360 / $405 / $427.50</span></li>
+        <li><span>TELEMETRY</span><span>MLflow · hermes-budget-trends</span></li>
+        <li><span>DUAL-METER</span><span>AIR Hub + EnMaaS · $579.83</span></li>
+        <li><span>SPEC LOCKED</span><span>2026-12-01 · d50aecea · $0.0017 / 12</span></li>
+      </ul>
+    </div>
+
+    <div class="gear-rig" aria-label="Scroll-choreographed gear train — each gear ticks into place">
+      <svg viewBox="0 0 420 380" role="img" aria-label="Three meshed gears with depth-of-field and tick animations">
+        <defs>
+          <g id="gearShape">
+            <path fill="none" stroke="#0e7490" stroke-width="3" stroke-linejoin="round"
+              d="M0,-70 L6,-66 L10,-60 L18,-62 L20,-54 L28,-52 L28,-44 L34,-38 L32,-30 L60,-24 L58,-16 L62,-8 L58,0 L62,8 L58,16 L60,24 L32,30 L34,38 L28,44 L28,52 L20,54 L18,62 L10,60 L6,66 L0,70 L-6,66 L-10,60 L-18,62 L-20,54 L-28,52 L-28,44 L-34,38 L-32,30 L-60,24 L-58,16 L-62,8 L-58,0 L-62,-8 L-58,-16 L-60,-24 L-32,-30 L-34,-38 L-28,-44 L-28,-52 L-20,-54 L-18,-62 L-10,-60 L-6,-66 Z"/>
+            <circle cx="0" cy="0" r="46" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="12" fill="none" stroke="#0e7490" stroke-width="3"/>
+            <circle cx="0" cy="0" r="4" fill="#0e7490"/>
+          </g>
+        </defs>
+
+        <!-- depth haze behind gears -->
+        <ellipse cx="210" cy="190" rx="160" ry="36" fill="rgba(14,116,144,.06)" />
+        <ellipse cx="210" cy="190" rx="110" ry="22" fill="rgba(6,182,212,.05)" />
+
+        <text x="24" y="28" class="fig">FIG. 1 — GEAR TRAIN · DEPTH-OF-FIELD VIEW</text>
+        <line x1="22" y1="338" x2="398" y2="338" stroke="#0e7490" stroke-width="1" stroke-dasharray="12 4 2 4" opacity=".5"/>
+        <text x="26" y="354" class="fig">MATERIAL: HARNESS² · TOLERANCE: ±COMPLEXITY 0.5</text>
+
+        <!-- GEAR A — Muse Spark -->
+        <g transform="translate(138,170)" id="gearA" class="gear-group">
+          <!-- tick ring -->
+          <circle r="78" class="click-ring" id="ringA"/>
+          <g id="gearA-core"><use href="#gearShape"/></g>
+          <text y="98" text-anchor="middle" font-size="10.5" fill="#113a4a" font-family="monospace" font-weight="700">MUSE SPARK · SCOTTY</text>
+          <text y="110" text-anchor="middle" font-size="8" fill="#0e7490" font-family="monospace">ORCHESTRATOR · ENMAAS-CHAT</text>
+        </g>
+        <!-- GEAR B — GLM -->
+        <g transform="translate(282,132)" id="gearB" class="gear-group">
+          <circle r="62" class="click-ring" id="ringB"/>
+          <g id="gearB-core"><use href="#gearShape" transform="scale(.72)"/></g>
+          <text y="70" text-anchor="middle" font-size="10.5" fill="#113a4a" font-family="monospace" font-weight="700">GLM-5-3 C-SUITE</text>
+          <text y="82" text-anchor="middle" font-size="8" fill="#0e7490" font-family="monospace">DEEP REASONING · 3s · $0.0003</text>
+        </g>
+        <!-- GEAR C — Flash/Luna -->
+        <g transform="translate(294,270)" id="gearC" class="gear-group">
+          <circle r="50" class="click-ring" id="ringC"/>
+          <g id="gearC-core"><use href="#gearShape" transform="scale(.52)"/></g>
+          <text y="54" text-anchor="middle" font-size="10.5" fill="#113a4a" font-family="monospace" font-weight="700">FLASH · LUNA</text>
+          <text y="66" text-anchor="middle" font-size="8" fill="#0e7490" font-family="monospace">SUBS · 1.5s · $0.0001</text>
+        </g>
+
+        <!-- meshing indicators -->
+        <g stroke="#06b6d4" stroke-width="1.2" stroke-linecap="round" opacity=".45">
+          <path d="M 118 88 L 132 84"/><path d="M 116 96 L 130 92"/><path d="M 114 104 L 128 100"/>
+          <path d="M 322 196 L 336 198"/><path d="M 320 204 L 334 206"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2 FLOW -->
+  <section id="flow">
+    <div class="kicker">FIG. 2 — POWER FLOW · GEAR-LINKED <span class="dim-note" style="margin-left:auto;letter-spacing:.06em;text-transform:none">scroll → engage &nbsp;·&nbsp; hover stage → highlight gear</span></div>
+    <h2>Delegation Flow</h2>
+    <p class="lede">Every <b>You → Scotty (Muse Spark) → C-Suite (GLM-5-3) → Flash / Luna</b> delegation passes the harness router: task class + complexity (1–5) + budget headroom checked against the Model×LoE matrix before a single token is spent.</p>
+
+    <div class="assembly-wrap" id="assembly">
+      <svg class="conveyor" viewBox="0 0 1000 82" preserveAspectRatio="none" aria-hidden="true">
+        <path class="rail" d="M 40 42 H 960"/>
+        <g class="ticks">
+          <line class="tick" x1="40" y1="34" x2="40" y2="50"/><line class="tick" x1="160" y1="34" x2="160" y2="50"/><line class="tick" x1="280" y1="34" x2="280" y2="50"/><line class="tick" x1="400" y1="34" x2="400" y2="50"/><line class="tick" x1="520" y1="34" x2="520" y2="50"/><line class="tick" x1="640" y1="34" x2="640" y2="50"/><line class="tick" x1="760" y1="34" x2="760" y2="50"/><line class="tick" x1="880" y1="34" x2="880" y2="50"/><line class="tick" x1="960" y1="34" x2="960" y2="50"/>
+        </g>
+        <path class="progress-glow" id="progressGlow" d="M 40 42 H 960"/>
+        <path class="progress" id="progressLine" d="M 40 42 H 960"/>
+        <g id="conveyorNodes">
+          <circle class="node" data-stage="0" cx="80" cy="42" r="8"/>
+          <circle class="node" data-stage="1" cx="270" cy="42" r="8"/>
+          <circle class="node" data-stage="2" cx="520" cy="42" r="8"/>
+          <circle class="node" data-stage="3" cx="840" cy="42" r="8"/>
+          <circle id="flowDot" cx="40" cy="42" r="5" fill="#06b6d4" stroke="#fff" stroke-width="1.5" style="filter:drop-shadow(0 0 6px rgba(6,182,212,.9))"/>
+        </g>
+        <text x="80" y="72" class="node-label">YOU</text>
+        <text x="270" y="72" class="node-label">SCOTTY</text>
+        <text x="520" y="72" class="node-label">GLM C-SUITE</text>
+        <text x="840" y="72" class="node-label">FLASH / LUNA</text>
+        <path class="arrow-head" d="M 958 36 L 968 42 L 958 48 Z"/>
+      </svg>
+
+      <div class="flow-grid" id="flowGrid">
+        <div class="stage" data-gear="A" data-stage="0">
+          <span class="num">01 — YOU</span>
+          <h3><i></i> Triage</h3>
+          <p>Intent lands; task classified; complexity scored <b>1–5</b>; budget headroom read from EnMaaS dual-meter.</p>
+          <div class="model">DeepSeek-Flash:low · 1.5s · $0.0001 · pm_triage</div>
+        </div>
+        <div class="stage" data-gear="A" data-stage="1">
+          <span class="num">02 — SCOTTY</span>
+          <h3><i></i> Orchestrate</h3>
+          <p>Muse Spark (Scotty, CoS) fans out via Harness² — role routing to the right C-Suite planner. Not a model call.</p>
+          <div class="model">rits/meta-models/Muse-Spark-Open-816B · pinned</div>
+        </div>
+        <div class="stage" data-gear="B" data-stage="2">
+          <span class="num">03 — C-SUITE</span>
+          <h3><i></i> Plan / Escalate?</h3>
+          <p>GLM-5-3 planners reason deep by default. Frontier (Sol / Opus 5.5) only if complexity ≥ 4 <b>and</b> headroom &gt;10% <b>and</b> probe ≥parity at ≤50% cost.</p>
+          <div class="model">GLM-5-3:low · 0.81–0.85 conf · 3s · $0.0003</div>
+        </div>
+        <div class="stage" data-gear="C" data-stage="3">
+          <span class="num">04 — SUBS</span>
+          <h3><i></i> Execute &amp; Log</h3>
+          <p>Flash / Luna subs do the work. Model, provider, LoE, reason, cost → MLflow <code>hermes-budget-trends</code>.</p>
+          <div class="model">DeepSeek-V4.1-Flash · gpt-6-luna · MLflow</div>
+        </div>
+      </div>
+
+      <div class="flow-rule">
+        <svg class="mini-gear" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#0e7490" stroke-width="2" fill="none"><circle cx="20" cy="20" r="8"/><path d="M20 4 v6 M20 30 v6 M4 20 h6 M30 20 h6 M9 9 l4 4 M27 27 l4 4 M9 31 l4 -4 M27 13 l4 -4"/></g></svg>
+        <div><strong>ROUTING RULE (locked 2026-12-01):</strong> default to GLM:low / Flash:low; escalate to frontier only on proof. <strong>Unknown ≠ zero.</strong> LFM2-1.2B narrow triage under Kirk (bench 75a3a4ee · rank 5/0.95) — fallback still DeepSeek:low / GLM:low until calibrated.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 PROOF -->
+  <section id="proof">
+    <div class="kicker">FIG. 3 — ACCEPTANCE TEST RESULTS · BENCH d50aecea</div>
+    <h2>Proof Strip</h2>
+    <p class="lede">Measured against frontier-default baselines. Bench refs: d50aecea (Model×LoE, 12 runs, $0.0017), live AIR Hub + EnMaaS dual-meter ($579.83 combined).</p>
+    <div class="proof">
+      <div class="proof-card">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round"><path d="M8 44 L24 24 L36 34 L54 10"/><path d="M40 10 h14 v14"/></g></svg>
+        <div class="val" data-count="60" data-suffix="%">0%</div>
+        <div class="lbl">Cost reduction vs frontier defaults</div>
+        <div class="src">≤$0.0003 avg default-route cost vs ~$0.02 frontier · bench $0.0017 / 12 runs</div>
+      </div>
+      <div class="proof-card">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#0284c7" stroke-width="3" fill="none"><circle cx="30" cy="30" r="20"/><path d="M30 18 v12 l9 6" stroke-linecap="round"/></g></svg>
+        <div class="val" data-count="25" data-suffix="%">0%</div>
+        <div class="lbl">Faster · p50 latency</div>
+        <div class="src">p50 ≤3s defaults (1.5s triage / 3s ops+sec) vs ~4–5s heavy reasoning · escalation only c≥4</div>
+      </div>
+      <div class="proof-card">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#0284c7" stroke-width="3" fill="none"><rect x="8" y="26" width="10" height="24"/><rect x="25" y="16" width="10" height="34"/><rect x="42" y="8" width="10" height="42"/></g></svg>
+        <div class="val">≥20%</div>
+        <div class="lbl">Monthly budget headroom</div>
+        <div class="src">vs $450 cap · alerts $360/$405/$427.50 · baseline hit 91.8% ($550/$600) in frequent Budget mode</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 CTA -->
+  <section class="cta" id="deploy">
+    <div class="kicker" style="justify-content:center">ASSEMBLY INSTRUCTIONS · SHIP IT</div>
+    <h2>Deploy the Router</h2>
+    <p class="lede" style="margin:0 auto">Packaged for any Red Hatter: <code>hermes-budget</code> + <code>modes.json</code> + MLflow harness. Escalation is proof-driven, defaults stay cheap. Harness² sandbox-verified.</p>
+    <a class="btn" href="#flow">Read the Spec →</a>
+    <div class="cta-trail" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="dim-note" style="margin-top:12px">EnMaaS long-lived key · reset 2026-12-01 · catalog: Muse Spark / GLM-5-3 / DeepSeek-V4.1-Flash / Luna / Sol / Opus 5.5</p>
+  </section>
+
+  <!-- 5 FOOTER -->
+  <footer>
+    <div class="tb"><b>GEARBOX</b> · harness-level model + LoE routing</div>
+    <div class="tb">DWG <b>GB-450</b> · REV 2026-12-01 · UNITS: USD</div>
+    <div class="tb">CHECKED: HARNESS² SANDBOX · MLflow</div>
+    <div class="tb" style="border-style:dashed">BLUEPRINT v2c — DEPTH · MOCKUP 3B</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* progress bar */
+  var bar = document.getElementById('progressBar');
+  function onScrollBar(){
+    var h=document.documentElement;
+    var pct=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100;
+    bar.style.width=pct+'%';
+  }
+
+  /* depth parallax: back 0.15x, mid slightly faster */
+  var dofBack=document.getElementById('dofBack');
+  var dofMid=document.getElementById('dofMid');
+  function onParallax(){
+    if(reduce) return;
+    var y=window.scrollY||0;
+    dofBack.style.transform='translate3d(0,'+(y*0.15)+'px,0)';
+    dofMid.style.transform='translate3d(0,'+(y*0.32)+'px,0)';
+  }
+
+  /* conveyor */
+  var line=document.getElementById('progressLine');
+  var glow=document.getElementById('progressGlow');
+  var flowDot=document.getElementById('flowDot');
+  var assembly=document.getElementById('assembly');
+  var nodes=document.querySelectorAll('.conveyor .node');
+  var len=920;
+  if(line){ line.style.strokeDasharray=len; glow.style.strokeDasharray=len; line.style.strokeDashoffset=len; glow.style.strokeDashoffset=len; }
+  function onConveyor(){
+    if(!assembly||!line) return;
+    var r=assembly.getBoundingClientRect(), vh=window.innerHeight;
+    var total=r.height+vh*0.6, entered=vh-r.top;
+    var t=Math.max(0,Math.min(1,entered/total));
+    var eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    var off=len*(1-eased);
+    line.style.strokeDashoffset=off; glow.style.strokeDashoffset=off;
+    var x=40+(len*eased);
+    if(flowDot) flowDot.setAttribute('cx',x);
+    var idx=eased<0.28?0:eased<0.52?1:eased<0.78?2:3;
+    nodes.forEach(function(n,i){ n.classList.toggle('active',i<=idx); });
+    /* scroll-choreographed gear train — also drive gear clicks via conveyor progress */
+    syncGears(eased);
+  }
+
+  /* gear choreography: each gear clicks into place sequentially */
+  var gears=[
+    {el:document.getElementById('gearA'), core:document.getElementById('gearA-core'), ring:document.getElementById('ringA'), thr:0.18, rev:false},
+    {el:document.getElementById('gearB'), core:document.getElementById('gearB-core'), ring:document.getElementById('ringB'), thr:0.42, rev:true},
+    {el:document.getElementById('gearC'), core:document.getElementById('gearC-core'), ring:document.getElementById('ringC'), thr:0.66, rev:false}
+  ];
+  var placed=[false,false,false];
+  // initial: if reduced motion, place all immediately
+  if(reduce){
+    gears.forEach(function(g){ g.el.classList.add('placed'); g.core.classList.add('spin-idle'); });
+    placed=[true,true,true];
+  }
+  function syncGears(eased){
+    if(reduce) return;
+    gears.forEach(function(g,i){
+      if(!placed[i] && eased >= g.thr){
+        placed[i]=true;
+        g.el.classList.add('placed');
+        // audible-tick css keyframe: offset rotation with overshoot
+        // remove idle if any, then tick
+        g.core.classList.remove('spin-idle','spin-idle-rev','spin-idle-fast');
+        void g.core.offsetWidth;
+        g.core.classList.add(g.rev ? 'gear-tick-rev' : 'gear-tick');
+        if(g.ring){ g.ring.classList.add('pop'); }
+        // after tick, settle into slow idle
+        setTimeout(function(){
+          g.core.classList.remove('gear-tick','gear-tick-rev');
+          g.core.classList.add(g.rev ? 'spin-idle-rev' : (i===2 ? 'spin-idle-fast' : 'spin-idle'));
+        }, 620);
+      }
+    });
+    // also handle hero visibility: if hero in view at load, place gear A early
+    // (fallback if assembly hasn't entered yet — place on hero scroll)
+  }
+  // hero-driven early placement for gear A (so it's not empty on load)
+  (function heroGearKick(){
+    if(reduce) return;
+    var hero=document.getElementById('hero');
+    if(!hero) return;
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting && !placed[0]){
+          placed[0]=true;
+          var g=gears[0];
+          g.el.classList.add('placed');
+          g.core.classList.remove('spin-idle');
+          void g.core.offsetWidth;
+          g.core.classList.add('gear-tick');
+          if(g.ring) g.ring.classList.add('pop');
+          setTimeout(function(){ g.core.classList.remove('gear-tick'); g.core.classList.add('spin-idle'); },620);
+          io.disconnect();
+        }
+      });
+    },{threshold:.35});
+    io.observe(hero);
+  })();
+
+  /* rAF */
+  var ticking=false;
+  function tick(){ onScrollBar(); onParallax(); onConveyor(); ticking=false; }
+  function requestTick(){ if(!ticking){ ticking=true; requestAnimationFrame(tick); } }
+  window.addEventListener('scroll', requestTick, {passive:true});
+  window.addEventListener('resize', requestTick);
+  requestTick();
+
+  /* hover stage -> gear highlight */
+  var gearMap={A:'gearA-core',B:'gearB-core',C:'gearC-core'};
+  document.querySelectorAll('.stage').forEach(function(s){
+    s.addEventListener('mouseenter', function(){
+      var g=gearMap[s.dataset.gear]; var el=document.getElementById(g);
+      if(el) el.classList.add('gear-highlight'); s.classList.add('is-active');
+    });
+    s.addEventListener('mouseleave', function(){
+      var g=gearMap[s.dataset.gear]; var el=document.getElementById(g);
+      if(el) el.classList.remove('gear-highlight'); s.classList.remove('is-active');
+    });
+  });
+  [['gearA','0'],['gearB','2'],['gearC','3']].forEach(function(pair){
+    var gEl=document.getElementById(pair[0]); if(!gEl) return;
+    gEl.style.cursor='pointer';
+    gEl.addEventListener('mouseenter', function(){
+      var st=document.querySelector('.stage[data-stage="'+pair[1]+'"]'); if(st) st.classList.add('is-active');
+      var core=document.getElementById(pair[0]+'-core'); if(core) core.classList.add('gear-highlight');
+    });
+    gEl.addEventListener('mouseleave', function(){
+      var st=document.querySelector('.stage[data-stage="'+pair[1]+'"]'); if(st) st.classList.remove('is-active');
+      var core=document.getElementById(pair[0]+'-core'); if(core) core.classList.remove('gear-highlight');
+    });
+  });
+
+  /* count-up */
+  document.querySelectorAll('.val[data-count]').forEach(function(el){
+    var target=parseInt(el.dataset.count,10), suffix=el.dataset.suffix||'';
+    if(isNaN(target)) return;
+    if(reduce){ el.textContent='>'+target+suffix; return; }
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        obs.unobserve(el);
+        var t0=null,dur=900;
+        function step(t){ if(!t0) t0=t; var p=Math.min((t-t0)/dur,1); var ease=1-Math.pow(1-p,3); el.textContent='>'+Math.round(target*ease)+suffix; if(p<1) requestAnimationFrame(step); }
+        requestAnimationFrame(step);
+      });
+    },{threshold:.5});
+    obs.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

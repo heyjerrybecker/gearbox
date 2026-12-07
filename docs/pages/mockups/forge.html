@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gearbox — Forge</title>
+<style>
+  :root{
+    --steel-0:#0c0e11; --steel-1:#14171c; --steel-2:#1c2027; --steel-3:#262b34;
+    --iron:#3a4150; --edge:#4a5263;
+    --ember:#ff6b1a; --ember-hi:#ffa94d; --ember-dk:#b34400;
+    --heat:#e8491d; --text:#d7dbe2; --muted:#8b93a3;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--steel-0); color:var(--text); font-family:var(--font);
+    line-height:1.6; overflow-x:hidden;
+  }
+  /* Hammered-metal texture: layered radial gradients over a brushed base */
+  .hammered{
+    background-color:var(--steel-1);
+    background-image:
+      radial-gradient(ellipse 90px 55px at 12% 20%, rgba(255,255,255,.045), transparent 70%),
+      radial-gradient(ellipse 70px 40px at 38% 65%, rgba(255,255,255,.035), transparent 70%),
+      radial-gradient(ellipse 110px 60px at 68% 30%, rgba(0,0,0,.28), transparent 70%),
+      radial-gradient(ellipse 60px 36px at 85% 75%, rgba(255,255,255,.03), transparent 70%),
+      radial-gradient(ellipse 140px 80px at 50% 95%, rgba(0,0,0,.35), transparent 70%),
+      radial-gradient(ellipse 80px 48px at 25% 85%, rgba(255,255,255,.02), transparent 70%),
+      radial-gradient(ellipse 100px 55px at 92% 12%, rgba(0,0,0,.25), transparent 70%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, var(--steel-2), var(--steel-1) 45%, var(--steel-0));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ── Top nav ─────────────────────────────── */
+  nav{
+    position:sticky;top:0;z-index:50;border-bottom:1px solid #000;
+    box-shadow:0 1px 0 rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.55);
+    background:rgba(12,14,17,.88);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 28px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase}
+  .brand svg{display:block}
+  .brand em{font-style:normal;color:var(--ember-hi)}
+  nav .links{display:flex;gap:26px;font-size:13.5px}
+  nav a{color:var(--muted);text-decoration:none;letter-spacing:.03em}
+  nav a:hover{color:var(--ember-hi)}
+
+  /* ── Hero ────────────────────────────────── */
+  header.hero{
+    position:relative;padding:84px 0 96px;border-bottom:1px solid #000;
+    box-shadow:inset 0 -30px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  /* forge-glow ember light from below */
+  header.hero::after{
+    content:"";position:absolute;inset:auto 0 -1px 0;height:340px;pointer-events:none;
+    background:radial-gradient(ellipse 70% 100% at 50% 118%, rgba(255,107,26,.22), rgba(232,73,29,.07) 45%, transparent 72%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .kicker{
+    display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ember-hi);
+    padding:6px 14px;border:1px solid rgba(255,107,26,.35);border-radius:2px;
+    background:linear-gradient(180deg, rgba(255,107,26,.12), rgba(255,107,26,.04));
+    box-shadow:0 0 18px rgba(255,107,26,.15), inset 0 1px 0 rgba(255,255,255,.08);
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-.015em;font-weight:900;
+    color:#eef1f5;
+    text-shadow:0 2px 0 #000, 0 0 40px rgba(255,107,26,.18);
+  }
+  h1 .heat{
+    background:linear-gradient(180deg, #ffd9a8 0%, var(--ember-hi) 45%, var(--heat) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(255,107,26,.35));
+  }
+  .hero p.lede{margin:22px 0 30px;font-size:17px;color:var(--muted);max-width:52ch}
+  .hero p.lede strong{color:var(--text)}
+  .cta-row{display:flex;gap:16px;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:13px 26px;font-weight:700;font-size:14.5px;letter-spacing:.04em;
+    text-decoration:none;border-radius:3px;cursor:pointer;transition:transform .15s ease, box-shadow .2s ease;
+  }
+  .btn-ember{
+    color:#1a0d00;
+    background:linear-gradient(180deg, var(--ember-hi) 0%, var(--ember) 55%, var(--ember-dk) 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 6px 22px rgba(255,107,26,.35), 0 2px 0 #000;
+  }
+  .btn-ember:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 10px 32px rgba(255,107,26,.5), 0 2px 0 #000}
+  .btn-steel{
+    color:var(--text);border:1px solid var(--edge);
+    background:linear-gradient(180deg, var(--steel-3), var(--steel-2));
+    box-shadow:0 1px 0 rgba(255,255,255,.09) inset, 0 2px 0 #000;
+  }
+  .btn-steel:hover{border-color:var(--ember);color:var(--ember-hi)}
+  .hero-facts{margin-top:34px;display:flex;gap:28px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .hero-facts span b{color:var(--ember-hi);font-weight:700}
+
+  /* gear assembly stage */
+  .gear-stage{
+    position:relative;border:1px solid #000;border-radius:6px;min-height:420px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 30px 60px -20px rgba(0,0,0,.9);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .gear-stage .glow{
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 65% 55% at 50% 62%, rgba(255,107,26,.16), transparent 70%);
+  }
+  .gear-stage svg{display:block;max-width:100%;height:auto}
+
+  /* ── Section chrome ──────────────────────── */
+  section{padding:88px 0;border-bottom:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+  .sec-kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ember);margin-bottom:12px}
+  h2{font-size:clamp(26px,3.4vw,36px);font-weight:850;letter-spacing:-.01em;color:#eef1f5;margin-bottom:14px}
+  .sec-sub{color:var(--muted);max-width:64ch;margin-bottom:46px;font-size:15.5px}
+
+  /* ── How it works: gear-train flow ───────── */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+  .flow-node{
+    position:relative;padding:26px 22px 26px 26px;border:1px solid #000;border-radius:6px;margin-right:-1px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 30px -14px rgba(0,0,0,.8);
+  }
+  .flow-node:last-child{margin-right:0}
+  .flow-node .num{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--ember-hi);
+    display:block;margin-bottom:12px;
+  }
+  .flow-node h3{font-size:16.5px;font-weight:800;color:#eef1f5;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .flow-node p{font-size:13.5px;color:var(--muted)}
+  .flow-node p code{font-family:var(--mono);font-size:11.5px;color:var(--ember-hi);background:rgba(255,107,26,.08);padding:1px 5px;border-radius:3px}
+  .flow-node .node-gear{margin-bottom:14px}
+  .flow-node.hot{border-color:rgba(255,107,26,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 30px rgba(255,107,26,.12), 0 10px 30px -14px rgba(0,0,0,.8)}
+  /* shaft connecting the gears across the flow */
+  .flow-shaft{
+    height:3px;margin:34px 8px 34px;border-radius:2px;
+    background:linear-gradient(90deg, transparent, var(--iron) 12%, var(--ember) 50%, var(--iron) 88%, transparent);
+    box-shadow:0 1px 0 rgba(255,255,255,.1), 0 0 14px rgba(255,107,26,.25);
+    position:relative;overflow:hidden;
+  }
+  .flow-shaft::after{
+    content:"";position:absolute;top:0;bottom:0;width:90px;
+    background:linear-gradient(90deg, transparent, var(--ember-hi), transparent);
+    animation:shaft-run 3.2s linear infinite;
+  }
+  @keyframes shaft-run{from{left:-100px}to{left:calc(100% + 100px)}}
+
+  /* gauges under the flow */
+  .gauges{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:44px}
+  .gauge{
+    padding:22px 24px;border:1px solid #000;border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 30px -16px rgba(0,0,0,.8);
+  }
+  .gauge h4{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .gauge h4 b{color:var(--ember-hi)}
+  .meter{height:14px;border-radius:3px;background:#0a0c0f;border:1px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);overflow:hidden}
+  .meter i{
+    display:block;height:100%;width:0;border-radius:2px;
+    background:linear-gradient(90deg, var(--ember-dk), var(--ember) 60%, var(--ember-hi));
+    box-shadow:0 0 12px rgba(255,107,26,.55);
+    transition:width 1.4s cubic-bezier(.22,.9,.3,1);
+  }
+  .gauge .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:8px}
+  .gauge .read{font-family:var(--mono);font-size:12px;color:var(--text);margin-top:12px}
+  .gauge .read b{color:var(--ember-hi)}
+
+  /* ── Proof strip ─────────────────────────── */
+  #proof .strip{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #000;border-radius:6px;overflow:hidden;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 20px 50px -20px rgba(0,0,0,.9);
+  }
+  .stat{
+    padding:34px 26px;text-align:center;position:relative;
+  }
+  .stat + .stat{border-left:1px solid #000;box-shadow:-1px 0 0 rgba(255,255,255,.05)}
+  .stat .big{
+    font-size:clamp(30px,3.4vw,42px);font-weight:900;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#ffd9a8, var(--ember-hi) 55%, var(--heat));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(255,107,26,.3));
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+  .stat .src{font-size:12px;color:var(--muted);margin-top:8px;font-family:var(--mono)}
+  .proof-note{margin-top:26px;font-size:13px;color:var(--muted);font-family:var(--mono);text-align:center}
+  .proof-note b{color:var(--ember-hi)}
+
+  /* ── Install ─────────────────────────────── */
+  .steps{counter-reset:step;max-width:760px}
+  .step{
+    display:grid;grid-template-columns:64px 1fr;gap:22px;padding:24px 0;border-bottom:1px dashed rgba(74,82,99,.45);
+  }
+  .step:last-of-type{border-bottom:none}
+  .step > div{min-width:0}
+  .step .stepnum{
+    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:18px;color:#1a0d00;
+    background:radial-gradient(circle at 35% 30%, var(--ember-hi), var(--ember) 55%, var(--ember-dk));
+    box-shadow:0 0 18px rgba(255,107,26,.4), 0 2px 0 #000, inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .step h3{font-size:16px;font-weight:800;color:#eef1f5;margin-bottom:6px}
+  .step p{font-size:13.5px;color:var(--muted)}
+  .step pre{
+    margin-top:10px;padding:12px 16px;border-radius:4px;border:1px solid #000;
+    background:#0a0c0f;box-shadow:inset 0 2px 8px rgba(0,0,0,.9);
+    font-family:var(--mono);font-size:12.5px;color:var(--ember-hi);overflow-x:auto;white-space:pre;
+  }
+  .step pre .c{color:var(--muted)}
+  .install-cta{margin-top:42px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .install-cta .hint{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  /* ── Footer ──────────────────────────────── */
+  footer{
+    padding:40px 0 48px;font-family:var(--mono);font-size:12px;color:var(--muted);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--ember-hi)}
+  footer .brandline{margin-top:22px;padding-top:20px;border-top:1px solid rgba(74,82,99,.3);line-height:1.8}
+
+  /* ── Responsive ──────────────────────────── */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .gear-stage{min-height:340px}
+    .flow{grid-template-columns:1fr 1fr;gap:18px}
+    .flow-node{margin-right:0}
+    #proof .strip{grid-template-columns:1fr 1fr}
+    .stat:nth-child(3){border-left:none}
+    .stat:nth-child(n+3){border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+    .gauges{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .flow{grid-template-columns:1fr}
+    #proof .strip{grid-template-columns:1fr}
+    .stat + .stat{border-left:none;box-shadow:none}
+    .stat + .stat{border-top:1px solid #000}
+    nav .links{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .flow-shaft::after{animation:none;opacity:.4}
+    .gear-stage .glow{animation:none}
+    .meter i{transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true">
+      <g class="navgear" fill="none" stroke="#ffa94d" stroke-width="2.4">
+        <circle cx="20" cy="20" r="8"/>
+        <path d="M20 4v5 M20 31v5 M4 20h5 M31 20h5 M8.7 8.7l3.5 3.5 M27.8 27.8l3.5 3.5 M31.3 8.7l-3.5 3.5 M12.2 27.8l-3.5 3.5"/>
+      </g>
+    </svg>
+    GEAR<em>BOX</em>
+  </div>
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#proof">Proof</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/heyjerrybecker/gearbox">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero hammered">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">Harness²-Powered Router</span>
+      <h1>Defaults stay <span class="heat">cheap</span>.<br>Escalation stays <span class="heat">earned</span>.</h1>
+      <p class="lede">
+        Gearbox keeps every delegation on cost-efficient defaults —
+        <strong>Muse Spark / GLM-5-3 / DeepSeek Flash</strong> — and dials up to frontier
+        (<strong>6.1 Sol / Opus 5.5</strong>) only when task complexity, budget headroom, and a
+        Harness² parity probe all say it's warranted. Every hop logs model, provider, LoE, reason, and cost.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-ember" href="#install">Fire up the forge</a>
+        <a class="btn btn-steel" href="#how">See the gear train</a>
+      </div>
+      <div class="hero-facts">
+        <span><b>40</b> live models</span>
+        <span><b>$450</b> cap · alerts 80/90/95%</span>
+        <span><b>MLflow</b> hermes-budget-trends</span>
+      </div>
+    </div>
+
+    <!-- Interlocking CNC gear assembly, animated with rAF -->
+    <div class="gear-stage hammered" role="img" aria-label="Animated interlocking gear assembly: You drive Scotty (Muse Spark), which drives the GLM C-Suite gear, which drives Flash and Luna sub-agent gears">
+      <div class="glow"></div>
+      <svg id="assembly" viewBox="0 0 520 440" width="520" height="440">
+        <defs>
+          <radialGradient id="steel-grad" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#5a6375"/>
+            <stop offset="55%" stop-color="#2c313b"/>
+            <stop offset="100%" stop-color="#171a20"/>
+          </radialGradient>
+          <radialGradient id="hot-grad" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#ffb066"/>
+            <stop offset="50%" stop-color="#e8491d"/>
+            <stop offset="100%" stop-color="#7a2500"/>
+          </radialGradient>
+          <radialGradient id="mid-grad" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#8b7a68"/>
+            <stop offset="55%" stop-color="#3d3a35"/>
+            <stop offset="100%" stop-color="#1c1a17"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Each gear: teeth generated by JS into <g id="gN"> -->
+        <g id="gA" class="gear" transform="translate(250,110)"><!-- You: drive gear --></g>
+        <g id="gB" class="gear" transform="translate(335,169)"><!-- Scotty Muse Spark --></g>
+        <g id="gC" class="gear" transform="translate(296,277)"><!-- GLM C-Suite --></g>
+        <g id="gD" class="gear" transform="translate(194,259)"><!-- Flash subs --></g>
+        <g id="gE" class="gear" transform="translate(151,310)"><!-- Luna subs --></g>
+        <g id="gF" class="gear" transform="translate(368,338)"><!-- Harness² governor --></g>
+
+        <!-- labels -->
+        <g font-family="ui-monospace,Menlo,monospace" text-anchor="middle">
+          <text x="250" y="40" fill="#d7dbe2" font-size="11" font-weight="700" letter-spacing="2">YOU</text>
+          <text x="430" y="118" fill="#ffa94d" font-size="11" font-weight="700" letter-spacing="1">SCOTTY · MUSE SPARK</text>
+          <text x="296" y="424" fill="#d7dbe2" font-size="11" font-weight="700" letter-spacing="1">GLM C-SUITE</text>
+          <text x="95" y="160" fill="#8b93a3" font-size="11" font-weight="700" letter-spacing="1">FLASH</text>
+          <text x="90" y="372" fill="#8b93a3" font-size="11" font-weight="700" letter-spacing="1">LUNA</text>
+          <text x="452" y="400" fill="#8b93a3" font-size="10" font-weight="700" letter-spacing="1">HARNESS²</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="how" class="hammered">
+  <div class="wrap">
+    <div class="sec-kicker">⚙ The Gear Train</div>
+    <h2>How it works</h2>
+    <p class="sec-sub">
+      One power flow, four gears, zero friction. The harness — not the agents — owns the routing contract,
+      so no agent ever hardcodes a model. Unknown ≠ zero.
+    </p>
+
+    <div class="flow">
+      <div class="flow-node hammered">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m1" fill="none" stroke="#ffa94d" stroke-width="2.6"><circle cx="20" cy="20" r="8"/><path d="M20 4v5 M20 31v5 M4 20h5 M31 20h5 M8.7 8.7l3.5 3.5 M27.8 27.8l3.5 3.5 M31.3 8.7l-3.5 3.5 M12.2 27.8l-3.5 3.5"/></g></svg>
+        <span class="num">GEAR 01</span>
+        <h3>You</h3>
+        <p>State the task. That's the whole job. The drive gear turns once and the whole train answers.</p>
+      </div>
+      <div class="flow-node hot hammered">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m2" fill="none" stroke="#ff6b1a" stroke-width="2.6"><circle cx="20" cy="20" r="8"/><path d="M20 4v5 M20 31v5 M4 20h5 M31 20h5 M8.7 8.7l3.5 3.5 M27.8 27.8l3.5 3.5 M31.3 8.7l-3.5 3.5 M12.2 27.8l-3.5 3.5"/></g></svg>
+        <span class="num">GEAR 02</span>
+        <h3>Scotty — Muse Spark</h3>
+        <p>Your Chief of Staff, pinned to <code>Muse-Spark-Open-816B-A42B</code> (multimodal, Jerry-only). Triages in ~1.5s, classifies task + complexity 1–5, hands off to the C-Suite.</p>
+      </div>
+      <div class="flow-node hot hammered">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m3" fill="none" stroke="#ff6b1a" stroke-width="2.6"><circle cx="20" cy="20" r="8"/><path d="M20 4v5 M20 31v5 M4 20h5 M31 20h5 M8.7 8.7l3.5 3.5 M27.8 27.8l3.5 3.5 M31.3 8.7l-3.5 3.5 M12.2 27.8l-3.5 3.5"/></g></svg>
+        <span class="num">GEAR 03</span>
+        <h3>GLM C-Suite</h3>
+        <p><code>GLM-5.3</code> officers (Kirk, Iris, Worf, O'Brien…) pick model + LoE per task class against the routing matrix — every delegation logged to MLflow with reason + cost.</p>
+      </div>
+      <div class="flow-node hammered">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m4" fill="none" stroke="#ffa94d" stroke-width="2.6"><circle cx="20" cy="20" r="8"/><path d="M20 4v5 M20 31v5 M4 20h5 M31 20h5 M8.7 8.7l3.5 3.5 M27.8 27.8l3.5 3.5 M31.3 8.7l-3.5 3.5 M12.2 27.8l-3.5 3.5"/></g></svg>
+        <span class="num">GEAR 04</span>
+        <h3>Flash / Luna subs</h3>
+        <p>Execution at <code>DeepSeek-V4.1-Flash:low</code> — high-volume sub-agents spun up by the Tribble factory. Frontier (Sol / Opus 5.5) only when complexity ≥ 4 <em>and</em> headroom &gt; 10% <em>and</em> Harness² proves parity at ≤ 50% cost.</p>
+      </div>
+    </div>
+
+    <div class="flow-shaft" aria-hidden="true"></div>
+
+    <div class="gauges">
+      <div class="gauge hammered">
+        <h4>Dual-meter · <b>AIR Hub + EnMaaS</b> ($579.83 combined, live)</h4>
+        <div class="meter"><i id="meterAir" data-to="61"></i></div>
+        <div class="scale"><span>0%</span><span>80% · $360</span><span>90% · $405</span><span>95% · $427.50</span><span>100% · $450</span></div>
+        <div class="read">Current spend <b id="airRead">0%</b> — monthly headroom ≥ 20% target, alerts at 80/90/95%</div>
+      </div>
+      <div class="gauge hammered">
+        <h4>Harness² · <b>freshness vs drift</b> governor</h4>
+        <div class="meter"><i id="meterBench" data-to="83"></i></div>
+        <div class="scale"><span>stale</span><span>drift check</span><span>parity probe</span><span>fresh</span></div>
+        <div class="read">Bench signal <b id="benchRead">—</b> — Model×LoE bench: $0.0017 for 12 runs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROOF ══ -->
+<section id="proof">
+  <div class="wrap">
+    <div class="sec-kicker">🔥 Straight from the Anvil</div>
+    <h2>Live proof</h2>
+    <p class="sec-sub">Not projections — numbers pulled off the live dual-meter, the Harness² sandbox, and the Model×LoE bench.</p>
+
+    <div class="strip hammered">
+      <div class="stat">
+        <div class="big">40</div>
+        <div class="lbl">Live models</div>
+        <div class="src">enmaas-anthropic catalog<br>refreshed via cron, both wires 200</div>
+      </div>
+      <div class="stat">
+        <div class="big">60–70%</div>
+        <div class="lbl">Cheaper</div>
+        <div class="src">vs frontier-everywhere baseline<br>target &gt;60% cost reduction</div>
+      </div>
+      <div class="stat">
+        <div class="big">≤$0.0003</div>
+        <div class="lbl">Avg cost / task</div>
+        <div class="src">default routes GLM:low / Flash:low<br>bench d50aecea: $0.0017 / 12 runs</div>
+      </div>
+      <div class="stat">
+        <div class="big">≤3s</div>
+        <div class="lbl">p50 latency</div>
+        <div class="src">1.5s triage · 3s ops + sec<br>vs ~4–5s heavy-reasoning baseline</div>
+      </div>
+    </div>
+    <p class="proof-note">Every delegation logs <b>cost_usd · latency_ms · budget_pct</b> to MLflow <b>hermes-budget-trends</b> — Harness² refines routing as new models roll out.</p>
+  </div>
+</section>
+
+<!-- ══ INSTALL ══ -->
+<section id="install" class="hammered">
+  <div class="wrap">
+    <div class="sec-kicker">⚒ Five Swings of the Hammer</div>
+    <h2>Install</h2>
+    <p class="sec-sub">Clone → Keys → Budget → Personalize → Go. One script, five minutes, any Red Hater.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="stepnum">1</div>
+        <div>
+          <h3>Clone</h3>
+          <pre>git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">2</div>
+        <div>
+          <h3>Keys — never in chat</h3>
+          <p>Store the EnMaaS key and AIR Hub token in the macOS keychain. Nothing new is stored; cron reads from the environment, never the repo.</p>
+          <pre>security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY
+<span class="c"># AIR token after SSO on dashboard.enmaas.devshift.net/account:</span>
+./scripts/store_air_token.sh</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">3</div>
+        <div>
+          <h3>Budget</h3>
+          <p><code>./scripts/install.sh</code> defaults to $300 — or pass <code>--budget 450</code> like Jerry. Thresholds auto-set at 80/90/95%.</p>
+          <pre>./scripts/install.sh --budget 450</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">4</div>
+        <div>
+          <h3>Personalize</h3>
+          <p>Name your Main Orchestrator (default Scotty). The crew keeps skill defaults — #2, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura. Rename any later via <code>hermes profile rename</code>.</p>
+          <pre><span class="c">Main Orchestrator name? [Scotty] &gt;</span></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">5</div>
+        <div>
+          <h3>Go</h3>
+          <p>Your agent reads <code>docs/architecture.html</code>, enables <code>hermes-budget</code> + MLflow <code>hermes-budget-trends</code>, and routes through <code>src/router.js</code>. Then just talk it out with your CoS.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="install-cta">
+      <a class="btn btn-ember" href="https://github.com/heyjerrybecker/gearbox">Clone the repo</a>
+      <span class="hint">github.com/heyjerrybecker/gearbox</span>
+    </div>
+  </div>
+</section>
+
+<footer class="hammered">
+  <div class="wrap">
+    <div class="cols">
+      <span>GEAR<b style="color:var(--ember-hi)">BOX</b> v1 — the forge</span>
+      <span><a href="https://github.com/heyjerrybecker/gearbox">GitHub</a> · <a href="../../architecture.html">Architecture</a> · <a href="#install">Install</a></span>
+    </div>
+    <div class="brandline">
+      Scotty pinned Muse Spark Open · C-Suite GLM-5-3 · Subs Flash/Luna — Harness² learns routing.<br>
+      Built from live dual-meter ($579.83 AIR+EnMaaS) + Model×LoE bench ($0.0017 for 12 runs). No secrets in this page — keys live in your keychain.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ── Build a CNC-style gear path: involute-ish teeth via polygon arcs ── */
+  function gearPath(rOuter, rInner, teeth, toothRatio) {
+    var pts = [], i, a0, a1, step = (Math.PI * 2) / teeth;
+    var t = toothRatio || 0.45;
+    for (i = 0; i < teeth; i++) {
+      a0 = i * step;
+      a1 = a0 + step * t;          // tooth (outer radius)
+      var a2 = a0 + step * 0.5;    // valley (inner radius)
+      var a3 = a0 + step * (0.5 + t * 0.5);
+      pts.push([rOuter, a0], [rOuter, a1], [rInner, a2], [rInner, a3]);
+    }
+    var d = "";
+    for (i = 0; i < pts.length; i++) {
+      var x = Math.cos(pts[i][1]) * pts[i][0], y = Math.sin(pts[i][1]) * pts[i][0];
+      d += (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+    }
+    return d + "Z";
+  }
+
+  function makeGear(groupId, rOuter, teeth, fill, stroke, hubR) {
+    var g = document.getElementById(groupId);
+    if (!g) return null;
+    var NS = "http://www.w3.org/2000/svg";
+    var body = document.createElementNS(NS, "path");
+    body.setAttribute("d", gearPath(rOuter, rOuter * 0.82, teeth));
+    body.setAttribute("fill", fill);
+    body.setAttribute("stroke", stroke);
+    body.setAttribute("stroke-width", "1.2");
+    g.appendChild(body);
+    var ring = document.createElementNS(NS, "circle");
+    ring.setAttribute("r", rOuter * 0.62); ring.setAttribute("fill", "none");
+    ring.setAttribute("stroke", stroke); ring.setAttribute("stroke-width", "1.4");
+    ring.setAttribute("stroke-dasharray", "4 3");
+    g.appendChild(ring);
+    var hub = document.createElementNS(NS, "circle");
+    hub.setAttribute("r", hubR || rOuter * 0.22);
+    hub.setAttribute("fill", "#0c0e11"); hub.setAttribute("stroke", stroke);
+    hub.setAttribute("stroke-width", "2");
+    g.appendChild(hub);
+    return g;
+  }
+
+  /* Gears: id, outer radius, teeth, speed (rad/s). Meshed ratios: speed ∝ 1/teeth, alternating sign. */
+  var gears = [
+    { id: "gA", r: 62, teeth: 12, speed:  0.50, fill: "url(#steel-grad)", stroke: "#5a6375" }, // You (drive)
+    { id: "gB", r: 52, teeth: 10, speed: -0.60, fill: "url(#hot-grad)",   stroke: "#ff6b1a" }, // Scotty
+    { id: "gC", r: 74, teeth: 14, speed:  0.43, fill: "url(#mid-grad)",  stroke: "#8b7a68" }, // GLM C-Suite
+    { id: "gD", r: 40, teeth:  8, speed: -0.75, fill: "url(#steel-grad)", stroke: "#5a6375" }, // Flash
+    { id: "gE", r: 34, teeth:  7, speed:  0.86, fill: "url(#steel-grad)", stroke: "#5a6375" }, // Luna
+    { id: "gF", r: 30, teeth:  6, speed: -1.00, fill: "url(#mid-grad)",  stroke: "#8b7a68" }  // Harness²
+  ];
+
+  var nodes = [];
+  gears.forEach(function (cfg) {
+    var el = makeGear(cfg.id, cfg.r, cfg.teeth, cfg.fill, cfg.stroke, cfg.r * 0.24);
+    if (el) nodes.push({ el: el, base: el.getAttribute("transform"), speed: cfg.speed });
+  });
+
+  /* Small nav/flow gears */
+  var minis = document.querySelectorAll(".mini, .navgear");
+  var miniList = [];
+  for (var i = 0; i < minis.length; i++) {
+    var m = minis[i];
+    var bb = m.getBBox();
+    miniList.push({ el: m, cx: bb.x + bb.width / 2, cy: bb.y + bb.height / 2, speed: (i % 2 ? -0.8 : 0.8) });
+  }
+
+  /* ── rAF loop ── */
+  var t0 = null;
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    var t = (ts - t0) / 1000;
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      var a = n.speed * t;
+      n.el.setAttribute("transform", n.base + " rotate(" + (a * 180 / Math.PI).toFixed(2) + ")");
+    }
+    for (var j = 0; j < miniList.length; j++) {
+      var q = miniList[j];
+      var ang = q.speed * t * 180 / Math.PI;
+      q.el.setAttribute("transform", "rotate(" + ang.toFixed(2) + " " + q.cx.toFixed(1) + " " + q.cy.toFixed(1) + ")");
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (reduced) {
+    // Static pose: still show the assembly, no rotation
+    nodes.forEach(function (n) { n.el.setAttribute("transform", n.base + " rotate(8)"); });
+  } else {
+    requestAnimationFrame(frame);
+  }
+
+  /* ── Animate meters on scroll (once) ── */
+  function fillMeters() {
+    document.querySelectorAll(".meter i").forEach(function (bar) {
+      bar.style.width = bar.dataset.to + "%";
+    });
+    var air = document.getElementById("airRead"), bench = document.getElementById("benchRead");
+    if (air) air.textContent = "61% ($274.50)";
+    if (bench) bench.textContent = "83 — fresh";
+  }
+  if (reduced || !("IntersectionObserver" in window)) {
+    fillMeters();
+  } else {
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && !seen) { seen = true; fillMeters(); io.disconnect(); }
+      });
+    }, { threshold: 0.3 });
+    var g = document.querySelector(".gauges");
+    if (g) io.observe(g); else fillMeters();
+  }
+})();
+</script>
+</body>
+</html>

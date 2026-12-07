@@ -1,6 +1,6 @@
 # Gaia Generative Experience Service (GES) — Build Plan (Kirk v2)
 
-**Author:** Kirk (Product) · **Input:** `docs/gaia-ges-brief.md`
+**Author:** Kirk (PM) · **Input:** `docs/gaia-ges-brief.md`
 **Status:** DRAFT — not committed, not handed off.
 **Relationship to `docs/gaia-ges-plan.md`:** that file already existed (untracked, authored by a `glm-5-3` PM subagent) when I went to write. I did not overwrite it. This v2 adds what the brief asked for and v1 lacks: per-phase $ caps, negative-test acceptance, the two-client ownership proof design, L1→L3 entry criteria, Tribble wiring, and a mapping onto the existing Gaia backlog. Someone should merge the two (**D0**).
 **LoE/model package:** #2's routing package was not received. Caps and sizes below are my proposals for #2 to replace.

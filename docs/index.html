@@ -466,8 +466,8 @@
       <div class="tindent">
         <div class="tnode"><span class="role">MAIN ORCHESTRATOR</span> · Muse Spark, pinned — routes intent → C-Suite + #2, verifies before apply <span class="duty">· overall gate</span></div>
         <div class="tindent">
-          <div class="tnode"><span class="role">#2 CONTINUOUS IMPROVEMENT</span> — model + LoE + Compass Skill per subtask <span class="duty">· recursive: learns from ledger.jsonl</span></div>
-          <div class="tnode"><span class="role">C-SUITE AGENTS</span> · persistent — product · security · data ops · UX · comms · engineering · continuous improvement <span class="duty">· each owns a cross-project fleet + domain QA gate #2</span></div>
+          <div class="tnode"><span class="role">#2 ROUTER</span> — model + LoE + Compass Skill per subtask <span class="duty">· recursive: learns from ledger.jsonl</span></div>
+          <div class="tnode"><span class="role">C-SUITE AGENTS</span> · persistent — PM · security · ops · UX · comms · CTO · router <span class="duty">· each owns a cross-project fleet + domain QA gate #2</span></div>
           <div class="tnode"><span class="role">PROJECT TEAMS</span> · per initiative — Gearbox · Jira Alternatives · PLM AI Enablement</div>
           <div class="tindent">
             <div class="tnode"><span class="role">PROJECT ORCHESTRATOR</span> — owns acceptance criteria, breaks the plan, assigns work <span class="duty">· QA gate #1 · /loops until pass</span></div>
@@ -539,7 +539,7 @@
   <section class="cta" id="deploy">
     <div class="kicker rv" style="justify-content:center">ASSEMBLY INSTRUCTIONS</div>
     <h2 class="rv">Deploy the whole machine</h2>
-    <p class="lede rv" style="margin-left:auto;margin-right:auto">Packaged for any Red Hatter: <b>hermes-budget</b> + <b>modes.json</b> + MLflow harness + the fleet plan. Five steps, no build tooling. Keys live in the macOS keychain — never in chat.</p>
+    <p class="lede rv" style="margin-left:auto;margin-right:auto">Packaged for any Red Hatter: <b>hermes-budget</b> + <b>modes.json</b> + MLflow harness + the fleet plan. Three steps, one prompt, no build tooling. Keys live in the macOS keychain — never in chat.</p>
     <div class="steps rv">
       <div class="step">
         <div class="n">01</div>
@@ -552,32 +552,22 @@
       <div class="step">
         <div class="n">02</div>
         <div>
-          <h3>Keys — never in chat</h3>
-          <p>EnMaaS and AIR credentials go into the macOS keychain, not conversation.</p>
-          <code><b>$</b> security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY
-<b>$</b> scripts/store_air_token.sh   <b># AIR token, after SSO on dashboard.enmaas.devshift.net</b></code>
+          <h3>One key — never in chat</h3>
+          <p>EnMaaS only — the macOS keychain, not conversation. AIR needs no key: the budget poller cron fetches it.</p>
+          <code><b>$</b> security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY</code>
         </div>
       </div>
       <div class="step">
         <div class="n">03</div>
         <div>
-          <h3>Budget</h3>
-          <p>The installer asks once. Hit enter for the $300 default — thresholds at $240 / $270 / $285 set themselves. Type a custom cap if you want.</p>
-          <code><b>$</b> ./scripts/install.sh
-Monthly AI budget? [300] &gt; ⏎</code>
+          <h3>Enter — one prompt</h3>
+          <p>Budget defaults to $300 (thresholds $240 / $270 / $285 auto-set) — override with <b>--budget 450</b>. One prompt: name your Main Orchestrator; the crew keeps skill defaults — #2, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura.</p>
+          <code><b>$</b> ./scripts/install.sh --budget 450
+Main Orchestrator name? [Scotty] &gt; ⏎</code>
         </div>
       </div>
       <div class="step">
         <div class="n">04</div>
-        <div>
-          <h3>Personalize</h3>
-          <p>Name your orchestrator (default Scotty); keep or rename the crew — Iris, Kirk, Worf, O'Brien.</p>
-          <code>Main CoS orchestrator name? [Scotty] &gt; ⏎
-Other agents? [keep/rename] &gt; keep</code>
-        </div>
-      </div>
-      <div class="step">
-        <div class="n">05</div>
         <div>
           <h3>Go</h3>
           <p>Your agent reads the architecture + fleet plan, arms hermes-budget + mlflow hermes-budget-trends, and routes via Harness² freshness-vs-drift.</p>
@@ -845,7 +835,7 @@ Other agents? [keep/rename] &gt; keep</code>
     // row 1: YOU · Main Orchestrator · #2 · Tribble
     node(40, 60, 120, 50, 'YOU', 'ASSOCIATE · HUMAN', { big: true });
     node(250, 56, 200, 58, 'MAIN ORCHESTRATOR', 'MUSE SPARK · PINNED', { big: true, red: true });
-    node(560, 56, 220, 58, '#2 CONTINUOUS IMPROVEMENT', 'COMPASS · 748 INDEXED · 12 CURATED', { big: true });
+    node(560, 56, 220, 58, '#2 ROUTER', 'COMPASS · 748 INDEXED · 12 CURATED', { big: true });
     node(930, 56, 140, 58, 'TRIBBLE', 'BOT SPAWNER · ORG HYGIENE', { dashed: true, red: true });
 
     line(160, 85, 242, 85, true);            // YOU → Main Orchestrator

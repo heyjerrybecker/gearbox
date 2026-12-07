@@ -3,20 +3,18 @@
   "defaults": {
     "scotty": {
       "id": "scotty",
-      "display": "Pike",
-      "role": "CoS Orchestrator",
-      "note": "Pike = Main CoS Orchestrator (renamed from Scotty to avoid confusion with Scotty CTO)"
+      "display": "Scotty",
+      "role": "Main Orchestrator"
     },
     "kirk": {
       "id": "picard",
       "display": "Kirk",
-      "role": "Product"
+      "role": "PM (Product + Project)"
     },
     "iris": {
       "id": "default",
-      "display": "Troi",
-      "role": "UX",
-      "note": "CXO default is Troi (was Iris)"
+      "display": "Iris",
+      "role": "CXO"
     },
     "worf": {
       "id": "worf",
@@ -26,7 +24,7 @@
     "obrien": {
       "id": "obrien",
       "display": "O'Brien",
-      "role": "Scrum"
+      "role": "Ops"
     },
     "uhura": {
       "id": "uhura",
@@ -36,13 +34,18 @@
     "tribble": {
       "id": "tribble",
       "display": "Tribble",
-      "role": "Roster"
+      "role": "Bot Spawner"
     },
     "data": {
       "id": "data",
       "display": "#2",
-      "role": "Improvement"
+      "role": "Router"
+    },
+    "scotty-cto": {
+      "id": "scotty-cto",
+      "display": "Scotty-CTO",
+      "role": "CTO"
     }
   },
-  "name_propagation_rule": "All SOUL.md references must use {{display}} variables \u2014 rerender all templates when any display name changes (e.g., #2 \u2192 Devin must update every file mentioning Data/#2)"
+  "name_propagation_rule": "All SOUL.md references must use {{display}} variables \u2014 rerender all templates when any display name changes (e.g., #2 \u2192 Devin must update every file mentioning #2). Renames are overrides: hermes profile rename <old> <new> \u2014 profile IDs never change."
 }

@@ -1,25 +1,89 @@
 #!/bin/bash
-set -e
-echo "Gearbox installer — Clone → Keys → Budget → Personalize → Go"
-read -p "Monthly AI budget? [300] > " BUDGET
-BUDGET=${BUDGET:-300}
-echo "$BUDGET" > /tmp/gearbox_budget_choice
-# update baseline.json in place
-python3 -c "import json, pathlib; p=pathlib.Path('workforce-budget/baseline.json'); d=json.loads(p.read_text()); d['total_monthly_limit_usd']=f'{int(input())}.00' if False else None" 2>&1 | head
-# Simpler: sed
-sed -i '' "s/"total_monthly_limit_usd": "[0-9.]*"/"total_monthly_limit_usd": "$BUDGET.00"/" workforce-budget/baseline.json 2>/dev/null || sed -i "s/"total_monthly_limit_usd": "[0-9.]*"/"total_monthly_limit_usd": "$BUDGET.00"/" workforce-budget/baseline.json
-echo "Budget set to \$$BUDGET (thresholds auto $((BUDGET*80/100))/$((BUDGET*90/100))/$((BUDGET*95/100)))"
-read -p "Main CoS orchestrator name? [Scotty] > " COS
-COS=${COS:-Scotty}
-echo "CoS: $COS — set in ~/.hermes/config.yaml on first run"
-read -p "Other agents? Keep defaults (Iris, Kirk, Worf, O'Brien, etc.) or rename? [keep/rename] > " CHOICE
-if [[ "$CHOICE" == "rename"* ]]; then
-  echo "Edit names later via: hermes profile rename <old> <new> or edit ~/.hermes/profiles/*/profile.yaml"
-else
-  echo "Keeping defaults — change anytime with hermes profile rename"
+#
+# Gearbox installer — step 3 of the 3-step onboarding (see ONBOARDING.md):
+#   1. clone
+#   2. one key: EnMaaS only (AIR is fetched on cron — no key needed here)
+#   3. run this script
+#
+# Exactly ONE prompt: "Main Orchestrator name? [Scotty]"
+# Budget defaults to $300 — override with: ./scripts/install.sh --budget 450
+# Rename any agent later: hermes profile rename <old> <new>
+#
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$REPO_ROOT"
+
+usage() {
+  echo "usage: ./scripts/install.sh [--budget 450]"
+  exit 1
+}
+
+# --- Budget: $300 default, --budget N override --------------------------------
+BUDGET=300
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --budget)
+      [[ $# -ge 2 && "$2" =~ ^[0-9]+([.][0-9]+)?$ ]] || usage
+      BUDGET="$2"
+      shift 2
+      ;;
+    *)
+      usage
+      ;;
+  esac
+done
+
+python3 - "$BUDGET" <<'PY'
+import json, pathlib, sys
+
+budget = float(sys.argv[1])
+if budget <= 0:
+    sys.exit("budget must be > 0")
+
+p = pathlib.Path("workforce-budget/baseline.json")
+d = json.loads(p.read_text())
+d["total_monthly_limit_usd"] = f"{budget:.2f}"
+p.write_text(json.dumps(d, indent=2) + "\n")
+
+t80, t90, t95 = (budget * f for f in (0.80, 0.90, 0.95))
+print(f"Budget: ${budget:g}/mo (thresholds ${t80:g}/${t90:g}/${t95:g} at 80/90/95%)")
+PY
+
+# --- Key check: EnMaaS only ----------------------------------------------------
+# AIR needs no key at install — the budget poller cron fetches AIR spend.
+if ! security find-generic-password -s enmaas-api-key -a "${USER:-$(id -un)}" -w >/dev/null 2>&1; then
+  echo "! enmaas-api-key not found in keychain. Add it (never paste keys in chat):"
+  echo "    security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY"
 fi
-echo "Linking workforce-budget/modes.json + ROUTER_SPEC.md + pollers to ~/.hermes"
+
+# --- One prompt: Main Orchestrator name ----------------------------------------
+read -r -p "Main Orchestrator name? [Scotty] > " ORCH || true
+ORCH=${ORCH:-Scotty}
+
+# Everyone else keeps the skill defaults from team.json (profile IDs unchanged).
+python3 - "$ORCH" <<'PY'
+import json, pathlib, sys
+
+orch = sys.argv[1].strip() or "Scotty"
+p = pathlib.Path("team.json")
+d = json.loads(p.read_text())
+d["defaults"]["scotty"]["display"] = orch
+p.write_text(json.dumps(d, indent=2) + "\n")
+PY
+
+echo "Team: $ORCH (Main Orchestrator) + skill defaults:"
+echo "  #2 Router · Tribble Bot Spawner · Iris CXO · Scotty-CTO ·"
+echo "  Kirk PM (Product+Project) · Worf Security · O'Brien Ops · Uhura Comms"
+echo "Rename any agent later: hermes profile rename <old> <new>"
+
+# --- Link runtime files + pollers into ~/.hermes -------------------------------
 mkdir -p ~/.hermes/workforce-budget
-cp workforce-budget/modes.json ~/.hermes/workforce-budget/ 2>/dev/null || true
-cp workforce-budget/baseline.json ~/.hermes/workforce-budget/ 2>/dev/null || true
-echo "Installed. Tell your agent: Read ~/gearbox/ROUTER_SPEC.md + ONBOARDING.md + docs/architecture.html"
+cp workforce-budget/modes.json workforce-budget/baseline.json ~/.hermes/workforce-budget/
+cp scripts/budget_poller_cron.sh scripts/enmaas_poller.sh scripts/store_air_token.sh \
+  ~/.hermes/workforce-budget/
+
+echo "Pollers linked. Add the budget poller to cron (12m) for AIR + EnMaaS meters:"
+echo "    */12 * * * * ~/.hermes/workforce-budget/budget_poller_cron.sh >> ~/.hermes/workforce-budget/poller.log 2>&1"
+
+echo "Installed. Tell your agent: Read ~/gearbox/ONBOARDING.md + ROUTER_SPEC.md + docs/architecture.html"

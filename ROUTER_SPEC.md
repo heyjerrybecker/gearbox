@@ -1,6 +1,6 @@
 # Gearbox Router Spec v1 — Cost-Efficient Defaults + Harness-Level Escalation
 
-**Budget:** $450/mo (80% $360, 90% $405, 95% $427.5) — reset 2026-12-01, EnMaaS dashboard long-lived key
+**Budget:** $300/mo default via `install.sh` (80% $240, 90% $270, 95% $285) — `--budget 450` override (80/90/95% at $360/$405/$427.5); live value in `workforce-budget/baseline.json`, EnMaaS dashboard long-lived key
 
 **Catalog:**
 - `Muse Spark Open rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4` via enmaas-chat — Scotty Orchestrator (multimodal) pinned
@@ -18,3 +18,5 @@
 *Locked 2026-12-01 — single source for all fan-out*
 
 **LFM2 Addendum (2026-12-01 bench 75a3a4ee):** `LFM2-1.2B` proven as *narrow PM triage delegate* under Kirk (`rank 5/0.95` win) — not yet router. Run on `DeepSeek:low` fallback for `model+LoE` and `GLM:low` for `P(relevant)` until calibrated. Logged $0 local cost.
+
+**Compass MCP addendum (2026-12-07):** `live-skills.json` is built **live** from the Compass MCP server — `https://compass.redhat.com/api/mcp-actions/v1/core`, Streamable HTTP, Bearer API key (keychain `compass-api-key/jerry`; verified server v0.2.2, 52 tools). Queries: `query-catalog-entities {kind: AiResource}` → the skills catalog (93 skills, `spec.type=skill`, each with a SKILL.md source URL) + `search-ess-requirements` → compliance supplement. Pasted-doc drift: `search` → `compass-knowledge-base`, `list-soundcheck-info` → `search-ess-requirements` (both removed server-side). Routing rule: new task class `compass_lookup` → `GLM-5-3:low`; **any route that drives live Compass MCP calls** (`options.compassCalls: true` or the class) is **floored at `GLM-5-3:low` — never DeepSeek/Luna** — because interactive tool-use over the live catalog needs the reliability tier. Escalation above the floor is unchanged (complexity≥4 AND headroom>10%). 0600 guard, degraded→static-fallback, and never-log-Bearer semantics unchanged. Refresh: `python3 scripts/compass_skills_snapshot.py`.

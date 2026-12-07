@@ -6,7 +6,7 @@
 
 **You → Muse Spark (Scotty) → GLM C-Suite → Flash/Luna subs — with harness-level routing.**
 
-Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / GLM-5-3 / DeepSeek Flash) and *dials up* to frontier (6.1 Sol / Opus 5.5 via EnMaaS + Anthropic) only when task complexity + $450 budget headroom (80/90/95% at $360/$405/$427.5) warrant it. Every delegation logs model, provider, LoE, reason + cost to `~/.gaia/mlflow` (`hermes-budget-trends`) for continuous learning.
+Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / GLM-5-3 / DeepSeek Flash) and *dials up* to frontier (6.1 Sol / Opus 5.5 via EnMaaS + Anthropic) only when task complexity + budget headroom warrant it ($300 default via `install.sh` — alerts 80/90/95% at $240/$270/$285; `--budget 450` → $360/$405/$427.5). Every delegation logs model, provider, LoE, reason + cost to `~/.gaia/mlflow` (`hermes-budget-trends`) for continuous learning.
 
 - Defaults = cost-efficient, escalation = proof-driven
 - Runtime contract lives at harness level, not in agents
@@ -20,6 +20,6 @@ Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / 
 |-----|------------------------------|-----------------------------------|--------|
 | **Cost per task** | ~$0.02+ (Sol/Opus everywhere) | ≤$0.0003 avg on default routes (GLM:low / DeepSeek:low) — bench d50aecea $0.0017/12 runs | **>60% cost reduction** |
 | **Latency** | p50 ~4-5s (heavy reasoning) | p50 ≤3s on defaults (1.5s triage / 3s ops+sec) — escalation only on complexity≥4 | **>25% faster** |
-| **Budget headroom** | Hit 91.8% ($550/$600) — frequent Budget mode | ≥20% monthly headroom vs $450 cap (alerts 80/90/95% at $360/$405/$427.5) — dual-meter AIR+EnMaaS | **Never hit cap** |
+| **Budget headroom** | Hit 91.8% ($550/$600) — frequent Budget mode | ≥20% monthly headroom vs $300 default cap (alerts 80/90/95% at $240/$270/$285; `--budget 450` → $360/$405/$427.5) — dual-meter AIR+EnMaaS | **Never hit cap** |
 
 Tracked per-class in MLflow `hermes-budget-trends` (`cost_usd`, `latency_ms`, `budget_pct`) — Harness² refines routing as new models roll out.

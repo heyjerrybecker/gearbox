@@ -4,7 +4,7 @@
 
 **Harness checks before spawn:**
 1. Task class (PM triage / ops_bullet / sec_check + complexity score 1-5)
-2. Headroom: `remaining = $450 - mtd_spend` from `baseline.json` + `quota.limit_usd 7000` (EnMaaS)
+2. Headroom: `remaining = total_monthly_limit_usd - mtd_spend` from `baseline.json` ($300 default; `--budget N` at install) + `quota.limit_usd` (EnMaaS)
 3. Matrix: `modes.json model_loe_matrix` — winner `DeepSeek:low` for triage, `GLM:low` for ops/sec
 
 **Decision:**

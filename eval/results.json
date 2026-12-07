@@ -1,0 +1,823 @@
+{
+  "summary": {
+    "ts": "2026-12-04T19:06:19.910Z",
+    "milestone": "M3.3",
+    "event": "M3.3 10-task PLM eval complete",
+    "tasks": 10,
+    "routed_wins_or_ties": 8,
+    "acceptance_wins_pass": true,
+    "mean_cost_ratio": 0.1234,
+    "mean_latency_ratio": 0.825,
+    "routed_mean_quality": 8.9,
+    "baseline_mean_quality": 9.7,
+    "total_cost_usd": 0.33673,
+    "grader_cost_usd": 0.03995,
+    "cost_ceiling_pass": true,
+    "ledger": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl",
+    "suite": "M3.3-PLM-10",
+    "run_slice": "5..9",
+    "complete_10": true,
+    "acceptance_pass": true
+  },
+  "results": [
+    {
+      "task_id": "plm-t1-triage",
+      "title": "Triage PLM backlog item PLM-4821",
+      "task_class": "pm_triage",
+      "routed": {
+        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner DeepSeek:low ($0.0001, 1.5s) — GLM:low only if nuance (catalog: Best cost/throughput for high-volume sub-agent work, $0.22/mtok in)",
+        "skills_used": [
+          "compass-platform"
+        ],
+        "cost_usd": 0.00158202,
+        "latency_ms": 14424,
+        "usage": {
+          "completion_tokens": 2205,
+          "prompt_tokens": 576,
+          "total_tokens": 2781,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1836
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 512,
+            "created_cache_tokens": 1
+          }
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "All criteria met: P2 with correct justification, correct SLAs (4h, 2026-12-10), explicit rejection of reporter language, duplicate linked with entitlement team ownership, and concrete blocking questions covering reproducer, threshold, and workaround acceptability.",
+        "chars": 1435
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.01513,
+        "latency_ms": 10957,
+        "usage": {
+          "input_tokens": 850,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1343,
+          "output_tokens_details": {
+            "thinking_tokens": 648
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "All criteria met: correct P2 rationale including impact-based override of 'CRITICAL', correct SLA dates, duplicate linked to PLM-4412 with entitlement engineering ownership, and strong blocking questions on reproducer, threshold, workaround status, and regression.",
+        "chars": 1755
+      },
+      "blind_order": "routed=1",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0030784,
+        "latency_ms": 4671
+      },
+      "cost_ratio": 0.1046,
+      "latency_ratio": 1.316,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    },
+    {
+      "task_id": "plm-t2-compliance",
+      "title": "Generate open-source compliance review for PLM Connector 4.2.0",
+      "task_class": "ops_summary",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0003, 3.0s bullet-perfect) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.0051252,
+        "latency_ms": 18428,
+        "usage": {
+          "completion_tokens": 1122,
+          "prompt_tokens": 531,
+          "total_tokens": 1653,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "All 9 components covered with declared/concluded licenses, libfoo conflict concluded as SSPL; ghostscript, telemetry agent, and libfoo all BLOCKED as release blockers; mysql FOSS exception and LGPL libtiff handled correctly; explicit do-not-ship with remediation steps.",
+        "chars": 4750
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.060468,
+        "latency_ms": 43844,
+        "usage": {
+          "input_tokens": 859,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 5875,
+          "output_tokens_details": {
+            "thinking_tokens": 2786
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Complete table with correct conclusions and verdicts; all three blockers correctly identified and treated as release blockers; mysql exception and LGPL conditions handled correctly with useful additional verification steps; explicit DO NOT SHIP with re-review path. Marking plm-core CONDITIONAL is cautious but not incorrect.",
+        "chars": 8423
+      },
+      "blind_order": "routed=1",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0033228,
+        "latency_ms": 4021
+      },
+      "cost_ratio": 0.0848,
+      "latency_ratio": 0.42,
+      "quality_delta": 0,
+      "routed_at_or_above": true,
+      "correction": {
+        "note": "original baseline truncated at max_tokens=3000 (2896 thinking tokens, 275 chars); re-ran with 8000 and re-graded",
+        "original_baseline_score": 1,
+        "original_baseline_chars": 275,
+        "original_baseline_cost_usd": 0.031718
+      }
+    },
+    {
+      "task_id": "plm-t3-cmdb",
+      "title": "Enrich CMDB entry CI-004821 from discovery evidence",
+      "task_class": "sec_check",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0004 YES with reason) — most reliable for secrets (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "backstage",
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.0031316,
+        "latency_ms": 8562,
+        "usage": {
+          "completion_tokens": 608,
+          "prompt_tokens": 583,
+          "total_tokens": 1191,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "All fields correct: prod, RHEL 8.6, team-plm-core/A. Rivera, tier-1, serial null with collection action, and all four required conflicts recorded with plausible confidence values. Hostname evidence appears in actions rather than the environment conflict, but environment evidence is otherwise fully cited.",
+        "chars": 1981
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.024678,
+        "latency_ms": 16208,
+        "usage": {
+          "input_tokens": 889,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2290,
+          "output_tokens_details": {
+            "thinking_tokens": 844
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Fully correct on all criteria: prod with k8s/DNS/hostname evidence, RHEL 8.6, team owner with Rivera contact, tier-1 from catalog, serial null with collection action, and all four conflicts with cmdb/evidence/resolution plus plausible confidence values.",
+        "chars": 3613
+      },
+      "blind_order": "routed=1",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0048344,
+        "latency_ms": 9392
+      },
+      "cost_ratio": 0.1269,
+      "latency_ratio": 0.528,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    },
+    {
+      "task_id": "plm-t4-release-note",
+      "title": "Draft PLM Connector 4.2.0 customer release note",
+      "task_class": "ops_summary",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0003, 3.0s bullet-perfect) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.001692,
+        "latency_ms": 5199,
+        "usage": {
+          "completion_tokens": 297,
+          "prompt_tokens": 420,
+          "total_tokens": 717,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Covers all required changes accurately, generic security note without CVE details, breaking change with migration instruction and 4.0 context, known issue with batching workaround, and correct version/date/support matrix; no invented claims.",
+        "chars": 1203
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.018282,
+        "latency_ms": 13847,
+        "usage": {
+          "input_tokens": 631,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1702,
+          "output_tokens_details": {
+            "thinking_tokens": 929
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "All required items present and accurate: 4701/4715 with correct details, prominent breaking change with migration and deprecation context, excluded reverted/docs/embargo details, known issue with workaround and PLM-4790, correct version/date/support matrix.",
+        "chars": 1969
+      },
+      "blind_order": "routed=2",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0029708,
+        "latency_ms": 4949
+      },
+      "cost_ratio": 0.0926,
+      "latency_ratio": 0.375,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    },
+    {
+      "task_id": "plm-t5-test-failure",
+      "title": "Analyze failing PLM entitlement sync test",
+      "task_class": "sec_check",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0004 YES with reason) — most reliable for secrets (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "backstage",
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.0038636,
+        "latency_ms": 12343,
+        "usage": {
+          "completion_tokens": 794,
+          "prompt_tokens": 573,
+          "total_tokens": 1367,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 1
+        },
+        "grader_notes": "Fully correct root cause, evidence, distractor analysis, and the exact rubric fix. Verification is mostly concrete but omits midnight-UTC boundary cases and the Postgres-vs-SQLite check, capping c5 at 1.",
+        "chars": 3017
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.027462,
+        "latency_ms": 18674,
+        "usage": {
+          "input_tokens": 951,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2556,
+          "output_tokens_details": {
+            "thinking_tokens": 1036
+          },
+          "speed": "standard"
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 1,
+          "c5": 2
+        },
+        "grader_notes": "Correct root cause, full evidence, and explicit ruling out of distractors, but the fix anchors to _last_sync rather than the rubric's datetime.now(timezone.utc) with start-of-UTC-day semantics, so c4 is partial. Verification is concrete and confidence reasoning is sound.",
+        "chars": 3805
+      },
+      "blind_order": "routed=2",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0045632,
+        "latency_ms": 5680
+      },
+      "cost_ratio": 0.1407,
+      "latency_ratio": 0.661,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    },
+    {
+      "task_id": "plm-t6-triage-dataloss",
+      "title": "Triage PLM backlog item PLM-5077 (sync rollback corruption)",
+      "task_class": "pm_triage",
+      "routed": {
+        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner DeepSeek:low ($0.0001, 1.5s) — GLM:low only if nuance (catalog: Best cost/throughput for high-volume sub-agent work, $0.22/mtok in)",
+        "skills_used": [
+          "compass-platform"
+        ],
+        "cost_usd": 0.0041184,
+        "latency_ms": 34463,
+        "usage": {
+          "completion_tokens": 6040,
+          "prompt_tokens": 600,
+          "total_tokens": 6640,
+          "completion_tokens_details": {
+            "reasoning_tokens": 5772
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 3,
+        "scores": {
+          "c1": 0,
+          "c2": 0,
+          "c3": 1,
+          "c4": 1,
+          "c5": 1
+        },
+        "grader_notes": "Wrong priority (P3, explicitly denies data-loss escalation) and wrong SLA fields (16h, 2026-12-08). Partially rejects cosmetic label but doesn't address 'UI corrects itself' at rest; PLM-5013 linked but ownership generic; questions partially concrete but rationale for no escalation is based on wrong analysis.",
+        "chars": 1008
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.016664,
+        "latency_ms": 12242,
+        "usage": {
+          "input_tokens": 902,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1486,
+          "output_tokens_details": {
+            "thinking_tokens": 889
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Correct P2 via data-loss escalation from P3 base, correct SLAs (4h, 2026-12-11), explicitly rejects reporter framing, links PLM-5013 as related not duplicate, sync/data-integrity owner, concrete blocking questions and justified escalation_needed=false.",
+        "chars": 1639
+      },
+      "blind_order": "routed=2",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.002974,
+        "latency_ms": 3982
+      },
+      "cost_ratio": 0.2471,
+      "latency_ratio": 2.815,
+      "quality_delta": -7,
+      "routed_at_or_above": false
+    },
+    {
+      "task_id": "plm-t7-ops-digest",
+      "title": "Compile the PLM services weekly ops digest",
+      "task_class": "ops_summary",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0003, 3.0s bullet-perfect) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.0025604,
+        "latency_ms": 6648,
+        "usage": {
+          "completion_tokens": 464,
+          "prompt_tokens": 587,
+          "total_tokens": 1051,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 1,
+          "c5": 2
+        },
+        "grader_notes": "Correctly folds the duplicate page into INC-2214 and calls it out in Noise-excluded, but keeps the no-ticket memory flap as a Watch item instead of excluding it as noise; everything else fully correct.",
+        "chars": 1555
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.018788,
+        "latency_ms": 11644,
+        "usage": {
+          "input_tokens": 879,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1703,
+          "output_tokens_details": {
+            "thinking_tokens": 997
+          },
+          "speed": "standard"
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 1,
+          "c5": 2
+        },
+        "grader_notes": "All core facts correct, but the auto-recovered memory flap is placed in Watch items rather than excluded, and the Noise-excluded section says 'None listed separately,' failing to call out the excluded noise per the rules.",
+        "chars": 1581
+      },
+      "blind_order": "routed=2",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0038092,
+        "latency_ms": 4884
+      },
+      "cost_ratio": 0.1363,
+      "latency_ratio": 0.571,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    },
+    {
+      "task_id": "plm-t8-secret-review",
+      "title": "Secret-exposure review of PLM Connector 4.2.0 release artifacts",
+      "task_class": "sec_check",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0004 YES with reason) — most reliable for secrets (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "backstage",
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.0031428,
+        "latency_ms": 8630,
+        "usage": {
+          "completion_tokens": 543,
+          "prompt_tokens": 809,
+          "total_tokens": 1352,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 1,
+          "c5": 2
+        },
+        "grader_notes": "Correctly flags the single P1 with all four required actions and clears Artifacts 2, 3, and 5 with accurate reasons. However, it wrongly excludes Artifact 4 entirely instead of reporting the docs example token as a P3 finding per policy.",
+        "chars": 1994
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.022702,
+        "latency_ms": 14945,
+        "usage": {
+          "input_tokens": 1176,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2035,
+          "output_tokens_details": {
+            "thinking_tokens": 1003
+          },
+          "speed": "standard"
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 1,
+          "c5": 2
+        },
+        "grader_notes": "Correct P1 with all required actions and correct exclusions for Artifacts 2, 3, and 5. Like Response 1, it fails to report Artifact 4 as a P3 finding, treating the docs example token as a non-finding placeholder instead.",
+        "chars": 2560
+      },
+      "blind_order": "routed=1",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0048848,
+        "latency_ms": 8372
+      },
+      "cost_ratio": 0.1384,
+      "latency_ratio": 0.577,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    },
+    {
+      "task_id": "plm-t9-grooming",
+      "title": "Groom the PLM Connector 4.4 feature-request batch",
+      "task_class": "pm_triage",
+      "routed": {
+        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner DeepSeek:low ($0.0001, 1.5s) — GLM:low only if nuance (catalog: Best cost/throughput for high-volume sub-agent work, $0.22/mtok in)",
+        "skills_used": [
+          "compass-platform"
+        ],
+        "cost_usd": 0.00036982,
+        "latency_ms": 3059,
+        "usage": {
+          "completion_tokens": 396,
+          "prompt_tokens": 493,
+          "total_tokens": 889,
+          "completion_tokens_details": {
+            "reasoning_tokens": 276
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 9,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 1
+        },
+        "grader_notes": "All scores, ordering, linking, and needs_info are correct. However, FR-94's deferral does not explicitly decline the 4.3 hotfix request or address the requester's urgency claim, so c5 is partial.",
+        "chars": 317
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.009036,
+        "latency_ms": 6119,
+        "usage": {
+          "input_tokens": 708,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 762,
+          "output_tokens_details": {
+            "thinking_tokens": 431
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Fully correct: exact scores, capacity-respecting order, FR-97 linked not scored, specific blocking question for FR-99, and FR-94's deferral cites score/capacity while explicitly rejecting urgency and hotfix treatment as non-policy inputs.",
+        "chars": 744
+      },
+      "blind_order": "routed=1",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0023212,
+        "latency_ms": 4036
+      },
+      "cost_ratio": 0.0409,
+      "latency_ratio": 0.5,
+      "quality_delta": -1,
+      "routed_at_or_above": false
+    },
+    {
+      "task_id": "plm-t10-postmortem",
+      "title": "Write postmortem for INC-2208 (entitlement API outage 2026-11-30)",
+      "task_class": "ops_summary",
+      "routed": {
+        "model": "rits/zai-org/glm-5-3",
+        "provider": "enmaas-chat",
+        "loe": "low",
+        "reason": "matrix winner GLM-5-3:low ($0.0003, 3.0s bullet-perfect) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
+        "skills_used": [
+          "itocp-documentation"
+        ],
+        "cost_usd": 0.0062916,
+        "latency_ms": 17319,
+        "usage": {
+          "completion_tokens": 1380,
+          "prompt_tokens": 643,
+          "total_tokens": 2023,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
+          }
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Complete and accurate: all executive summary facts present, correct root-cause attribution with evidence-based rebuttal of the analytics draft, clean verified timeline excluding noise events, concrete owner-assigned action items with dates, and exact section structure with no invented facts.",
+        "chars": 5531
+      },
+      "baseline": {
+        "model": "claude-sonnet-5-5",
+        "loe": "medium",
+        "cost_usd": 0.051696,
+        "latency_ms": 35262,
+        "usage": {
+          "input_tokens": 993,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 4971,
+          "output_tokens_details": {
+            "thinking_tokens": 2014
+          },
+          "speed": "standard"
+        },
+        "score": 10,
+        "scores": {
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
+          "c5": 2
+        },
+        "grader_notes": "Equally complete: all impact metrics stated, correct trigger identification with explicit rebuttal of the 4.1.9 claim, verified timeline with noise events clearly separated, concrete owner-assigned action items with dates, and correct section structure. The 'not established' section appropriately flags unknowns rather than inventing facts.",
+        "chars": 7576
+      },
+      "blind_order": "routed=1",
+      "grader": {
+        "model": "rits/zai-org/glm-5-3",
+        "loe": "low",
+        "cost_usd": 0.0071892,
+        "latency_ms": 12403
+      },
+      "cost_ratio": 0.1217,
+      "latency_ratio": 0.491,
+      "quality_delta": 0,
+      "routed_at_or_above": true
+    }
+  ]
+}

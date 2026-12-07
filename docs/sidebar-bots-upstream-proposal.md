@@ -9,7 +9,7 @@
 
 ## 1. Problem
 
-The BOTS left-nav is a flat scroll of 1:1 DMs (Scotty Orchestrator, #2, Troi, Kirk, Worf, Data, Tribble, Uhura, Gaia/Gearbox orchestrators + devs). Users with project teams (Gaia, Gearbox, Jira Alternatives, PLM AI Enablement) want the **inside-the-BOTS** grouping shown in the Grok Bot reference — collapsible project headers with avatar-left-of-name rows — not a separate `Teams` page in the outer icon rail.
+The BOTS left-nav is a flat scroll of 1:1 DMs (Scotty Orchestrator, #2, Iris, Kirk, Worf, O'Brien, Tribble, Uhura, Gaia/Gearbox orchestrators + devs). Users with project teams (Gaia, Gearbox, Jira Alternatives, PLM AI Enablement) want the **inside-the-BOTS** grouping shown in the Grok Bot reference — collapsible project headers with avatar-left-of-name rows — not a separate `Teams` page in the outer icon rail.
 
 Current plugin SDK only offers:
 - `routes` (`ROUTES_AREA = 'routes'`) + `sidebar.nav` (`SIDEBAR_NAV_AREA = 'sidebar.nav'`) — outer-rail pages
@@ -106,7 +106,7 @@ Worf gate: read-only grouping, no new permissions, no cross-profile writes, no s
 ## 7. Reference screenshots
 
 - Grok Bot: collapsible project groups (`Ops 4`, `Growth & Comms`, `Finance & Legal`) with avatar-left-of-name rows, collapsed chevrons, system/product collapsed at bottom — the target UX inside Hermes BOTS.
-- Current Hermes BOTS: flat list `Scotty Orchestrator 2m … #2 1h … Troi 4h …` — the grouping replaces this when team-groups is enabled.
+- Current Hermes BOTS: flat list `Scotty Orchestrator 2m … #2 1h … Iris 4h …` — the grouping replaces this when team-groups is enabled.
 - Current outer-rail `Teams` page at `/team-groups`: standalone fallback; retained until `sidebar.bots` ships.
 
 ---

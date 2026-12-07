@@ -1,5 +1,5 @@
 #!/bin/bash
-# #2 Continuous Improvement - AIR Hub poller (12m) - NEVER logs Bearer value
+# #2 Router - AIR Hub poller (12m) - NEVER logs Bearer value
 # Reads gitlab.cee + linear via MCP are separate; this handles AIR spend only
 set -e
 TOKEN=$(security find-generic-password -s air-hub-token -a air-api -w 2>/dev/null || true)
@@ -21,4 +21,4 @@ except Exception as e:
   print(json.dumps({'source':'air_hub','error':'parse_failed','raw_snippet': sys.stdin.read()[:200]}))
 "
 echo "---ENMAAS---"
-~/.hermes/profiles/scotty/scripts/enmaas_poller.sh
+"$(dirname "$0")/enmaas_poller.sh"

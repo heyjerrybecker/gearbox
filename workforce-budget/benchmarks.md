@@ -1,7 +1,7 @@
 # Gearbox Model Benchmark Table
 
 Comprehensive model benchmark + routing reference for the Gearbox workforce-budget harness,
-built for #2 (Continuous Improvement) so the router works out of the box.
+built for #2 (Router) so the router works out of the box.
 
 - **Compiled:** 2026-12-01
 - **Primary source (published benchmarks + list pricing):** `~/tricorder-repo/.local-docs/enmaas-model-routing-table.md` (compiled 2026-11-17 from live `/v1/models` queries against `api.enmaas.devshift.net` + web research)
@@ -152,13 +152,13 @@ Routing modes (from `workforce-budget/modes.json`):
   "normal": {
     "_note": "Higher capability defaults - using your selector's 6.1 Sol family",
     "default (Iris CXO)": "gpt-6.1-sol via enmaas-responses",
-    "picard (Kirk - Product Manager)": "gpt-6.1-sol via enmaas-responses",
-    "obrien (O'Brien Scrum)": "gpt-6-luna via enmaas-responses",
+    "picard (Kirk - PM Product+Project)": "gpt-6.1-sol via enmaas-responses",
+    "obrien (O'Brien Ops)": "gpt-6-luna via enmaas-responses",
     "worf (CISO)": "gpt-6.1-sol via enmaas-responses",
     "uhura (Comms)": "gpt-6-luna via enmaas-responses",
     "scotty-cto (CTO)": "gpt-6.1-sol via enmaas-responses",
-    "tribble (Roster)": "gpt-6-luna via enmaas-responses",
-    "data (#2 Continuous Improvement)": "gpt-6-luna via enmaas-responses - will poll AIR Hub"
+    "tribble (Tribble - Bot Spawner)": "gpt-6-luna via enmaas-responses",
+    "data (#2 Router)": "gpt-6-luna via enmaas-responses - will poll AIR Hub"
   },
   "budget": {
     "_note": "#2 proposes these at 80/90/95%, revert on month reset",

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gearbox — Signal Circuit</title>
+<style>
+  :root{
+    --deep:#070510; --nebula:#0d0a1f;
+    --cyan:#22d3ee; --cyan-dim:rgba(34,211,238,.12);
+    --magenta:#e879f9; --mag-dim:rgba(232,121,249,.12);
+    --violet:#8b5cf6;
+    --txt:#c4cbe8; --txt-dim:#6b7395;
+    --hair:rgba(139,92,246,.22);
+    --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--deep);color:var(--txt);font-family:var(--mono);line-height:1.6;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 800px 600px at 75% 20%, rgba(139,92,246,.13), transparent 65%),
+      radial-gradient(ellipse 700px 500px at 15% 75%, rgba(34,211,238,.08), transparent 60%),
+      radial-gradient(ellipse 500px 400px at 50% 110%, rgba(232,121,249,.09), transparent 60%)}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 32px;position:relative;z-index:1}
+  section{padding:110px 0;position:relative}
+  .kicker{font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+  .kicker::before{content:"◈ ";color:var(--magenta)}
+  h2{font-size:clamp(1.5rem,3.4vw,2.3rem);color:#eef1ff;font-weight:600}
+  h2 .glow{color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.6)}
+  .lede{max-width:62ch;font-size:.9rem;margin-top:10px;color:var(--txt)}
+  .lede b{color:#eef1ff}
+  .rv{opacity:0;transform:translateY(30px) scale(.98);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .rv.on{opacity:1;transform:none}
+
+  .hero{min-height:96vh;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;padding-top:56px}
+  .hero h1{font-size:clamp(2.6rem,6.5vw,4.6rem);color:#eef1ff;line-height:1;font-weight:800;letter-spacing:.01em}
+  .hero h1 .c{color:var(--cyan);text-shadow:0 0 34px rgba(34,211,238,.65)}
+  .hero h1 .m{color:var(--magenta);text-shadow:0 0 34px rgba(232,121,249,.6)}
+  .hero .sub{margin-top:24px;max-width:48ch;font-size:.92rem}
+  .chips{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font-size:.7rem;padding:6px 14px;border:1px solid var(--hair);border-radius:999px;
+    background:rgba(13,10,31,.7);color:var(--txt);letter-spacing:.05em}
+  .chip b{color:var(--cyan);font-weight:600}
+  .rig{position:relative;height:480px}
+  .rig svg{width:100%;height:100%}
+  .orb-med{animation:orbit 26s linear infinite reverse;transform-origin:230px 240px}
+  .orb-fast{animation:orbit 15s linear infinite;transform-origin:230px 240px}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+  .gear-slow{animation:spin 30s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .stars{position:absolute;inset:0;pointer-events:none;will-change:transform}
+  .pulse{stroke-dasharray:6 10;animation:dash 1.2s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-16}}
+
+  .circuit{margin-top:50px;border:1px solid var(--hair);background:rgba(13,10,31,.6);padding:8px 0;position:relative;overflow:hidden}
+  .circuit::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(34,211,238,.05) 30%,rgba(232,121,249,.05) 70%,transparent)}
+  .node{display:grid;grid-template-columns:190px 1fr 220px;gap:24px;align-items:center;
+    padding:26px 28px;border-bottom:1px solid var(--hair);position:relative}
+  .node:last-child{border-bottom:none}
+  .node .tag{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+  .node .tag i{display:block;font-style:normal;color:var(--txt-dim);margin-top:4px;letter-spacing:.05em;text-transform:none}
+  .node h3{color:#eef1ff;font-size:1.05rem;margin-bottom:4px}
+  .node p{font-size:.8rem}
+  .node .trace{position:relative;height:44px}
+  .node .trace svg{width:100%;height:100%}
+  .node.escalate .tag{color:var(--magenta)}
+  .trace-line{stroke:var(--cyan);opacity:.75}
+  .escalate .trace-line{stroke:var(--magenta)}
+  .rulebar{margin-top:30px;padding:18px 22px;border:1px solid var(--hair);
+    background:linear-gradient(90deg,var(--cyan-dim),var(--mag-dim));font-size:.82rem}
+  .rulebar b{color:#eef1ff}
+
+  .holo{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+  .holo-card{position:relative;border:1px solid var(--hair);border-radius:4px;padding:30px 24px;
+    background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(13,10,31,.85) 45%,rgba(232,121,249,.07));
+    transition:transform .35s,box-shadow .35s;overflow:hidden}
+  .holo-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(0deg,rgba(34,211,238,.05) 0 1px,transparent 1px 4px)}
+  .holo-card:hover{transform:translateY(-6px);box-shadow:0 14px 44px rgba(34,211,238,.18)}
+  .holo-card .val{font-size:clamp(1.9rem,4vw,2.7rem);font-weight:800;color:#eef1ff;
+    text-shadow:0 0 26px rgba(34,211,238,.55)}
+  .holo-card .val em{font-style:normal;color:var(--magenta);text-shadow:0 0 26px rgba(232,121,249,.55)}
+  .holo-card .lbl{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-top:8px}
+  .holo-card .src{font-size:.66rem;color:var(--txt-dim);margin-top:14px;line-height:1.55}
+  .ring{position:relative;width:64px;height:64px;margin-bottom:14px}
+  .ring svg{width:100%;height:100%}
+  .ring .arc{stroke-dasharray:151;stroke-dashoffset:151;transition:stroke-dashoffset 1.5s ease}
+  .holo-card.on .arc{stroke-dashoffset:var(--o)}
+
+  .terminal{margin-top:46px;border:1px solid var(--hair);border-radius:6px;overflow:hidden;
+    background:rgba(7,5,16,.9);box-shadow:0 20px 70px rgba(139,92,246,.15)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--hair);
+    background:rgba(13,10,31,.9);font-size:.68rem;color:var(--txt-dim)}
+  .term-bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .term-bar .t{margin-left:8px;letter-spacing:.1em}
+  .term-body{padding:26px 28px;font-size:.78rem;line-height:1.9}
+  .term-body .p{color:var(--magenta)}
+  .term-body .cmd{color:#eef1ff}
+  .term-body .out{color:var(--txt-dim)}
+  .term-body .ok{color:#34d399}
+  .cursor{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;
+    animation:cur 1s steps(2) infinite}
+  @keyframes cur{50%{opacity:0}}
+  .go-btn{display:inline-block;margin-top:32px;padding:16px 44px;border:1px solid var(--cyan);
+    color:var(--cyan);text-decoration:none;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;
+    background:var(--cyan-dim);transition:box-shadow .3s,background .3s}
+  .go-btn:hover{box-shadow:0 0 40px rgba(34,211,238,.45);background:rgba(34,211,238,.2)}
+  .go-btn:focus-visible{outline:2px solid var(--magenta);outline-offset:3px}
+
+  footer{border-top:1px solid var(--hair);padding:26px 0;font-size:.68rem;color:var(--txt-dim)}
+  footer .cols{display:flex;flex-wrap:wrap;gap:14px 34px;justify-content:space-between}
+  footer b{color:var(--txt)}
+
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;min-height:auto;padding-top:40px}
+    .rig{height:340px}
+    .node{grid-template-columns:1fr;gap:12px}
+    .node .trace{height:36px}
+    .holo{grid-template-columns:1fr}
+    section{padding:72px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .orb-med,.orb-fast,.gear-slow,.pulse,.cursor{animation:none}
+    .rv{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div>
+      <div class="kicker rv">SIGNAL BUS GB-450 · ONLINE</div>
+      <h1 class="rv">gear<span class="c">box</span><br><span class="m">/</span> <span class="m">router</span></h1>
+      <p class="sub rv">Automated model + LoE selection for Hermes. Your work rides a signal bus — You → Muse Spark → GLM C-Suite → Flash/Luna subs — and the harness routes every packet down the cheapest rail that clears the bar.</p>
+      <div class="chips rv">
+        <div class="chip"><b>$450</b> monthly cap</div>
+        <div class="chip">alerts <b>80/90/95%</b> · $360/$405/$427.50</div>
+        <div class="chip"><b>40 models</b> live catalog</div>
+        <div class="chip">MLflow · <b>hermes-budget-trends</b></div>
+      </div>
+    </div>
+    <div class="rig" aria-label="Orbital gear system: Muse Spark orchestrator, GLM C-Suite, Flash and Luna subs">
+      <div class="stars" data-depth="0.04" aria-hidden="true">
+        <svg viewBox="0 0 460 480" width="100%" height="100%">
+          <g fill="#eef1ff">
+            <circle cx="60" cy="80" r="1.1" opacity=".7"/><circle cx="400" cy="60" r=".9" opacity=".5"/>
+            <circle cx="330" cy="430" r="1.2" opacity=".6"/><circle cx="90" cy="400" r=".8" opacity=".5"/>
+            <circle cx="200" cy="30" r="1" opacity=".6"/><circle cx="430" cy="240" r="1" opacity=".4"/>
+            <circle cx="30" cy="250" r=".9" opacity=".5"/><circle cx="250" cy="460" r="1" opacity=".5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="stars" data-depth="0.1" aria-hidden="true">
+        <svg viewBox="0 0 460 480" width="100%" height="100%">
+          <g fill="#22d3ee">
+            <circle cx="120" cy="150" r=".8" opacity=".5"/><circle cx="360" cy="330" r=".7" opacity=".4"/>
+            <circle cx="410" cy="140" r=".9" opacity=".5"/><circle cx="70" cy="330" r=".7" opacity=".4"/>
+          </g>
+        </svg>
+      </div>
+      <svg viewBox="0 0 460 480" role="img" aria-label="Three orbital gear nodes connected by pulsing signal traces">
+        <circle cx="230" cy="240" r="200" fill="none" stroke="rgba(139,92,246,.18)" stroke-width="1" stroke-dasharray="2 6"/>
+        <circle cx="230" cy="240" r="140" fill="none" stroke="rgba(34,211,238,.16)" stroke-width="1" stroke-dasharray="2 6"/>
+        <path class="pulse" d="M230,240 Q300,150 340,110" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity=".8"/>
+        <path class="pulse" d="M230,240 Q320,320 350,360" fill="none" stroke="#e879f9" stroke-width="1.6" opacity=".7"/>
+        <path class="pulse" d="M230,240 L120,120" fill="none" stroke="#22d3ee" stroke-width="1.2" opacity=".5"/>
+        <g transform="translate(230,240)">
+          <circle r="86" fill="rgba(34,211,238,.05)" stroke="#22d3ee" stroke-width="1.5"/>
+          <g class="gear-slow">
+            <g fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M0,-64 L5,-60 L9,-55 L16,-57 L18,-49 L25,-47 L25,-40 L31,-35 L29,-28 L54,-22 L52,-15 L56,-8 L52,0 L56,8 L52,15 L54,22 L29,28 L31,35 L25,40 L25,47 L18,49 L16,57 L9,55 L5,60 L0,64 L-5,60 L-9,55 L-16,57 L-18,49 L-25,47 L-25,40 L-31,35 L-29,28 L-54,22 L-52,15 L-56,8 L-52,0 L-56,-8 L-52,-15 L-54,-22 L-29,-28 L-31,-35 L-25,-40 L-25,-47 L-18,-49 L-16,-57 L-9,-55 L-5,-60 Z"/>
+            </g>
+            <circle r="40" fill="none" stroke="rgba(196,203,232,.35)" stroke-width="1"/>
+          </g>
+          <circle r="10" fill="none" stroke="#e879f9" stroke-width="2.5"/>
+          <circle r="3" fill="#e879f9"/>
+          <text y="106" text-anchor="middle" font-size="11" fill="#c4cbe8" font-family="monospace" letter-spacing="2">MUSE SPARK · ORCHESTRATOR</text>
+        </g>
+        <g class="orb-med"><g transform="translate(370,240)">
+          <circle r="34" fill="rgba(232,121,249,.06)" stroke="#e879f9" stroke-width="1.5"/>
+          <circle r="12" fill="none" stroke="#e879f9" stroke-width="2"/>
+          <circle r="3" fill="#e879f9"/>
+        </g></g>
+        <text x="370" y="300" text-anchor="middle" font-size="11" fill="#c4cbe8" font-family="monospace" letter-spacing="2">GLM C-SUITE</text>
+        <g class="orb-fast"><g transform="translate(230,100)">
+          <circle r="22" fill="rgba(34,211,238,.07)" stroke="#22d3ee" stroke-width="1.5"/>
+          <circle r="7" fill="none" stroke="#22d3ee" stroke-width="2"/>
+          <circle r="2" fill="#22d3ee"/>
+        </g></g>
+        <text x="230" y="62" text-anchor="middle" font-size="11" fill="#c4cbe8" font-family="monospace" letter-spacing="2">FLASH / LUNA SUBS</text>
+        <text x="24" y="460" font-size="10" fill="#6b7395" font-family="monospace" letter-spacing="2">FIG.1 — SIGNAL TOPOLOGY · HARNESS² · TOLERANCE: ±COMPLEXITY 0.5</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============ FLOW CIRCUIT ============ -->
+  <section id="flow">
+    <div class="kicker rv">TRACE 01 — SIGNAL PATH</div>
+    <h2 class="rv">Every packet, <span class="glow">routed</span></h2>
+    <p class="lede rv">Each <b>You → Scotty → C-Suite → sub</b> delegation is a packet on the bus: task class + complexity (1–5) + budget headroom checked against the Model×LoE matrix before a single token is spent.</p>
+    <div class="circuit rv">
+      <div class="node">
+        <div class="tag">hop 01 · triage<i>DeepSeek-Flash:low · 1.5s · $0.0001</i></div>
+        <div><h3>Classify &amp; score</h3><p>Task class assigned; complexity scored 1–5; budget headroom read from the EnMaaS dual-meter.</p></div>
+        <div class="trace"><svg viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-line pulse" d="M4,22 C60,4 160,40 216,22" fill="none" stroke-width="2"/>
+        </svg></div>
+      </div>
+      <div class="node">
+        <div class="tag">hop 02 · plan<i>GLM-5-3:low · 3s · $0.0003</i></div>
+        <div><h3>C-Suite reasons</h3><p>Planners work the task on deep-reasoning defaults — no frontier spend unless warranted.</p></div>
+        <div class="trace"><svg viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-line pulse" d="M4,22 C70,40 150,4 216,22" fill="none" stroke-width="2"/>
+        </svg></div>
+      </div>
+      <div class="node escalate">
+        <div class="tag">hop 03 · escalate<i>gpt-6.1-sol / opus-5-5 · frontier</i></div>
+        <div><h3>Frontier, on proof only</h3><p>Sol / Opus only if complexity ≥ 4 <b>and</b> headroom &gt; 10% <b>and</b> probe shows ≥ parity at ≤ 50% cost.</p></div>
+        <div class="trace"><svg viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-line pulse" d="M4,22 L216,22" fill="none" stroke-width="2" stroke-dasharray="8 6"/>
+        </svg></div>
+      </div>
+      <div class="node">
+        <div class="tag">hop 04 · log<i>MLflow · hermes-budget-trends</i></div>
+        <div><h3>Log &amp; learn</h3><p>Model, provider, LoE, reason, and cost recorded per class — Harness² refines routing as models roll out.</p></div>
+        <div class="trace"><svg viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-line pulse" d="M4,22 C60,40 160,4 216,22" fill="none" stroke-width="2"/>
+        </svg></div>
+      </div>
+    </div>
+    <div class="rulebar rv">
+      <b>ROUTING RULE (locked 2026-12-01):</b> default to GLM:low / Flash:low; escalate to frontier only on proof. <b>Unknown ≠ zero.</b> The contract lives at harness level, never inside agents.
+    </div>
+  </section>
+
+  <!-- ============ PROOF ============ -->
+  <section id="proof">
+    <div class="kicker rv">TRACE 02 — MEASURED SIGNAL</div>
+    <h2 class="rv">Proof <span class="glow">holograms</span></h2>
+    <p class="lede rv">Measured against frontier-default baselines. Bench ref d50aecea (Model×LoE, 12 runs); live AIR Hub + EnMaaS dual-meter ($579.83 combined).</p>
+    <div class="holo">
+      <div class="holo-card rv">
+        <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(139,92,246,.25)" stroke-width="4"/>
+          <circle class="arc" cx="32" cy="32" r="24" fill="none" stroke="#22d3ee" stroke-width="4"
+            stroke-linecap="round" transform="rotate(-90 32 32)" style="--o:113"/>
+        </svg></div>
+        <div class="val" data-count="60" data-suffix="%+">&gt;0%+</div>
+        <div class="lbl">Cost reduction vs frontier defaults</div>
+        <div class="src">≤$0.0003 avg on default routes · bench d50aecea: $0.0017 / 12 runs</div>
+      </div>
+      <div class="holo-card rv">
+        <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(139,92,246,.25)" stroke-width="4"/>
+          <circle class="arc" cx="32" cy="32" r="24" fill="none" stroke="#e879f9" stroke-width="4"
+            stroke-linecap="round" transform="rotate(-90 32 32)" style="--o:83"/>
+        </svg></div>
+        <div class="val" data-count="25" data-suffix="%+">&gt;0%+</div>
+        <div class="lbl">Faster · p50 latency</div>
+        <div class="src">p50 ≤3s on defaults (1.5s triage / 3s ops+sec) vs ~4–5s heavy reasoning</div>
+      </div>
+      <div class="holo-card rv">
+        <div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="24" fill="none" stroke="rgba(139,92,246,.25)" stroke-width="4"/>
+          <circle class="arc" cx="32" cy="32" r="24" fill="none" stroke="#22d3ee" stroke-width="4"
+            stroke-linecap="round" transform="rotate(-90 32 32)" style="--o:55"/>
+        </svg></div>
+        <div class="val">≥<em data-count="20">0</em>%</div>
+        <div class="lbl">Monthly budget headroom</div>
+        <div class="src">vs $450 cap · baseline hit 91.8% ($550/$600) in frequent Budget mode</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA TERMINAL ============ -->
+  <section id="deploy">
+    <div class="kicker rv">TRACE 03 — BOOT SEQUENCE</div>
+    <h2 class="rv">Wire it up in <span class="glow">five</span></h2>
+    <p class="lede rv">Packaged for any Red Hatter: <b>hermes-budget</b> + <b>modes.json</b> + MLflow harness. Keys live in the macOS keychain — never in chat.</p>
+    <div class="terminal rv">
+      <div class="term-bar">
+        <i style="background:#e5484d"></i><i style="background:#f5a623"></i><i style="background:#34d399"></i>
+        <span class="t">gearbox — install — 80×24</span>
+      </div>
+      <div class="term-body">
+        <div><span class="p">$</span> <span class="cmd">git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox</span></div>
+        <div class="out">Cloning… done. Harness² router detected.</div>
+        <div><span class="p">$</span> <span class="cmd">security add-generic-password -s enmaas-api-key -a $USER -w ▮▮▮▮▮▮▮▮</span></div>
+        <div class="ok">✓ EnMaaS key sealed in keychain</div>
+        <div class="ok">✓ AIR rail: cron poller, no key needed</div>
+        <div><span class="p">$</span> <span class="cmd">./scripts/install.sh --budget 450</span></div>
+        <div class="out">Main Orchestrator name? [Scotty] &gt; <span class="cmd">⏎</span></div>
+        <div class="ok">✓ thresholds set 80/90/95% → $360/$405/$427.50 · mlflow hermes-budget-trends armed</div>
+        <div><span class="p">$</span> <span class="cmd">hermes model</span> <span class="out"># live catalog: enmaas-anthropic · 40 models</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+    <a class="go-btn" href="#flow">Trace the routing spec →</a>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div><b>GEARBOX</b> · harness-level model + LoE routing</div>
+      <div>SIGNAL <b>GB-450</b> · REV 2026-12-01 · UNITS: USD</div>
+      <div>CHECKED: HARNESS² SANDBOX · d50aecea $0.0017/12</div>
+      <div>VARIATION B — SIGNAL CIRCUIT</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO = 'IntersectionObserver' in window;
+
+  var io = hasIO ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+  },{threshold:.18}) : null;
+  document.querySelectorAll('.rv').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+
+  document.querySelectorAll('.holo-card').forEach(function(card){
+    var show = function(){
+      card.classList.add('on');
+      card.querySelectorAll('[data-count]').forEach(function(el){
+        var t=parseInt(el.dataset.count,10), s=el.dataset.suffix||'';
+        if(reduce||isNaN(t)){ el.textContent='>'+t+s; return; }
+        var t0=null,dur=1100;
+        (function tick(now){ if(!t0)t0=now; var p=Math.min((now-t0)/dur,1);
+          var e=1-Math.pow(1-p,3);
+          el.textContent='>'+Math.round(t*e)+s; if(p<1)requestAnimationFrame(tick); })(performance.now());
+      });
+    };
+    if(hasIO){ var c=new IntersectionObserver(function(es){ if(es[0].isIntersecting){show();c.disconnect();} },{threshold:.4}); c.observe(card); }
+    else show();
+  });
+
+  if(!reduce){
+    var stars=document.querySelectorAll('.stars'), ticking=false;
+    window.addEventListener('scroll',function(){
+      if(ticking) return; ticking=true;
+      requestAnimationFrame(function(){
+        var y=window.scrollY;
+        stars.forEach(function(s){ s.style.transform='translateY('+(y*parseFloat(s.dataset.depth)).toFixed(1)+'px)'; });
+        ticking=false;
+      });
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>

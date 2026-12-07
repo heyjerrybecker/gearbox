@@ -4,12 +4,12 @@
 
 ```
 Jerry ──► Scotty Orchestrator (Muse Spark, pinned)
-            ├─► #2 Continuous Improvement ──► model + LoE + Compass Skill per subtask
+            ├─► #2 Router ──► model + LoE + Compass Skill per subtask
             │         (recursive: learns from ledger.jsonl cost/latency/quality/skills_used)
             │
             ├─► C-Suite (persistent, fleet owners):
-            │     Picard/Kirk (Product), Worf (Security), O'Brien (Ops),
-            │     Troi (CXO), Uhura (Comms), Scotty-CTO (Eng), Data (#2 self)
+            │     Kirk (PM: Product + Project), Worf (Security), O'Brien (Ops),
+            │     Iris (CXO), Uhura (Comms), Scotty-CTO (CTO), #2 (Router)
             │     └─► Each manages a fleet of sub-agents ACROSS projects by skillset
             │         └─► Final QA gate for work in their domain (domain-specific check)
             │
@@ -103,7 +103,7 @@ Every task becomes a training point. No manual re-tuning.
 | **Jira Alternatives Research** | `jira-alt-orchestrator` | `jira-alt-researcher`, `jira-alt-comparison-engine` |
 | **PLM AI Enablement** | `plm-orchestrator` | `plm-triage`, `plm-compliance`, `plm-cmdb-enrichment` |
 
-Each team: cross-functional as needed (e.g., PLM team includes a Worf-aligned security check for data handling, a Troi-aligned UX check for docs).
+Each team: cross-functional as needed (e.g., PLM team includes a Worf-aligned security check for data handling, an Iris-aligned UX check for docs).
 
 ## Phased Build Plan (bounded, Worf-gated, to hand to #2)
 
@@ -120,7 +120,7 @@ Each team: cross-functional as needed (e.g., PLM team includes a Worf-aligned se
 **Phase 4 — Dual QA Loop (All C-Suite + Project Orchestrators)**
 - QA #1 (project orchestrator) → QA #2 (C-suite domain) → /loop with specific fixes until both PASS. Log QA cycles to ledger. Worf PASS.
 
-**Phase 5 — #2 Recursive Learning (Data + Scotty-CTO)**
+**Phase 5 — #2 Recursive Learning (#2 + Scotty-CTO)**
 - Nightly re-rank of model_loe_matrix and skill relevance from ledger. Update live catalog consumers. Worf PASS.
 
 **Phase 6 — Context Partitioning Review (Tribble + #2)**

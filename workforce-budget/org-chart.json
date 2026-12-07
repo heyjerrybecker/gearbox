@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "description": "Tribble Fleet org chart — persistent agents, project teams, fleets, lifecycle. Source of truth for the digital workforce roster. Update whenever a bot is created, promoted, split, or retired. Seeded by Tribble for the Gaia team (GES D1 approved); C-suite and remaining project teams to be filled in by their owners.",
+  "updated_at": "2026-12-04T23:04:27Z",
+  "updated_by": "tribble",
+  "fleet": {
+    "orchestrator": {
+      "id": "scotty",
+      "display": "Scotty",
+      "role": "Main Orchestrator",
+      "lifecycle": "persistent",
+      "pinned_model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4 via enmaas-chat (never budget-swapped)"
+    },
+    "c_suite": [
+      {
+        "id": "picard",
+        "display": "Kirk",
+        "role": "PM (Product + Project)",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "worf",
+        "display": "Worf",
+        "role": "Security (QA gate #2: security)",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "obrien",
+        "display": "O'Brien",
+        "role": "Ops/Scrum",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "default",
+        "display": "Iris",
+        "role": "CXO/UX (QA gate #2: a11y/visual)",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "uhura",
+        "display": "Uhura",
+        "role": "Comms",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "scotty-cto",
+        "display": "Scotty-CTO",
+        "role": "CTO/Engineering (QA gate #2: tech soundness)",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "data",
+        "display": "#2",
+        "role": "Router (model/LoE/skill packages)",
+        "lifecycle": "persistent"
+      },
+      {
+        "id": "tribble",
+        "display": "Tribble",
+        "role": "Bot Spawner (owns this file)",
+        "lifecycle": "persistent"
+      }
+    ]
+  },
+  "project_teams": {
+    "gaia": {
+      "project": "Gaia (GES — Generative Experience Service)",
+      "plan": "docs/gaia-ges-plan.md @ 6900dff (Kirk v2), GES D1 approved by Jerry",
+      "orchestrator": {
+        "id": "gaia-orchestrator",
+        "display": "Gaia Orchestrator",
+        "role": "Project Orchestrator — owns acceptance criteria, breaks plan into subtasks, assigns working agents, QA gate #1, /loops until pass (max 3 iterations then escalate)",
+        "lifecycle": "persistent",
+        "reports_to": "scotty",
+        "accountable_human": "Jerry Becker",
+        "profile_path": "~/.hermes/profiles/gaia-orchestrator",
+        "model": "rits/zai-org/glm-5-3 via enmaas-chat (cloned from scotty-cto config)",
+        "delegation": "model_map backend, children on Muse Spark Open via enmaas-chat, max 2 concurrent, max spawn depth 2",
+        "created_at": "2026-12-04T01:00:00Z",
+        "created_by": "tribble",
+        "persistent_reason": "Holds Gaia/GES plan context across many subtasks (P0-P6), owns recurring QA gate #1, accumulates acceptance-criteria and loop history — meets the ≥3-task context test."
+      },
+      "working_agents": [
+        {
+          "id": "ges-contract",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "GES plan §7"
+        },
+        {
+          "id": "ges-renderer",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "GES plan §7"
+        },
+        {
+          "id": "ges-composer",
+          "display": "Gaia Composer",
+          "role": "Working agent — GES composition + profile domain: deterministic-first ExperienceSpec composition (pattern templates, data adapters, constrained LLM text-fill for title/purpose/explain only, validator-repair ≤2), the composition ledger (retrieval + ranking, no model training), and per-principal Experience Profiles (P4). Does NOT own: security disposition (worf), P1 brick contracts + audited renderer changes (orchestrator + QA routing), product scope (Kirk/Jerry), or the MCP wire surface beyond composer integration points.",
+          "lifecycle": "persistent",
+          "status": "active",
+          "reports_to": "gaia-orchestrator",
+          "project_team": "gaia",
+          "accountable_human": "Jerry Becker",
+          "profile_path": "~/.hermes/profiles/ges-composer",
+          "model": "rits/zai-org/glm-5-3 via enmaas-chat, reasoning medium (standard_worker_medium; cloned from gaia-dev pattern)",
+          "created_at": "2026-12-04T23:04:27Z",
+          "created_by": "tribble",
+          "source": "GES plan §7 (committed by Jerry @ 6900dff, GES D1 approved) + P3 card t_4c45a141 creation directive; proposed in this org chart since 2026-12-04",
+          "naming": "Project / Role per docs/agent-naming-convention.md",
+          "first_assignment": "GES P3 Composition Intelligence v1 — child card of kanban t_4c45a141",
+          "context_first": "ticket must cite ~/gearbox/docs/gaia-ges-plan.md §3/§4/§6/§8 + Addendum A, kanban t_4c45a141 + parent handoffs (P1 @824e3fa, P2 @75a4251), worktree ~/.hermes/kanban/workspaces/t_4c45a141/project-gaia-p3, and the Gaia query-surface code; agent logs context_loaded to workforce-budget/ledger.jsonl before work (per tribble-context-first-rule.md)",
+          "budget": "$25 phase cap with 50% spend checkpoint — halt and escalate rather than overrun",
+          "qa_gates": "QA #1 gaia-orchestrator; QA #2 worf (prompt injection via attacker-influenced signal text) + scotty-cto (engineering soundness); max 3 loop iterations then escalate to Jerry",
+          "persistent_reason": "Owns the composition + profile domain across P3/P4/P5 (composition intelligence, Experience Profiles, composition-memory) — meets the ≥3-task context test."
+        },
+        {
+          "id": "gaia-scanner",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "tribble-fleet-plan.md"
+        },
+        {
+          "id": "gaia-signal-bus",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "tribble-fleet-plan.md"
+        },
+        {
+          "id": "gaia-dev",
+          "display": "Gaia Dev",
+          "role": "Working engineer — signal bus, cron, pipeline fixes scoped by Gaia Orchestrator",
+          "lifecycle": "persistent",
+          "status": "active",
+          "reports_to": "gaia-orchestrator",
+          "project_team": "gaia",
+          "profile_path": "~/.hermes/profiles/gaia-dev",
+          "model": "rits/zai-org/glm-5-3 via enmaas-chat, reasoning medium (standard_worker_medium)",
+          "created_at": "2026-12-04T12:45:00Z",
+          "created_by": "tribble (via scotty-cto)",
+          "source": "gaia_signal_bus_diagnosis — docs/signal-bus-diagnosis.md §7 fix plan",
+          "naming": "Project / Role per docs/agent-naming-convention.md",
+          "context_first": "ticket must cite ~/project-gaia paths; agent logs context_loaded to workforce-budget/ledger.jsonl before work",
+          "persistent_reason": "Owns recurring Gaia infra fixes (bus hygiene, cron, drainer) across many tickets — meets the ≥3-task context test."
+        },
+        {
+          "id": "gaia-ux",
+          "display": "Gaia UX",
+          "role": "Working UX agent — experience/visual QA and UX work scoped by Gaia Orchestrator",
+          "lifecycle": "persistent",
+          "status": "active",
+          "reports_to": "gaia-orchestrator",
+          "project_team": "gaia",
+          "profile_path": "~/.hermes/profiles/gaia-ux",
+          "model": "rits/zai-org/glm-5-3 via enmaas-chat (cloned from default/Iris config)",
+          "created_at": "2026-12-04T13:30:00Z",
+          "created_by": "tribble",
+          "source": "full_send_monthly_report_nov — Gaia Orchestrator needs UX arm for Full Send report (Iris visuals second phase)",
+          "naming": "Project / Role per docs/agent-naming-convention.md",
+          "context_first": "logs context_loaded to workforce-budget/ledger.jsonl before work; asks Gaia Orchestrator for context gaps",
+          "delegation": "model_map backend, children on Muse Spark Open via enmaas-chat, max 2 concurrent, max spawn depth 2",
+          "persistent_reason": "Owns recurring Gaia UX/experience QA (a11y/visual gate support for Iris) across many tickets — meets the ≥3-task context test."
+        },
+        {
+          "id": "gaia-pattern-council",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "tribble-fleet-plan.md"
+        }
+      ],
+      "ephemeral_agents": [
+        {
+          "id": "ges-proof",
+          "status": "proposed",
+          "lifecycle": "ephemeral (proposed)",
+          "note": "two-client ownership-proof harness, torn down after P6"
+        }
+      ]
+    },
+    "gearbox": {
+      "project": "Gearbox (cross-platform router — adapters, shared contract, install, caps)",
+      "plan": "docs/gearbox-cross-platform-plan.md @ eaaafb5",
+      "orchestrator": {
+        "id": "gearbox-orchestrator",
+        "display": "Gearbox Orchestrator",
+        "role": "Project Orchestrator — owns cross-platform acceptance criteria, breaks plan into subtasks, assigns working agents, QA gate #1, /loops until pass (max 3 iterations then escalate)",
+        "lifecycle": "persistent",
+        "reports_to": "scotty",
+        "accountable_human": "Jerry Becker",
+        "profile_path": "~/.hermes/profiles/gearbox-orchestrator",
+        "model": "rits/zai-org/glm-5-3 via enmaas-chat (cloned from scotty-cto config)",
+        "delegation": "model_map backend, children on Muse Spark Open via enmaas-chat, max 2 concurrent, max spawn depth 2",
+        "created_at": "2026-12-04T12:15:00Z",
+        "created_by": "tribble",
+        "first_ledger_line": "context_loaded @ ~/.hermes/workforce-budget/ledger.jsonl (per tribble-context-first-rule.md)",
+        "persistent_reason": "Holds Gearbox cross-platform plan context (adapters, shared contract, install, caps, Worf gates) across many subtasks, owns recurring QA gate #1, accumulates acceptance-criteria and loop history — meets the ≥3-task context test."
+      },
+      "working_agents": [
+        {
+          "id": "gearbox-router",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "tribble-fleet-plan.md"
+        },
+        {
+          "id": "gearbox-catalog-refresh",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "tribble-fleet-plan.md"
+        },
+        {
+          "id": "gearbox-model-apply",
+          "status": "proposed",
+          "lifecycle": "persistent (proposed)",
+          "source": "tribble-fleet-plan.md"
+        }
+      ],
+      "ephemeral_agents": []
+    }
+  },
+  "pending_teams": [
+    "jira-alternatives-research",
+    "plm-ai-enablement"
+  ],
+  "split_log": [],
+  "notes": "Working agents for Gaia: gaia-dev, gaia-ux and ges-composer are ACTIVE (created 2026-12-04); ges-contract, ges-renderer, gaia-scanner, gaia-signal-bus and gaia-pattern-council remain proposals awaiting their phase dispatch. gaia-orchestrator SOUL.md is currently the scotty-cto clone; charter write pending Jerry's consent (protected-instruction-file guard). gearbox team registered 2026-12-04: gearbox-orchestrator created (clone of scotty-cto), context_loaded logged as its first ledger line; working agents remain proposals only. gaia-ux registered 2026-12-04T13:35:00Z: created by tribble (clone of default/Iris) for Full Send report UX arm; context_loaded logged as its first ledger line. ges-composer registered 2026-12-04T23:04:27Z: promoted proposed->active by tribble per GES plan §7 and the P3 card t_4c45a141 creation directive; profile cloned from the gaia-dev pattern (glm-5-3 via enmaas-chat, standard worker, reports_to gaia-orchestrator, accountable human Jerry Becker); first assignment GES P3 Composition Intelligence v1; $25 phase cap with 50% spend checkpoint."
+}

@@ -1,6 +1,6 @@
 {
   "harness": "hermes-personal-os",
-  "owner": "data (#2 Continuous Improvement)",
+  "owner": "data (#2 Router)",
   "purpose": "Log every routed task (Normal/Budget) + AIR Hub spend to MLflow for trend learning",
   "mlflow": {
     "tracking_uri": "/Users/jbecker/.gaia/mlflow/mlflow.db",

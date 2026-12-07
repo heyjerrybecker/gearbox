@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "e5d45596-68d2-46c6-9893-e49647dd22f8",
+  "created_at": "2026-12-02T21:00:19.163856Z",
+  "requested_by": "data",
+  "agent": "picard",
+  "current": {
+    "provider": "enmaas-chat",
+    "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "reasoning_effort": "low",
+    "price_usd_per_mtok": {
+      "in": 0.22,
+      "note": "~$0.22\u20130.30 / $0.66\u20131.20 (reasoning-effort tunable)",
+      "out": 0.66
+    }
+  },
+  "proposed": {
+    "provider": "enmaas-anthropic",
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "medium",
+    "price_usd_per_mtok": {
+      "in": 2.0,
+      "note": "$2 / $10",
+      "out": 10.0
+    }
+  },
+  "direction": "up",
+  "task": "M2.3 live test \u2014 PM triage capability check vs cheap baseline",
+  "reason": "PM triage currently on the cheapest validated route; escalating one concrete proposal through the draft-card approval path so Jerry sees the mechanics and the orchestrator guard holds. If approved, Scotty applies it and we verify the effective route.",
+  "est_cost_delta_usd": {
+    "per_task": 0.0365,
+    "basis": "list_price",
+    "note": "Catalog list-price math (10K in / 2K out); not an invoice figure."
+  },
+  "status": "draft"
+}

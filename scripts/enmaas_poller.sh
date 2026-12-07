@@ -2,7 +2,7 @@
 # EnMaaS poller for #2 - complements AIR Hub (AIR excludes EnMaaS spend)
 set -e
 # Uses ENMAAS_API_KEY via keychain + dashboard cookie for summary
-ENMAAS_API_KEY=$(/usr/bin/security find-generic-password -a jbecker -s enmaas-api-key -w 2>/dev/null || true)
+ENMAAS_API_KEY=$(/usr/bin/security find-generic-password -a "${USER:-$(id -un)}" -s enmaas-api-key -w 2>/dev/null || true)
 if [ -z "$ENMAAS_API_KEY" ]; then echo '{"source":"enmaas","error":"no_key"}'; exit 0; fi
 # Login to dashboard to get session
 curl -sS -c /tmp/pt_enmaas_cj.txt -b /tmp/pt_enmaas_cj.txt -X POST -d "api_key=$ENMAAS_API_KEY" https://dashboard.enmaas.devshift.net/login -L > /dev/null 2>&1

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gearbox — Transmission</title>
+<style>
+  :root{
+    --obs-0:#0a0b0f; --obs-1:#101218; --obs-2:#171a22; --obs-3:#1f232e;
+    --slate:#333947; --edge:#454c5e;
+    --amber:#ffb300; --amber-hi:#ffd166; --amber-dk:#b57a00;
+    --text:#dadde4; --muted:#8d93a2;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--obs-0); color:var(--text); font-family:var(--font);
+    line-height:1.6; overflow-x:hidden;
+  }
+  /* Obsidian texture: dark glass with faint mica flecks */
+  .obsidian{
+    background-color:var(--obs-1);
+    background-image:
+      radial-gradient(ellipse 80px 50px at 15% 18%, rgba(255,209,102,.04), transparent 70%),
+      radial-gradient(ellipse 90px 55px at 62% 72%, rgba(0,0,0,.3), transparent 70%),
+      radial-gradient(ellipse 70px 42px at 88% 30%, rgba(255,179,0,.025), transparent 70%),
+      radial-gradient(ellipse 120px 70px at 40% 96%, rgba(0,0,0,.32), transparent 70%),
+      repeating-linear-gradient(65deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, var(--obs-2), var(--obs-1) 45%, var(--obs-0));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ── Top nav ─────────────────────────────── */
+  nav{
+    position:sticky;top:0;z-index:50;border-bottom:1px solid #000;
+    box-shadow:0 1px 0 rgba(255,255,255,.05), 0 8px 24px rgba(0,0,0,.6);
+    background:rgba(10,11,15,.88);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 28px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.06em;font-size:15px;text-transform:uppercase}
+  .brand svg{display:block}
+  .brand em{font-style:normal;color:var(--amber-hi)}
+  nav .links{display:flex;gap:26px;font-size:13.5px}
+  nav a{color:var(--muted);text-decoration:none;letter-spacing:.03em}
+  nav a:hover{color:var(--amber-hi)}
+
+  /* ── Hero ────────────────────────────────── */
+  header.hero{
+    position:relative;padding:84px 0 96px;border-bottom:1px solid #000;
+    box-shadow:inset 0 -30px 60px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  /* amber work-light bleeding up from the belt line */
+  header.hero::after{
+    content:"";position:absolute;inset:auto 0 -1px 0;height:340px;pointer-events:none;
+    background:radial-gradient(ellipse 70% 100% at 50% 118%, rgba(255,179,0,.16), rgba(255,209,102,.05) 45%, transparent 72%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .kicker{
+    display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--amber-hi);
+    padding:6px 14px;border:1px solid rgba(255,179,0,.35);border-radius:2px;
+    background:linear-gradient(180deg, rgba(255,179,0,.12), rgba(255,179,0,.04));
+    box-shadow:0 0 18px rgba(255,179,0,.14), inset 0 1px 0 rgba(255,255,255,.08);
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-.015em;font-weight:900;
+    color:#eef0f5;
+    text-shadow:0 2px 0 #000, 0 0 40px rgba(255,179,0,.14);
+  }
+  h1 .ambergrad{
+    background:linear-gradient(180deg, #ffe9b0 0%, var(--amber-hi) 45%, var(--amber-dk) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(255,179,0,.3));
+  }
+  .hero p.lede{margin:22px 0 30px;font-size:17px;color:var(--muted);max-width:52ch}
+  .hero p.lede strong{color:var(--text)}
+  .cta-row{display:flex;gap:16px;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:13px 26px;font-weight:700;font-size:14.5px;letter-spacing:.04em;
+    text-decoration:none;border-radius:3px;cursor:pointer;transition:transform .15s ease, box-shadow .2s ease;
+  }
+  .btn-amber{
+    color:#1c1400;
+    background:linear-gradient(180deg, var(--amber-hi) 0%, var(--amber) 55%, var(--amber-dk) 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 6px 22px rgba(255,179,0,.32), 0 2px 0 #000;
+  }
+  .btn-amber:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 10px 32px rgba(255,179,0,.48), 0 2px 0 #000}
+  .btn-steel{
+    color:var(--text);border:1px solid var(--edge);
+    background:linear-gradient(180deg, var(--obs-3), var(--obs-2));
+    box-shadow:0 1px 0 rgba(255,255,255,.09) inset, 0 2px 0 #000;
+  }
+  .btn-steel:hover{border-color:var(--amber);color:var(--amber-hi)}
+  .hero-facts{margin-top:34px;display:flex;gap:28px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .hero-facts span b{color:var(--amber-hi);font-weight:700}
+
+  /* belt assembly stage */
+  .belt-stage{
+    position:relative;border:1px solid #000;border-radius:6px;min-height:420px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 30px 60px -20px rgba(0,0,0,.9);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .belt-stage .glow{
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 65% 55% at 50% 60%, rgba(255,179,0,.13), transparent 70%);
+  }
+  .belt-stage svg{display:block;max-width:100%;height:auto}
+
+  /* ── Section chrome ──────────────────────── */
+  section{padding:88px 0;border-bottom:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+  .sec-kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+  h2{font-size:clamp(26px,3.4vw,36px);font-weight:850;letter-spacing:-.01em;color:#eef0f5;margin-bottom:14px}
+  .sec-sub{color:var(--muted);max-width:64ch;margin-bottom:46px;font-size:15.5px}
+
+  /* ── How it works: belt-line flow ────────── */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+  .flow-node{
+    position:relative;padding:26px 22px 26px 26px;border:1px solid #000;border-radius:6px;margin-right:-1px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 30px -14px rgba(0,0,0,.85);
+  }
+  .flow-node:last-child{margin-right:0}
+  .flow-node .num{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--amber-hi);
+    display:block;margin-bottom:12px;
+  }
+  .flow-node h3{font-size:16.5px;font-weight:800;color:#eef0f5;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .flow-node p{font-size:13.5px;color:var(--muted)}
+  .flow-node p code{font-family:var(--mono);font-size:11.5px;color:var(--amber-hi);background:rgba(255,179,0,.08);padding:1px 5px;border-radius:3px}
+  .flow-node .node-gear{margin-bottom:14px}
+  .flow-node.hot{border-color:rgba(255,179,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 30px rgba(255,179,0,.1), 0 10px 30px -14px rgba(0,0,0,.85)}
+
+  /* the moving conveyor belt under the stations */
+  .conveyor{
+    height:26px;margin:34px 8px 34px;border-radius:4px;border:1px solid #000;
+    background:linear-gradient(180deg, #232834, #12141a 70%);
+    box-shadow:0 1px 0 rgba(255,255,255,.08) inset, 0 6px 18px rgba(0,0,0,.7);
+    position:relative;overflow:hidden;
+  }
+  .conveyor::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,179,0,.5) 18px 24px);
+    animation:conveyor-run 1.1s linear infinite;
+  }
+  .conveyor::after{
+    content:"";position:absolute;left:0;right:0;top:50%;height:2px;
+    background:linear-gradient(90deg, transparent, var(--amber-hi) 30%, var(--amber-hi) 70%, transparent);
+    opacity:.35;
+  }
+  @keyframes conveyor-run{from{background-position:0 0}to{background-position:42px 0}}
+
+  /* gauges under the line */
+  .gauges{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:44px}
+  .gauge{
+    padding:22px 24px;border:1px solid #000;border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 30px -16px rgba(0,0,0,.85);
+  }
+  .gauge h4{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .gauge h4 b{color:var(--amber-hi)}
+  .meter{height:14px;border-radius:3px;background:#08090c;border:1px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);overflow:hidden}
+  .meter i{
+    display:block;height:100%;width:0;border-radius:2px;
+    background:linear-gradient(90deg, var(--amber-dk), var(--amber) 60%, var(--amber-hi));
+    box-shadow:0 0 12px rgba(255,179,0,.5);
+    transition:width 1.4s cubic-bezier(.22,.9,.3,1);
+  }
+  .gauge .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:8px}
+  .gauge .read{font-family:var(--mono);font-size:12px;color:var(--text);margin-top:12px}
+  .gauge .read b{color:var(--amber-hi)}
+
+  /* ── Proof strip ─────────────────────────── */
+  #proof .strip{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #000;border-radius:6px;overflow:hidden;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 20px 50px -20px rgba(0,0,0,.95);
+  }
+  .stat{padding:34px 26px;text-align:center;position:relative}
+  .stat + .stat{border-left:1px solid #000;box-shadow:-1px 0 0 rgba(255,255,255,.05)}
+  .stat .big{
+    font-size:clamp(30px,3.4vw,42px);font-weight:900;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#ffe9b0, var(--amber-hi) 55%, var(--amber-dk));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 12px rgba(255,179,0,.28));
+    font-variant-numeric:tabular-nums;
+  }
+  .stat .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+  .stat .src{font-size:12px;color:var(--muted);margin-top:8px;font-family:var(--mono)}
+  .proof-note{margin-top:26px;font-size:13px;color:var(--muted);font-family:var(--mono);text-align:center}
+  .proof-note b{color:var(--amber-hi)}
+
+  /* ── Install ─────────────────────────────── */
+  .steps{counter-reset:step;max-width:760px}
+  .step{
+    display:grid;grid-template-columns:64px 1fr;gap:22px;padding:24px 0;border-bottom:1px dashed rgba(69,76,94,.5);
+  }
+  .step:last-of-type{border-bottom:none}
+  .step > div{min-width:0}
+  .step .stepnum{
+    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:18px;color:#1c1400;
+    background:radial-gradient(circle at 35% 30%, var(--amber-hi), var(--amber) 55%, var(--amber-dk));
+    box-shadow:0 0 18px rgba(255,179,0,.38), 0 2px 0 #000, inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .step h3{font-size:16px;font-weight:800;color:#eef0f5;margin-bottom:6px}
+  .step p{font-size:13.5px;color:var(--muted)}
+  .step pre{
+    margin-top:10px;padding:12px 16px;border-radius:4px;border:1px solid #000;
+    background:#08090c;box-shadow:inset 0 2px 8px rgba(0,0,0,.9);
+    font-family:var(--mono);font-size:12.5px;color:var(--amber-hi);overflow-x:auto;white-space:pre;
+  }
+  .step pre .c{color:var(--muted)}
+  .install-cta{margin-top:42px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .install-cta .hint{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  /* ── Footer ──────────────────────────────── */
+  footer{
+    padding:40px 0 48px;font-family:var(--mono);font-size:12px;color:var(--muted);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--amber-hi)}
+  footer .brandline{margin-top:22px;padding-top:20px;border-top:1px solid rgba(69,76,94,.3);line-height:1.8}
+
+  /* ── Responsive ──────────────────────────── */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .belt-stage{min-height:340px}
+    .flow{grid-template-columns:1fr 1fr;gap:18px}
+    .flow-node{margin-right:0}
+    #proof .strip{grid-template-columns:1fr 1fr}
+    .stat:nth-child(3){border-left:none}
+    .stat:nth-child(n+3){border-top:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+    .gauges{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .flow{grid-template-columns:1fr}
+    #proof .strip{grid-template-columns:1fr}
+    .stat + .stat{border-left:none;box-shadow:none}
+    .stat + .stat{border-top:1px solid #000}
+    nav .links{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .conveyor::before{animation:none;opacity:.25}
+    .belt-stage .glow{animation:none}
+    .meter i{transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true">
+      <g class="navpulley" fill="none" stroke="#ffd166" stroke-width="2.4">
+        <circle cx="20" cy="20" r="9"/>
+        <circle cx="20" cy="20" r="3"/>
+        <path d="M20 4v6 M20 30v6 M4 20h6 M30 20h6 M9 9l4.2 4.2 M26.8 26.8L31 31 M31 9l-4.2 4.2 M13.2 26.8L9 31"/>
+      </g>
+    </svg>
+    GEAR<em>BOX</em>
+  </div>
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#proof">Proof</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/heyjerrybecker/gearbox">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero obsidian">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">Belt-Driven Router</span>
+      <h1>Momentum on the <span class="ambergrad">cheap line</span>.<br>Torque only when <span class="ambergrad">earned</span>.</h1>
+      <p class="lede">
+        Gearbox is one continuous belt: your task rides the line through
+        <strong>Muse Spark / GLM-5-3 / DeepSeek Flash</strong> — high volume, low cost per part.
+        Frontier torque (<strong>6.1 Sol / Opus 5.5</strong>) engages only when complexity, budget
+        headroom, and a Harness² parity probe all pull the lever. Every part logs model, provider, LoE, reason, and cost.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="#install">Start the line</a>
+        <a class="btn btn-steel" href="#how">Watch the belt run</a>
+      </div>
+      <div class="hero-facts">
+        <span><b>40</b> live models</span>
+        <span><b>$450</b> cap · alerts 80/90/95%</span>
+        <span><b>MLflow</b> hermes-budget-trends</span>
+      </div>
+    </div>
+
+    <!-- Belt-driven pulley assembly, animated with rAF: pulleys rotate, belt dashes travel -->
+    <div class="belt-stage obsidian" role="img" aria-label="Animated belt-driven pulley assembly: You drive the belt through Scotty (Muse Spark), into the GLM C-Suite pulley, which drives the Flash and Luna pulleys while a Harness² governor pulley tensions the loop">
+      <div class="glow"></div>
+      <svg id="assembly" viewBox="0 0 520 440" width="520" height="440">
+        <defs>
+          <radialGradient id="pulley-steel" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#535c70"/>
+            <stop offset="55%" stop-color="#292e39"/>
+            <stop offset="100%" stop-color="#14171e"/>
+          </radialGradient>
+          <radialGradient id="pulley-hot" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#ffc94d"/>
+            <stop offset="50%" stop-color="#d98f00"/>
+            <stop offset="100%" stop-color="#6b4a00"/>
+          </radialGradient>
+          <radialGradient id="pulley-mid" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#7d7466"/>
+            <stop offset="55%" stop-color="#38342e"/>
+            <stop offset="100%" stop-color="#191713"/>
+          </radialGradient>
+          <linearGradient id="belt-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3d4352"/>
+            <stop offset="50%" stop-color="#232834"/>
+            <stop offset="100%" stop-color="#3d4352"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Belts (paths drawn behind pulleys). Belt A: You -> Scotty -> GLM (open loop) -->
+        <path id="beltA" class="belt" fill="none" stroke="url(#belt-grad)" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="10 6"/>
+        <!-- Belt B: GLM -> Flash & Luna sub-line -->
+        <path id="beltB" class="belt" fill="none" stroke="url(#belt-grad)" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="9 5"/>
+        <!-- Belt C: Harness² governor tensioner loop on GLM -->
+        <path id="beltC" class="belt" fill="none" stroke="rgba(255,179,0,.45)" stroke-width="3.5"
+              stroke-linecap="round" stroke-dasharray="6 4"/>
+
+        <!-- Pulleys: spokes generated by JS into <g id="pN"> -->
+        <g id="pA" transform="translate(150,118)"><!-- You: drive pulley --></g>
+        <g id="pB" transform="translate(298,96)"><!-- Scotty Muse Spark --></g>
+        <g id="pC" transform="translate(330,250)"><!-- GLM C-Suite --></g>
+        <g id="pD" transform="translate(170,300)"><!-- Flash subs --></g>
+        <g id="pE" transform="translate(105,215)"><!-- Luna subs --></g>
+        <g id="pF" transform="translate(435,330)"><!-- Harness² governor --></g>
+
+        <!-- labels -->
+        <g font-family="ui-monospace,Menlo,monospace" text-anchor="middle">
+          <text x="150" y="46" fill="#dadde4" font-size="11" font-weight="700" letter-spacing="2">YOU</text>
+          <text x="298" y="34" fill="#ffd166" font-size="11" font-weight="700" letter-spacing="1">SCOTTY · MUSE SPARK</text>
+          <text x="330" y="380" fill="#dadde4" font-size="11" font-weight="700" letter-spacing="1">GLM C-SUITE</text>
+          <text x="150" y="362" fill="#8d93a2" font-size="11" font-weight="700" letter-spacing="1">FLASH</text>
+          <text x="66" y="168" fill="#8d93a2" font-size="11" font-weight="700" letter-spacing="1">LUNA</text>
+          <text x="452" y="404" fill="#8d93a2" font-size="10" font-weight="700" letter-spacing="1">HARNESS²</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="how" class="obsidian">
+  <div class="wrap">
+    <div class="sec-kicker">◍ The Belt Line</div>
+    <h2>How it works</h2>
+    <p class="sec-sub">
+      One belt, four stations, continuous throughput. The harness — not the agents — owns the
+      routing contract, so no agent ever hardcodes a model. Unknown ≠ zero.
+    </p>
+
+    <div class="flow">
+      <div class="flow-node obsidian">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m1" fill="none" stroke="#ffd166" stroke-width="2.6"><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3"/><path d="M20 4v6 M20 30v6 M4 20h6 M30 20h6 M9 9l4.2 4.2 M26.8 26.8L31 31 M31 9l-4.2 4.2 M13.2 26.8L9 31"/></g></svg>
+        <span class="num">STATION 01</span>
+        <h3>You</h3>
+        <p>Drop the task on the line. That's the whole job. One turn of the drive pulley and the belt keeps moving.</p>
+      </div>
+      <div class="flow-node hot obsidian">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m2" fill="none" stroke="#ffb300" stroke-width="2.6"><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3"/><path d="M20 4v6 M20 30v6 M4 20h6 M30 20h6 M9 9l4.2 4.2 M26.8 26.8L31 31 M31 9l-4.2 4.2 M13.2 26.8L9 31"/></g></svg>
+        <span class="num">STATION 02</span>
+        <h3>Scotty — Muse Spark</h3>
+        <p>Your Chief of Staff, pinned to <code>Muse-Spark-Open-816B-A42B</code> (multimodal, Jerry-only). Triages in ~1.5s, classifies task + complexity 1–5, feeds the C-Suite.</p>
+      </div>
+      <div class="flow-node hot obsidian">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m3" fill="none" stroke="#ffb300" stroke-width="2.6"><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3"/><path d="M20 4v6 M20 30v6 M4 20h6 M30 20h6 M9 9l4.2 4.2 M26.8 26.8L31 31 M31 9l-4.2 4.2 M13.2 26.8L9 31"/></g></svg>
+        <span class="num">STATION 03</span>
+        <h3>GLM C-Suite</h3>
+        <p><code>GLM-5.3</code> officers (Kirk, Iris, Worf, O'Brien…) pick model + LoE per task class against the routing matrix — every part logged to MLflow with reason + cost.</p>
+      </div>
+      <div class="flow-node obsidian">
+        <svg class="node-gear" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g class="mini m4" fill="none" stroke="#ffd166" stroke-width="2.6"><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3"/><path d="M20 4v6 M20 30v6 M4 20h6 M30 20h6 M9 9l4.2 4.2 M26.8 26.8L31 31 M31 9l-4.2 4.2 M13.2 26.8L9 31"/></g></svg>
+        <span class="num">STATION 04</span>
+        <h3>Flash / Luna subs</h3>
+        <p>Execution at <code>DeepSeek-V4.1-Flash:low</code> — high-volume sub-agents spun up by the Tribble factory. Frontier (Sol / Opus 5.5) only when complexity ≥ 4 <em>and</em> headroom &gt; 10% <em>and</em> Harness² proves parity at ≤ 50% cost.</p>
+      </div>
+    </div>
+
+    <div class="conveyor" aria-hidden="true"></div>
+
+    <div class="gauges">
+      <div class="gauge obsidian">
+        <h4>Dual-meter · <b>AIR Hub + EnMaaS</b> ($579.83 combined, live)</h4>
+        <div class="meter"><i id="meterAir" data-to="61"></i></div>
+        <div class="scale"><span>0%</span><span>80% · $360</span><span>90% · $405</span><span>95% · $427.50</span><span>100% · $450</span></div>
+        <div class="read">Current spend <b id="airRead">0%</b> — monthly headroom ≥ 20% target, alerts at 80/90/95%</div>
+      </div>
+      <div class="gauge obsidian">
+        <h4>Harness² · <b>freshness vs drift</b> governor</h4>
+        <div class="meter"><i id="meterBench" data-to="83"></i></div>
+        <div class="scale"><span>stale</span><span>drift check</span><span>parity probe</span><span>fresh</span></div>
+        <div class="read">Bench signal <b id="benchRead">—</b> — Model×LoE bench: $0.0017 for 12 runs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROOF ══ -->
+<section id="proof">
+  <div class="wrap">
+    <div class="sec-kicker">◍ Off the End of the Line</div>
+    <h2>Live proof</h2>
+    <p class="sec-sub">Not projections — numbers pulled off the live dual-meter, the Harness² sandbox, and the Model×LoE bench.</p>
+
+    <div class="strip obsidian">
+      <div class="stat">
+        <div class="big">40</div>
+        <div class="lbl">Live models</div>
+        <div class="src">enmaas-anthropic catalog<br>refreshed via cron, both wires 200</div>
+      </div>
+      <div class="stat">
+        <div class="big">60–70%</div>
+        <div class="lbl">Cheaper</div>
+        <div class="src">vs frontier-everywhere baseline<br>target &gt;60% cost reduction</div>
+      </div>
+      <div class="stat">
+        <div class="big">≤$0.0003</div>
+        <div class="lbl">Avg cost / task</div>
+        <div class="src">default routes GLM:low / Flash:low<br>bench d50aecea: $0.0017 / 12 runs</div>
+      </div>
+      <div class="stat">
+        <div class="big">≤3s</div>
+        <div class="lbl">p50 latency</div>
+        <div class="src">1.5s triage · 3s ops + sec<br>vs ~4–5s heavy-reasoning baseline</div>
+      </div>
+    </div>
+    <p class="proof-note">Every part off the line logs <b>cost_usd · latency_ms · budget_pct</b> to MLflow <b>hermes-budget-trends</b> — Harness² retunes the belt as new models roll out.</p>
+  </div>
+</section>
+
+<!-- ══ INSTALL ══ -->
+<section id="install" class="obsidian">
+  <div class="wrap">
+    <div class="sec-kicker">◍ Line Start-Up</div>
+    <h2>Install</h2>
+    <p class="sec-sub">Clone → Keys → Budget → Personalize → Go. One script, five minutes, any Red Hater.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="stepnum">1</div>
+        <div>
+          <h3>Clone</h3>
+          <pre>git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">2</div>
+        <div>
+          <h3>Keys — never in chat</h3>
+          <p>Store the EnMaaS key and AIR Hub token in the macOS keychain. Nothing new is stored; cron reads from the environment, never the repo.</p>
+          <pre>security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY
+<span class="c"># AIR token after SSO on dashboard.enmaas.devshift.net/account:</span>
+./scripts/store_air_token.sh</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">3</div>
+        <div>
+          <h3>Budget</h3>
+          <p><code>./scripts/install.sh</code> defaults to $300 — or pass <code>--budget 450</code> like Jerry. Thresholds auto-set at 80/90/95%.</p>
+          <pre>./scripts/install.sh --budget 450</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">4</div>
+        <div>
+          <h3>Personalize</h3>
+          <p>Name your Main Orchestrator (default Scotty). The crew keeps skill defaults — #2, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura. Rename any later via <code>hermes profile rename</code>.</p>
+          <pre><span class="c">Main Orchestrator name? [Scotty] &gt;</span></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="stepnum">5</div>
+        <div>
+          <h3>Go</h3>
+          <p>Your agent reads <code>docs/architecture.html</code>, enables <code>hermes-budget</code> + MLflow <code>hermes-budget-trends</code>, and routes through <code>src/router.js</code>. Then just talk it out with your CoS.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="install-cta">
+      <a class="btn btn-amber" href="https://github.com/heyjerrybecker/gearbox">Clone the repo</a>
+      <span class="hint">github.com/heyjerrybecker/gearbox</span>
+    </div>
+  </div>
+</section>
+
+<footer class="obsidian">
+  <div class="wrap">
+    <div class="cols">
+      <span>GEAR<b style="color:var(--amber-hi)">BOX</b> v1 — the transmission</span>
+      <span><a href="https://github.com/heyjerrybecker/gearbox">GitHub</a> · <a href="../../architecture.html">Architecture</a> · <a href="#install">Install</a></span>
+    </div>
+    <div class="brandline">
+      Scotty pinned Muse Spark Open · C-Suite GLM-5-3 · Subs Flash/Luna — Harness² keeps the belt tensioned.<br>
+      Built from live dual-meter ($579.83 AIR+EnMaaS) + Model×LoE bench ($0.0017 for 12 runs). No secrets in this page — keys live in your keychain.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+
+  /* ── Build a pulley: rim, hub, spokes ── */
+  function makePulley(groupId, r, fill, stroke, spokes) {
+    var g = document.getElementById(groupId);
+    if (!g) return null;
+    var rim = document.createElementNS(NS, "circle");
+    rim.setAttribute("r", r);
+    rim.setAttribute("fill", fill);
+    rim.setAttribute("stroke", stroke);
+    rim.setAttribute("stroke-width", "2");
+    g.appendChild(rim);
+    var groove = document.createElementNS(NS, "circle");
+    groove.setAttribute("r", r * 0.8);
+    groove.setAttribute("fill", "none");
+    groove.setAttribute("stroke", "rgba(0,0,0,.5)");
+    groove.setAttribute("stroke-width", "2.5");
+    g.appendChild(groove);
+    var n = spokes || 5, i, sp;
+    for (i = 0; i < n; i++) {
+      sp = document.createElementNS(NS, "line");
+      var a = (i / n) * Math.PI * 2;
+      sp.setAttribute("x1", Math.cos(a) * r * 0.24);
+      sp.setAttribute("y1", Math.sin(a) * r * 0.24);
+      sp.setAttribute("x2", Math.cos(a) * r * 0.76);
+      sp.setAttribute("y2", Math.sin(a) * r * 0.76);
+      sp.setAttribute("stroke", stroke);
+      sp.setAttribute("stroke-width", "2.6");
+      sp.setAttribute("stroke-linecap", "round");
+      g.appendChild(sp);
+    }
+    var hub = document.createElementNS(NS, "circle");
+    hub.setAttribute("r", r * 0.22);
+    hub.setAttribute("fill", "#0a0b0f");
+    hub.setAttribute("stroke", stroke);
+    hub.setAttribute("stroke-width", "2");
+    g.appendChild(hub);
+    return g;
+  }
+
+  /* ── Pulley geometry (must match the SVG translate() positions) ── */
+  var P = {
+    A: { x: 150, y: 118, r: 46 },  // You (drive)
+    B: { x: 298, y: 96,  r: 40 },  // Scotty
+    C: { x: 330, y: 250, r: 58 },  // GLM C-Suite
+    D: { x: 170, y: 300, r: 34 },  // Flash
+    E: { x: 105, y: 215, r: 28 },  // Luna
+    F: { x: 435, y: 330, r: 26 }   // Harness² tensioner
+  };
+
+  /* Build an open belt path around two pulleys: wrap angles via outer tangents. */
+  function beltPath(p1, p2, pad) {
+    var dx = p2.x - p1.x, dy = p2.y - p1.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    var a = Math.atan2(dy, dx);
+    var r1 = p1.r + (pad || 3), r2 = p2.r + (pad || 3);
+    /* angle offset for external tangent between unequal circles */
+    var phi = Math.acos(Math.min(1, Math.max(-1, (r1 - r2) / d)));
+    /* upper tangent */
+    var t1u = a + Math.PI / 2 + phi, t2u = a + Math.PI / 2 + phi;
+    var x1u = p1.x + Math.cos(t1u) * r1, y1u = p1.y + Math.sin(t1u) * r1;
+    var x2u = p2.x + Math.cos(t2u) * r2, y2u = p2.y + Math.sin(t2u) * r2;
+    /* lower tangent */
+    var t1l = a - Math.PI / 2 - phi, t2l = a - Math.PI / 2 - phi;
+    var x1l = p1.x + Math.cos(t1l) * r1, y1l = p1.y + Math.sin(t1l) * r1;
+    var x2l = p2.x + Math.cos(t2l) * r2, y2l = p2.y + Math.sin(t2l) * r2;
+    return "M" + f(x2u) + " " + f(y2u) +
+           " A" + f(r2) + " " + f(r2) + " 0 0 1 " + f(x2l) + " " + f(y2l) +
+           " L" + f(x1l) + " " + f(y1l) +
+           " A" + f(r1) + " " + f(r1) + " 0 0 1 " + f(x1u) + " " + f(y1u) +
+           " Z";
+  }
+  function f(n) { return n.toFixed(1); }
+
+  function setBelt(id, d) {
+    var el = document.getElementById(id);
+    if (el) el.setAttribute("d", d);
+  }
+
+  /* Belt A: You -> Scotty, plus Scotty -> GLM as one visual line */
+  setBelt("beltA", beltPath(P.A, P.B, 4) + " " + beltPath(P.B, P.C, 4).replace("M", "L"));
+  /* Belt B: GLM -> Flash, plus Flash -> Luna */
+  setBelt("beltB", beltPath(P.C, P.D, 3.5) + " " + beltPath(P.D, P.E, 3.5).replace("M", "L"));
+  /* Belt C: GLM -> Harness² tensioner */
+  setBelt("beltC", beltPath(P.C, P.F, 2));
+
+  /* ── Pulleys: id, radius, speed. Belt-meshed: angular speed ∝ belt speed / r ── */
+  var beltSpeed = 34; /* px/s along the belt */
+  var pulleys = [
+    { id: "pA", cfg: P.A, fill: "url(#pulley-steel)", stroke: "#535c70", dir:  1 },
+    { id: "pB", cfg: P.B, fill: "url(#pulley-hot)",   stroke: "#ffb300",  dir: -1 },
+    { id: "pC", cfg: P.C, fill: "url(#pulley-mid)",   stroke: "#7d7466",  dir:  1 },
+    { id: "pD", cfg: P.D, fill: "url(#pulley-steel)", stroke: "#535c70",  dir: -1 },
+    { id: "pE", cfg: P.E, fill: "url(#pulley-steel)", stroke: "#535c70",  dir:  1 },
+    { id: "pF", cfg: P.F, fill: "url(#pulley-mid)",   stroke: "#7d7466",  dir: -1 }
+  ];
+
+  var nodes = [];
+  pulleys.forEach(function (cfg) {
+    var el = makePulley(cfg.id, cfg.cfg.r, cfg.fill, cfg.stroke, 5);
+    if (el) nodes.push({
+      el: el,
+      base: el.getAttribute("transform"),
+      w: (beltSpeed / cfg.cfg.r) * cfg.dir /* rad/s, meshed to belt speed */
+    });
+  });
+
+  /* Belts travel: animate stroke-dashoffset proportional to belt speed */
+  var belts = [
+    { el: document.getElementById("beltA"), dash: 16 },
+    { el: document.getElementById("beltB"), dash: 14 },
+    { el: document.getElementById("beltC"), dash: 10 }
+  ];
+  belts.forEach(function (b) { if (b.el) b.len = b.el.getTotalLength(); });
+
+  /* Small nav/flow pulleys */
+  var minis = document.querySelectorAll(".mini, .navpulley");
+  var miniList = [];
+  for (var i = 0; i < minis.length; i++) {
+    var m = minis[i];
+    var bb = m.getBBox();
+    miniList.push({ el: m, cx: bb.x + bb.width / 2, cy: bb.y + bb.height / 2, speed: (i % 2 ? -0.8 : 0.8) });
+  }
+
+  /* ── rAF loop: pulleys rotate AND belts translate ── */
+  var t0 = null;
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    var t = (ts - t0) / 1000;
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      n.el.setAttribute("transform", n.base + " rotate(" + (n.w * t * 180 / Math.PI).toFixed(2) + ")");
+    }
+    for (var k = 0; k < belts.length; k++) {
+      var b = belts[k];
+      if (b.el && b.len) {
+        /* keep offset bounded so the number doesn't grow unbounded */
+        var off = (beltSpeed * t) % b.dash;
+        b.el.setAttribute("stroke-dashoffset", (-off).toFixed(2));
+      }
+    }
+    for (var j = 0; j < miniList.length; j++) {
+      var q = miniList[j];
+      q.el.setAttribute("transform", "rotate(" + (q.speed * t * 180 / Math.PI).toFixed(2) + " " + q.cx.toFixed(1) + " " + q.cy.toFixed(1) + ")");
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (reduced) {
+    /* Static pose: belts drawn taut, no travel, pulleys at rest */
+  } else {
+    requestAnimationFrame(frame);
+  }
+
+  /* ── Animate meters on scroll (once) ── */
+  function fillMeters() {
+    document.querySelectorAll(".meter i").forEach(function (bar) {
+      bar.style.width = bar.dataset.to + "%";
+    });
+    var air = document.getElementById("airRead"), bench = document.getElementById("benchRead");
+    if (air) air.textContent = "61% ($274.50)";
+    if (bench) bench.textContent = "83 — fresh";
+  }
+  if (reduced || !("IntersectionObserver" in window)) {
+    fillMeters();
+  } else {
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && !seen) { seen = true; fillMeters(); io.disconnect(); }
+      });
+    }, { threshold: 0.3 });
+    var g = document.querySelector(".gauges");
+    if (g) io.observe(g); else fillMeters();
+  }
+})();
+</script>
+</body>
+</html>

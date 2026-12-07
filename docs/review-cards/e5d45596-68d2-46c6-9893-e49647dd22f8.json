@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "e5d45596-68d2-46c6-9893-e49647dd22f8",
+  "created_at": "2026-12-02T21:00:19.163856Z",
+  "requested_by": "data",
+  "agent": "picard",
+  "current": {
+    "provider": "enmaas-chat",
+    "model": "rits/zai-org/glm-5-3",
+    "reasoning_effort": "low",
+    "price_usd_per_mtok": {
+      "in": 1.2,
+      "note": "~$1.20 / $4.00 (cached in ~$0.12)",
+      "out": 4.0
+    }
+  },
+  "proposed": {
+    "provider": "enmaas-anthropic",
+    "model": "claude-sonnet-5-5",
+    "reasoning_effort": "medium",
+    "price_usd_per_mtok": {
+      "in": 2.0,
+      "note": "$2 / $10",
+      "out": 10.0
+    }
+  },
+  "direction": "up",
+  "task": "M3 \u2014 Kirk (picard) standing route after M3.3 10-task PLM eval PASS (pm_triage)",
+  "reason": "Re-filed after the M3.3 10-task eval PASS so Jerry can decide Kirk's standing route explicitly. History: this proposal (same id) was the M2.3 live test \u2014 approved 2026-12-03 and applied, then superseded 2026-12-04 by Jerry's frontier-burst policy, which reverted Kirk to a GLM-5.3:low home base with claude-sonnet-5-5:medium available as $1-capped per-task bursts via frontier_worker (auto-revert). The M3.3 eval then PASSed its gate: 8/10 routed at-or-above the Sonnet 5.5 baseline at 12.3% of baseline cost; GLM-5.3:low matched baseline on all 7 of its routed tasks; both losses were pm_triage on DeepSeek:low (t6 3/10 \u2014 denied data-loss escalation; t9 9/10). Decision on file: decline to keep GLM-5.3:low home base + frontier bursts (supported by the eval), or approve claude-sonnet-5-5:medium as Kirk's standing route. The current block originally read DeepSeek-V4.1-Flash-1017:low; it now reflects the verified live route. Evidence: eval/report.md and eval/results.json (suite M3.3-PLM-10); ledger lines 'frontier_burst_auto_revert_enabled' and 'M3.3 10-task PLM eval complete'.",
+  "est_cost_delta_usd": {
+    "per_task": 0.02,
+    "basis": "list_price",
+    "note": "Catalog list-price math vs GLM-5.3:low current (10K in / 2K out): (2.0-1.2)*10 + (10.0-4.0)*2 = $0.020/task; not an invoice figure."
+  },
+  "status": "pending_approval",
+  "evidence": {
+    "bench_run": "M3.3-PLM-10 (~/gearbox/eval/report.md + ~/gearbox/eval/results.json): 10 tasks, 8/10 routed >= baseline, mean cost ratio 0.1234x, mean latency ratio 0.825x, mean quality 8.9 vs 9.7/10, acceptance PASS (gate >=8/10 at <=50% cost).",
+    "tests": "Filing checks run 2026-12-04T20:00Z by scotty-cto: draft_approval_card.py create (schema draft-07 draft-mode + live-catalog sanity) PASS; apply_model_change.py validate exits 2 'direction up requires an approval object' (expected \u2014 filed unapproved); apply_model_change.py apply --dry-run without --approval exits 3 'refusing without Jerry's approval' (expected). No config written; picard config.yaml sha256 unchanged (ed9d1d46...461e before and after).",
+    "catalog_generated_at": "2026-12-04T18:04:02Z",
+    "current_verified": "~/.hermes/profiles/picard/config.yaml read 2026-12-04: model.default rits/zai-org/glm-5-3, provider enmaas-chat, agent.reasoning_effort low (fronted by local router proxy 127.0.0.1:8899); enmaas-anthropic provider entry already present in the same config.",
+    "history": [
+      "2026-12-02T21:00:19Z \u2014 drafted by data (#2) as the M2.3 live test; current then read rits/deepseek-ai/DeepSeek-V4.1-Flash-1017:low",
+      "2026-12-03T02:42:36Z \u2014 approved_by jerry (recorded claim, not authentication; docs/pending-model-change.md F-1)",
+      "2026-12-03T02:43Z \u2014 applied to picard twice (ledger 'applied' x2; backups config.yaml.bak-20261203T024315Z and -20261203T024319Z; route verified)",
+      "2026-12-04T13:50:33Z \u2014 superseded by Jerry-approved frontier-burst policy: Kirk home base reverted to rits/zai-org/glm-5-3:low; frontier bursts via frontier_worker (claude-sonnet-5-5:medium, $1 cap, auto-revert)",
+      "2026-12-04T19:06:19Z \u2014 M3.3 10-task PLM eval complete: PASS (8/10 at 12.3% of baseline cost) \u2014 the 'after 10-task PASS' filing precondition met",
+      "2026-12-04T20:00Z \u2014 re-filed pending_approval by scotty-cto per kanban t_4d1bcc8a; prior approval artifact archived (docs/review-cards/archive/) and the live copy renamed *.superseded so it cannot satisfy the apply gate for this re-scoped filing"
+    ],
+    "prior_approval": "The 2026-12-03 approval was consumed by the M2.3 live-test apply and superseded by the 2026-12-04 frontier-burst policy; it does not cover this re-scoped filing. Fresh approval required before any apply: python3 scripts/draft_approval_card.py approve _tmp_m2_3_proposal.json --by jerry",
+    "rollback_note": "If later applied, apply_model_change.py takes a fresh byte-exact config backup and records it in the ledger; the two 2026-12-03 backups remain on disk. rollback: python3 scripts/apply_model_change.py rollback e5d45596-68d2-46c6-9893-e49647dd22f8",
+    "filed_by": "scotty-cto (kanban t_4d1bcc8a, M3) \u2014 filing only; no route change applied"
+  }
+}

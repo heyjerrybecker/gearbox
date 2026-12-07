@@ -25,7 +25,7 @@
   "ceiling_action": "stop_new_paid",
   "model_change_mode": "offer_then_confirm",
   "approved_model_switch": {
-    "profile": "data (#2 Continuous Improvement)",
+    "profile": "data (#2 Router)",
     "from": "gpt-6.1-sol via enmaas-responses ($2/$10)",
     "to": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017 via enmaas-chat ($0.22-0.30/$0.66-1.20)",
     "reason": "Budget mode at 91.8% ($550.93/$600, $44.07 to $595 cap, 6 days left) - #2 flagged Sol 6.1, Jerry approved budget switch until month reset",
@@ -106,5 +106,5 @@
   },
   "combined_estimate_usd": 579.83,
   "headroom_to_595": 15.17,
-  "notes": "Default $300 for most Red Hatters; Jerry override to $450 via install.sh prompt"
+  "notes": "Default $300 for most Red Hatters; Jerry override to $450 via install.sh --budget 450"
 }

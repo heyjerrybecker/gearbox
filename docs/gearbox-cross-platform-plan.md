@@ -1,6 +1,6 @@
 # Gearbox Cross-Platform Plan (Kirk v2)
 
-**Author:** Kirk (Product) · **Input:** `docs/gearbox-cross-platform-brief.md`
+**Author:** Kirk (PM) · **Input:** `docs/gearbox-cross-platform-brief.md`
 **Status:** DRAFT — not committed, not handed off.
 **Relationship to `docs/gearbox-cross-platform-plan.md`:** that file (untracked, "Kirk v1") appeared at 06:53 while I was researching. I did not overwrite it. v2 differs on four points, all in §2 and §4: (1) v1's per-client shims become one shared MCP core; (2) v1's "pre-call cap refusal in every home" is not achievable for host-model spend; (3) v1's "exact" ledger reconciliation is not achievable where ledger writes depend on the model; (4) v1 cites Custom GPTs, which I could not verify as the current extension path. Choose or merge (**D0**).
 **Routing package:** #2's model/LoE package was not received. Caps and sizes are my proposals.
@@ -64,7 +64,7 @@ Per phase: one delegation level, max 2 concurrent agents, Worf PASS before commi
 
 **P1 MCP core + Claude CLI — $5, M.** Build the Tier 0/1 server and CLI; install into Claude Code. *Acceptance:* install→verify→ledger loop from a clean `~/.claude`; a routed decision lands as a v2 row; a hook-written row is `enforced:true`; a model-written row is `enforced:false`; **forced-low-cap: `budget_status` reports refuse, and I record whether the host actually honored it (documented either way)**; hostile hook input cannot write outside the ledger. Include the `enmaas-anthropic` base-URL spike. *Gate:* Worf (hook escalation, permission spread).
 
-**P2 ChatGPT Desktop + Codex — $5–8, M.** Same server, via MCP settings. First task: **spike whether Chat mode can call a local STDIO tool**; if not, Chat is out of v1 and documented as such. *Acceptance:* Codex path passes install→verify→ledger; secret-shaped string cannot reach `AGENTS.md`/instructions (negative test); README lists what is not promised. *Gate:* Worf; Troi for any user-facing copy.
+**P2 ChatGPT Desktop + Codex — $5–8, M.** Same server, via MCP settings. First task: **spike whether Chat mode can call a local STDIO tool**; if not, Chat is out of v1 and documented as such. *Acceptance:* Codex path passes install→verify→ledger; secret-shaped string cannot reach `AGENTS.md`/instructions (negative test); README lists what is not promised. *Gate:* Worf; Iris for any user-facing copy.
 
 **P3 Pi — $5, M.** Install Pi (D2), thin TS extension calling the CLI. *Acceptance:* as P1; an extension cannot call the ledger without the scrubber; Pi's full-permission model documented as a risk, not hidden. *Gate:* Worf.
 
@@ -82,7 +82,7 @@ Per phase: one delegation level, max 2 concurrent agents, Worf PASS before commi
 - **R7 Unverified hosts.** Pi and Codex CLI aren't installed here, so two of three adapters rest on docs until P2/P3.
 
 ## §8 Ledger + dual QA
-Existing fields, plus `client`, `agent`, `enforced`, `cost_basis`, `contract_version`. QA #1 = Gearbox orchestrator against acceptance; QA #2 = Worf (security), Scotty-CTO (technical), Troi (UX copy). Fixes → `/loop`, max 3, then Jerry.
+Existing fields, plus `client`, `agent`, `enforced`, `cost_basis`, `contract_version`. QA #1 = Gearbox orchestrator against acceptance; QA #2 = Worf (security), Scotty-CTO (technical), Iris (UX copy). Fixes → `/loop`, max 3, then Jerry.
 
 ## §9 Decisions needed (not mine)
 - **D0** v1 vs v2 vs merge · **D1** confirm "Pi" = `badlogic/pi-mono` · **D2** OK to install Pi and Codex CLI locally for verification (open source, no paid sub) · **D3** ChatGPT plan tier, and whether web Chat is in scope given parked hosting · **D4** advisory-only v1, or allow Tier 2 `delegate` (spend authority) · **D5** ratify/replace caps with #2's matrix; confirm the shared meter covers EnMaaS spend only · **D6** is `workforce.json` contract-native or a convention.

@@ -1,0 +1,1 @@
+{"enter_4_4":["FR-91","FR-88"],"deferred":[{"id":"FR-94","reason":"Score 3 is below the cutoff for the 2 available 4.4 capacity slots."}],"linked":[{"id":"FR-97","epic":"PLM-3300"}],"needs_info":[{"id":"FR-99","blocking_question":"What is the revenue estimate for FR-99?"}],"scores":{"FR-88":10,"FR-91":11,"FR-94":3}}
