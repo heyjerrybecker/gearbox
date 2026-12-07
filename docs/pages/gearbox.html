@@ -62,6 +62,31 @@
   .gear-rig svg{width:100%;height:auto;display:block}
   .fig-tag{font-size:10px;fill:var(--ink-mid);font-family:var(--mono);letter-spacing:.05em}
 
+  /* ============ JOURNEY (FIG. 1A) ============ */
+  .jline{list-style:none;margin-top:44px;max-width:820px;position:relative}
+  .jline::before{content:"";position:absolute;left:6px;top:12px;bottom:12px;width:2px;background:rgba(31,58,68,.22)}
+  .jstep{position:relative;padding-left:58px;margin-bottom:36px}
+  .jstep:last-child{margin-bottom:0}
+  .jstep::before{content:"";position:absolute;left:0;top:24px;width:14px;height:14px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--ink);
+    transition:background .45s ease,border-color .45s ease}
+  .jstep.passed::before{background:var(--red);border-color:var(--red)}
+  .jcard{border:var(--stroke) solid var(--ink);background:rgba(255,255,255,.62);padding:22px 26px 18px}
+  .jhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .jnum{flex:none;font-size:1.15rem;font-weight:800;color:var(--red);line-height:1}
+  .jhead h3{font-size:.98rem;color:var(--ink);margin:0;flex:1 1 auto;min-width:120px}
+  .jico{flex:none;width:24px;height:24px;color:var(--ink-mid);display:flex}
+  .jico svg{width:100%;height:100%;display:block}
+  .jcard p{font-size:.8rem;color:var(--ink-mid);margin-top:8px;max-width:66ch}
+  .jcard p b{color:var(--ink)}
+  .jfacts{margin-top:12px;padding-top:9px;border-top:1px dotted var(--grid-major);
+    font-size:.7rem;color:var(--red);letter-spacing:.02em}
+  @media (max-width:560px){
+    .jstep{padding-left:44px;margin-bottom:28px}
+    .jcard{padding:18px 16px 14px}
+    .jhead{gap:10px}
+  }
+
   /* ============ FLOW ============ */
   .flow-grid{display:grid;grid-template-columns:repeat(4,1fr);margin-top:38px}
   .stage{border:var(--stroke) solid var(--ink);padding:24px 20px;position:relative;background:rgba(255,255,255,.62);
@@ -224,26 +249,99 @@
     </div>
 
     <div class="gear-rig rv" aria-label="Dual-concept gear train: the routing engine gear drives the workforce gear train">
-      <svg id="gearSvg" viewBox="0 0 720 560" role="img" aria-label="The routing engine gear, driven by YOU, meshes with and powers the workforce: Scotty orchestrator, C-Suite agents, project orchestrators, working agents and ephemeral subs">
-        <g id="zoneLayer">
-          <rect x="40" y="140" width="178" height="390" fill="rgba(31,58,68,.05)" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="6 4"/>
-          <rect x="236" y="140" width="440" height="390" fill="rgba(194,65,12,.04)" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="6 4"/>
-          <text x="129" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)" font-family="var(--mono)" letter-spacing="2">① ROUTING ENGINE</text>
-          <text x="456" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="var(--red)" font-family="var(--mono)" letter-spacing="2">② DIGITAL WORKFORCE</text>
-        </g>
+      <svg id="gearSvg" viewBox="0 0 720 560" role="img" aria-label="YOU drive the Main Orchestrator gear; a small routing clutch pinion meshes between it and the workforce gears — C-Suite agents, project orchestrators, working agents and ephemeral subs. The clutch disengages to shift LoE.">
+        <g id="zoneLayer"></g>
         <g id="gearLayer"></g>
         <g id="labelLayer"></g>
         <text x="20" y="30" class="fig-tag">FIG. 1 — ONE POWERTRAIN · MODULE m CONST · ALTERNATING ω · ωK = ω₀·N₀/NK</text>
-        <text x="20" y="546" class="fig-tag">ROUTING ENGINE DRIVES THE WORKFORCE — POWER CROSSES THE BOUNDARY AT THE MESH · UNKNOWN ≠ ZERO</text>
+        <text x="20" y="546" class="fig-tag">ROUTING CLUTCH COUPLES MAIN ORCHESTRATOR TO WORKFORCE · DISENGAGES TO SHIFT LoE · UNKNOWN ≠ ZERO</text>
       </svg>
     </div>
+  </section>
+
+  <!-- ============ 1A · ONE REQUEST'S JOURNEY ============ -->
+  <section id="journey">
+    <div class="kicker rv">FIG. 1A — ONE REQUEST'S JOURNEY · PROMPT TO VERIFIED WORK</div>
+    <h2 class="rv">You ask once. <em>The machine does the rest.</em></h2>
+    <p class="lede rv">Six steps stand between a prompt and verified work. The Associate hands over intent and acceptance criteria; routing, planning, building, checking and delivery are the machine's job — cheap by default, frontier on proof, nothing bubbles up unverified.</p>
+
+    <ol class="jline">
+      <li class="jstep rv">
+        <div class="jcard">
+          <div class="jhead">
+            <span class="jnum">01</span>
+            <h3>You ask once</h3>
+            <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-4.5 4V16H4z"/></svg></span>
+          </div>
+          <p>The Associate prompts the <b>Main Orchestrator Agent</b> once — "Build X for PLM": intent plus acceptance criteria, nothing else. The Main Orchestrator Agent is pinned to <b>Muse Spark Open</b> and never budget-swapped mid-shift; only the Associate can revise the pin.</p>
+          <div class="jfacts">Muse Spark Open · pinned · pin revision: Associate only</div>
+        </div>
+      </li>
+      <li class="jstep rv">
+        <div class="jcard">
+          <div class="jhead">
+            <span class="jnum">02</span>
+            <h3>The C-Suite plans cheap</h3>
+            <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 3.6h7v7l-8.8 8.8-7-7z"/><circle cx="16.7" cy="7.3" r="1.5"/></svg></span>
+          </div>
+          <p>The <b>C-Suite planners</b> and <b>#2</b> break the request into subtasks, and #2 stamps each with a package — model, LoE, Compass skill — picked from the live <b>40-model catalog</b>: cheapest that passes. Frontier models only on proof: complexity ≥ 4, budget headroom &gt; 10%, probe parity at ≤ 50% cost.</p>
+          <div class="jfacts">40-model catalog · ~$0.0001–0.0003 per default route · frontier gated</div>
+        </div>
+      </li>
+      <li class="jstep rv">
+        <div class="jcard">
+          <div class="jhead">
+            <span class="jnum">03</span>
+            <h3>The crew builds</h3>
+            <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.4" cy="7.6" r="2.2"/><circle cx="12" cy="5.8" r="2.2"/><circle cx="18.6" cy="7.6" r="2.2"/><path d="M4.6 18.6c1.1-3.2 4.2-4.8 7.4-4.8s6.3 1.6 7.4 4.8"/></svg></span>
+          </div>
+          <p>The <b>project orchestrator</b> assigns subtasks to persistent <b>working agents</b>; one-task <b>ephemeral subs</b> spawn for probes and fixtures, then are torn down — no cruft. The routing contract stays at harness level: no agent ever picks its own model.</p>
+          <div class="jfacts">persistent agents hold context · ephemeral subs: one task, torn down</div>
+        </div>
+      </li>
+      <li class="jstep rv">
+        <div class="jcard">
+          <div class="jhead">
+            <span class="jnum">04</span>
+            <h3>Gate one — project QA</h3>
+            <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="1.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.8 12.8l2.3 2.3 4.3-4.6"/></svg></span>
+          </div>
+          <p>Work is checked against the acceptance criteria as each subtask lands — not saved up for the end. A fail returns <b>specific fix feedback</b> and a <b>/loop</b>, until PASS. Drift gets caught early, where it is cheap to fix.</p>
+          <div class="jfacts">per-subtask checkpoint · /loop until PASS · specific fixes</div>
+        </div>
+      </li>
+      <li class="jstep rv">
+        <div class="jcard">
+          <div class="jhead">
+            <span class="jnum">05</span>
+            <h3>Gate two — domain QA</h3>
+            <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.7v5c0 4.6-3 7.8-7 9.6-4-1.8-7-5-7-9.6v-5z"/><path d="M8.8 11.9l2.3 2.3 4.3-4.6"/></svg></span>
+          </div>
+          <p>The passing build goes to the <b>C-Suite domain gate</b> — <b>security</b> and <b>tech soundness</b>, checked by the domain leads. A fail loops again with fixes. Both gates must PASS: nothing bubbles up unverified.</p>
+          <div class="jfacts">security + tech soundness · /loop · standing order: both gates PASS</div>
+        </div>
+      </li>
+      <li class="jstep rv">
+        <div class="jcard">
+          <div class="jhead">
+            <span class="jnum">06</span>
+            <h3>Verified work returns</h3>
+            <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5l4.6-4.6 3.2 3.2 5.6-6.2"/><path d="M13.6 9.9h3.8v3.8"/></svg></span>
+          </div>
+          <p>A <b>verified artifact</b> + test results + a ledger entry come back to you. Every task logs cost, latency, quality and skills used; overnight, #2 re-ranks the model×LoE matrix so the next request starts smarter than the last.</p>
+          <div class="jfacts">verified artifact + ledger entry · nightly re-rank · next request starts smarter</div>
+        </div>
+      </li>
+    </ol>
+
+    <p class="dim-note rv">The same machine in close-up: FIG. 2 prices every step, FIG. 3 meters the spend, FIG. 5 is the org that runs it. Numbers throughout are the live ones — 40-model catalog · $300/mo default cap.</p>
   </section>
 
   <!-- ============ 2 · ROUTER MECHANISM ============ -->
   <section id="router">
     <div class="kicker rv">FIG. 2 — ROUTING MECHANISM · HARNESS-LEVEL CONTRACT</div>
     <h2 class="rv">The harness routes. <em>Agents never do.</em></h2>
-    <p class="lede rv">Every <b>Associate → Scotty → C-Suite → sub</b> delegation passes the harness router: task class + complexity (1–5) + budget headroom checked against the model×LoE matrix before a single token is spent. The contract lives at harness level — no agent hardcodes a model.</p>
+    <p class="lede rv">Every <b>Associate → Main Orchestrator → C-Suite → sub</b> delegation passes the harness router: task class + complexity (1–5) + budget headroom checked against the model×LoE matrix before a single token is spent. The contract lives at harness level — no agent hardcodes a model.</p>
     <div class="flow-grid">
       <div class="stage rv">
         <span class="num">01</span>
@@ -307,7 +405,7 @@
           <div class="tick t95"><i>$285</i></div>
         </div>
       </div>
-      <p class="meter-note"><b>Combined: $186 of $300 — 62%, headroom 38%.</b> Illustrative reading; live values stream from the dual-meter into MLflow. A missing rail reading is unsettled spend, not zero — it counts before any escalation decision. Scotty stays pinned to Muse Spark Open — never budget-swapped; only the Associate can revise the pin.</p>
+      <p class="meter-note"><b>Combined: $186 of $300 — 62%, headroom 38%.</b> Illustrative reading; live values stream from the dual-meter into MLflow. A missing rail reading is unsettled spend, not zero — it counts before any escalation decision. The Main Orchestrator stays pinned to Muse Spark Open — never budget-swapped; only the Associate can revise the pin.</p>
     </div>
   </section>
 
@@ -342,10 +440,10 @@
   <section id="workforce">
     <div class="kicker rv">FIG. 5 — WORKFORCE ORGANIZATION · THE ORG CHART IS THE GEAR TRAIN</div>
     <h2 class="rv">One prompt in, <em>verified work out</em></h2>
-    <p class="lede rv">Associate prompts Scotty once. Everything else routes, builds, and QA's itself. Persistent agents hold context; ephemeral subs do one task and disappear; the dual QA loop won't let work bubble up until it passes.</p>
+    <p class="lede rv">Associate prompts the Main Orchestrator once. Everything else routes, builds, and QA's itself. Persistent agents hold context; ephemeral subs do one task and disappear; the dual QA loop won't let work bubble up until it passes.</p>
 
     <div class="orgwrap rv">
-      <svg id="orgSvg" viewBox="0 0 1100 640" role="img" aria-label="Animated org chart: tasks flow from you through Scotty and the C-Suite to project working agents, results bubble back up through dual QA, Tribble spawns and prunes ephemeral agents, and number two stamps each task with a model, LoE and skill package">
+      <svg id="orgSvg" viewBox="0 0 1100 640" role="img" aria-label="Animated org chart: tasks flow from you through the Main Orchestrator and the C-Suite to project working agents, results bubble back up through dual QA, the bot spawner spawns and prunes ephemeral agents, and number two stamps each task with a model, LoE and skill package">
         <defs>
           <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#1f3a44"/>
@@ -366,11 +464,11 @@
     <div class="tree rv" role="img" aria-label="Workforce organization tree">
       <div class="tnode"><span class="role">ASSOCIATE</span> — intent · priorities · final human approval</div>
       <div class="tindent">
-        <div class="tnode"><span class="role">SCOTTY ORCHESTRATOR</span> · Muse Spark, pinned — routes intent → C-Suite + #2, verifies before apply <span class="duty">· overall gate</span></div>
+        <div class="tnode"><span class="role">MAIN ORCHESTRATOR</span> · Muse Spark, pinned — routes intent → C-Suite + #2, verifies before apply <span class="duty">· overall gate</span></div>
         <div class="tindent">
           <div class="tnode"><span class="role">#2 CONTINUOUS IMPROVEMENT</span> — model + LoE + Compass Skill per subtask <span class="duty">· recursive: learns from ledger.jsonl</span></div>
-          <div class="tnode"><span class="role">C-SUITE AGENTS</span> · persistent — Kirk (Product) · Worf (Security) · O'Brien (Ops) · Troi (CXO) · Uhura (Comms) · Scotty-CTO (Eng) · Data (#2) <span class="duty">· each owns a cross-project fleet + domain QA gate #2</span></div>
-          <div class="tnode"><span class="role">PROJECT TEAMS</span> · per initiative — Gaia · Gearbox · Jira Alternatives · PLM AI Enablement</div>
+          <div class="tnode"><span class="role">C-SUITE AGENTS</span> · persistent — product · security · data ops · UX · comms · engineering · continuous improvement <span class="duty">· each owns a cross-project fleet + domain QA gate #2</span></div>
+          <div class="tnode"><span class="role">PROJECT TEAMS</span> · per initiative — Gearbox · Jira Alternatives · PLM AI Enablement</div>
           <div class="tindent">
             <div class="tnode"><span class="role">PROJECT ORCHESTRATOR</span> — owns acceptance criteria, breaks the plan, assigns work <span class="duty">· QA gate #1 · /loops until pass</span></div>
             <div class="tnode"><span class="role">WORKING AGENTS</span> · persistent — hold project context, own a slice, spawn subs <span class="duty">· report to project orchestrator</span></div>
@@ -396,7 +494,7 @@
         <h3>Nothing bubbles up unverified</h3>
         <ul>
           <li><b>QA #1 — Project Orchestrator:</b> checks acceptance criteria; fail → specific fixes → /loop</li>
-          <li><b>QA #2 — C-Suite domain:</b> Worf for security, Scotty-CTO for tech soundness; fail → /loop</li>
+          <li><b>QA #2 — C-Suite domain:</b> the security lead checks security, the engineering lead checks tech soundness; fail → /loop</li>
           <li>Both PASS → verified artifact + test results + ledger entry → you</li>
         </ul>
       </div>
@@ -413,7 +511,7 @@
     </div>
 
     <div class="qa-strip rv" role="img" aria-label="Closed loop from prompt to verified artifact">
-      <div class="qa-step"><div class="qn">INPUT</div><b>Associate → Scotty</b> — "Build X for PLM": intent + acceptance criteria</div>
+      <div class="qa-step"><div class="qn">INPUT</div><b>Associate → Main Orchestrator</b> — "Build X for PLM": intent + acceptance criteria</div>
       <div class="qa-arrow">→</div>
       <div class="qa-step"><div class="qn">PLAN</div><b>C-Suite + #2 in parallel</b> — implementation plan + model/LoE/skill package per subtask</div>
       <div class="qa-arrow">→</div>
@@ -429,12 +527,11 @@
     <table class="ptable rv">
       <thead><tr><th>Project</th><th>Orchestrator</th><th>Example working agents</th></tr></thead>
       <tbody>
-        <tr><td><b>Gaia</b></td><td>gaia-orchestrator</td><td>gaia-scanner · gaia-signal-bus · gaia-pattern-council</td></tr>
         <tr><td><b>Gearbox</b></td><td>gearbox-orchestrator</td><td>gearbox-router · gearbox-catalog-refresh · gearbox-model-apply</td></tr>
         <tr><td><b>Jira Alternatives</b></td><td>jira-alt-orchestrator</td><td>jira-alt-researcher · jira-alt-comparison-engine</td></tr>
         <tr><td><b>PLM AI Enablement</b></td><td>plm-orchestrator</td><td>plm-triage · plm-compliance · plm-cmdb-enrichment</td></tr>
       </tbody>
-      <caption>Current project teams — cross-functional as needed (e.g., PLM team carries a Worf-aligned security check and a Troi-aligned UX check).</caption>
+      <caption>Current project teams — cross-functional as needed (e.g., PLM team carries a security-aligned check and a UX-aligned check). Gaia is an optional bonus learning loop if connected — not shipped.</caption>
     </table>
   </section>
 
@@ -506,13 +603,21 @@ Other agents? [keep/rename] &gt; keep</code>
 
   /* ================================================================
      DUAL-CONCEPT GEAR TRAIN — one powertrain, computed meshing.
-     Left: routing engine (YOU → Router). Right: the workforce
-     (Scotty → C-Suite → Project Orchestrators → Working Agents).
+     YOU drive the Main Orchestrator; the routing engine is drawn as
+     a small clutch/pinion BETWEEN the Main Orchestrator gear and the
+     C-Suite/sub gears.
+     VISUAL CHOICE (review fix 2, documented): a compact pinion (small
+     tooth count N=9) literally sits in the mesh between the Main
+     Orchestrator gear and the workforce gears — a clutch in the
+     powertrain. Sliding it out of mesh = disengaging to shift LoE
+     before power flows again; the dashed halo around it marks the
+     disengage envelope. Small N keeps it reading as a clutch, not a
+     driver; mesh math is unchanged (shared module m, alternating
+     directions, ratio-correct ω_k = ω_0·N_0/N_k).
      Shared module m; pitch radii r = N·m/2; center distances =
-     r_i + r_j; alternating directions; ratio-correct ω_k = ω_0·N_0/N_k;
-     phases solved so driver teeth sit in driven valleys along each
-     line of centers — set synchronously at build, engaged even
-     without any animation frame.
+     r_i + r_j; alternating directions; phases solved so driver teeth
+     sit in driven valleys along each line of centers — set
+     synchronously at build, engaged even without any animation frame.
      ================================================================ */
   var TAU = Math.PI * 2;
 
@@ -539,20 +644,20 @@ Other agents? [keep/rename] &gt; keep</code>
   }
   function mod(a, n){ return ((a % n) + n) % n; }
 
-  // ---- the five gears: the router drives the workforce ----
-  var m = 6.2;
+  // ---- the five gears: YOU → Main Orchestrator → routing clutch → workforce ----
+  var m = 7.0;
   var specs = [
-    { name: 'HARNESS² ROUTER',        sub: 'MODEL×LoE MATRIX · N=14',        N: 14 },
-    { name: 'SCOTTY ORCHESTRATOR',    sub: 'MUSE SPARK · PINNED · N=24',     N: 24 },
-    { name: 'C-SUITE AGENTS',         sub: 'DOMAIN QA #2 · N=16',            N: 16 },
-    { name: 'PROJECT ORCHESTRATORS',  sub: 'QA #1 · /LOOP · N=12',           N: 12 },
-    { name: 'WORKING AGENTS + SUBS',  sub: 'PERSISTENT + EPHEMERAL · N=9',   N:  9 }
+    { name: 'MAIN ORCHESTRATOR',       sub: 'MUSE SPARK · PINNED · N=24',      N: 24, workforce: true },
+    { name: 'HARNESS² ROUTING CLUTCH', sub: 'MODEL×LoE · N=9',                  N:  9 },
+    { name: 'C-SUITE AGENTS',          sub: 'DOMAIN QA #2 · N=16',             N: 16, workforce: true },
+    { name: 'PROJECT ORCHESTRATORS',   sub: 'QA #1 · /LOOP · N=12',            N: 12, workforce: true },
+    { name: 'WORKING AGENTS + SUBS',   sub: 'PERSISTENT + EPHEMERAL · N=9',    N:  9, workforce: true }
   ];
   specs.forEach(function(g){ g.r = g.N * m / 2; g.tip = g.r + 0.85 * ((2 * g.r) / g.N); });
 
   // ---- layout: chain with desired weave, snapped to valid mesh angles ----
-  var desired = [-0.32, 0.55, -0.45, 0.50];
-  var pos = [{ x: 170, y: 330 }];
+  var desired = [-0.5, 0.7, -0.6, 0.65];
+  var pos = [{ x: 240, y: 360 }];
   var thetas = [desired[0]];
   var i, phi;
   for (i = 0; i < 4; i++){
@@ -587,11 +692,11 @@ Other agents? [keep/rename] &gt; keep</code>
   var workforceColor = 'var(--red)';
   specs.forEach(function(g, i){
     var grp = mk('g', { transform: 'translate(' + pos[i].x.toFixed(1) + ',' + pos[i].y.toFixed(1) + ')' });
-    var col = (i === 0) ? routerColor : workforceColor;
+    var col = g.workforce ? workforceColor : routerColor;
     mk('circle', { r: g.r.toFixed(1), fill: 'none', stroke: 'var(--ink-soft)',
       'stroke-width': '1', 'stroke-dasharray': '5 4', opacity: '.8' }, grp);
     var rot = mk('g', {}, grp);
-    mk('path', { d: gearPath(g.N, g.r), fill: (i === 0 ? 'rgba(255,255,255,.55)' : 'rgba(194,65,12,.06)'),
+    mk('path', { d: gearPath(g.N, g.r), fill: (g.workforce ? 'rgba(194,65,12,.06)' : 'rgba(255,255,255,.55)'),
       stroke: col, 'stroke-width': '2.4', 'stroke-linejoin': 'round' }, rot);
     mk('circle', { r: (g.r * 0.16).toFixed(1), fill: 'none', stroke: col, 'stroke-width': '2.4' }, rot);
     mk('circle', { r: '3', fill: col }, rot);
@@ -601,10 +706,40 @@ Other agents? [keep/rename] &gt; keep</code>
     rot.setAttribute('transform', 'rotate(' + (thetas[i] * 180 / Math.PI).toFixed(2) + ')');
   });
 
+  // ---- zones (computed from actual layout): ① clutch halo · ② workforce ----
+  var zoneLayer = document.getElementById('zoneLayer');
+  var zt = mk('text', { x: pos[1].x.toFixed(0), y: (pos[1].y - specs[1].tip - 78).toFixed(0),
+    'text-anchor': 'middle', 'font-size': '10', 'font-weight': '700', fill: 'var(--ink)',
+    'font-family': 'var(--mono)', 'letter-spacing': '2' }, zoneLayer);
+  zt.textContent = '① ROUTING ENGINE · CLUTCH';
+  var zd = mk('text', { x: pos[1].x.toFixed(0), y: (pos[1].y - specs[1].tip - 63).toFixed(0),
+    'text-anchor': 'middle', 'font-size': '8', 'font-weight': '700', fill: 'var(--red)',
+    'font-family': 'var(--mono)', 'letter-spacing': '1' }, zoneLayer);
+  zd.textContent = 'DISENGAGES → SHIFTS LoE';
+  // dashed halo = the clutch's disengage envelope (see visual-choice note above)
+  mk('circle', { cx: pos[1].x.toFixed(1), cy: pos[1].y.toFixed(1), r: (specs[1].tip + 15).toFixed(1),
+    fill: 'rgba(31,58,68,.05)', stroke: 'var(--ink-soft)', 'stroke-width': '1',
+    'stroke-dasharray': '6 4' }, zoneLayer);
+  var wfMinX = 1e9, wfMaxX = -1e9, wfMinY = 1e9, wfMaxY = -1e9;
+  [0, 2, 3, 4].forEach(function(i){
+    wfMinX = Math.min(wfMinX, pos[i].x - specs[i].tip - 10);
+    wfMaxX = Math.max(wfMaxX, pos[i].x + specs[i].tip + 10);
+    wfMinY = Math.min(wfMinY, pos[i].y - specs[i].tip - 66);
+    wfMaxY = Math.max(wfMaxY, pos[i].y + specs[i].tip + 62);
+  });
+  mk('rect', { x: (wfMinX - 12).toFixed(1), y: (wfMinY - 12).toFixed(1),
+    width: (wfMaxX - wfMinX + 24).toFixed(1), height: (wfMaxY - wfMinY + 24).toFixed(1),
+    fill: 'rgba(194,65,12,.04)', stroke: 'var(--ink-soft)', 'stroke-width': '1',
+    'stroke-dasharray': '6 4' }, zoneLayer);
+  var zt2 = mk('text', { x: (wfMaxX - 8).toFixed(0), y: (wfMinY + 4).toFixed(0),
+    'text-anchor': 'end', 'font-size': '10', 'font-weight': '700', fill: 'var(--red)',
+    'font-family': 'var(--mono)', 'letter-spacing': '2' }, zoneLayer);
+  zt2.textContent = '② DIGITAL WORKFORCE';
+
   // ---- callout labels: above the up-gears, below the down-gears ----
   var side = ['below', 'above', 'below', 'above', 'below'];
   specs.forEach(function(g, i){
-    var col = (i === 0) ? routerColor : workforceColor;
+    var col = g.workforce ? workforceColor : routerColor;
     var up = side[i] === 'above';
     var mainY = up ? pos[i].y - g.tip - 36 : pos[i].y + g.tip + 30;
     var leaderA = up ? [pos[i].x, mainY + 21] : [pos[i].x, mainY - 9];
@@ -620,10 +755,14 @@ Other agents? [keep/rename] &gt; keep</code>
     t2.textContent = g.sub;
   });
 
-  // ---- "YOU" input arrow — torque enters the routing engine ----
-  mk('line', { x1: 58, y1: 330, x2: 108, y2: 330, stroke: 'var(--ink)', 'stroke-width': '1.8' }, labelLayer);
-  mk('path', { d: 'M117,330 L107,325 M117,330 L107,335', stroke: 'var(--ink)', 'stroke-width': '1.8', fill: 'none' }, labelLayer);
-  var you = mk('text', { x: 104, y: 316, 'text-anchor': 'end', 'font-size': '11', 'font-weight': '700',
+  // ---- "YOU" input arrow — torque enters the Main Orchestrator ----
+  var edge0 = pos[0].x - specs[0].tip;
+  mk('line', { x1: (edge0 - 46).toFixed(1), y1: pos[0].y, x2: (edge0 - 12).toFixed(1), y2: pos[0].y,
+    stroke: 'var(--ink)', 'stroke-width': '1.8' }, labelLayer);
+  mk('path', { d: 'M' + (edge0 - 3).toFixed(1) + ',' + pos[0].y + ' L' + (edge0 - 13).toFixed(1) + ',' + (pos[0].y - 5) +
+    ' M' + (edge0 - 3).toFixed(1) + ',' + pos[0].y + ' L' + (edge0 - 13).toFixed(1) + ',' + (pos[0].y + 5),
+    stroke: 'var(--ink)', 'stroke-width': '1.8', fill: 'none' }, labelLayer);
+  var you = mk('text', { x: (edge0 - 14).toFixed(1), y: pos[0].y - 14, 'text-anchor': 'end', 'font-size': '11', 'font-weight': '700',
     fill: 'var(--ink)', 'font-family': 'var(--mono)', 'letter-spacing': '2' }, labelLayer);
   you.textContent = 'YOU';
 
@@ -703,20 +842,20 @@ Other agents? [keep/rename] &gt; keep</code>
     }
 
     /* ---------- static structure ---------- */
-    // row 1: YOU · Scotty · #2 · Tribble
+    // row 1: YOU · Main Orchestrator · #2 · Tribble
     node(40, 60, 120, 50, 'YOU', 'ASSOCIATE · HUMAN', { big: true });
-    node(250, 56, 200, 58, 'SCOTTY ORCHESTRATOR', 'MUSE SPARK · PINNED', { big: true, red: true });
+    node(250, 56, 200, 58, 'MAIN ORCHESTRATOR', 'MUSE SPARK · PINNED', { big: true, red: true });
     node(560, 56, 220, 58, '#2 CONTINUOUS IMPROVEMENT', 'COMPASS · 748 INDEXED · 12 CURATED', { big: true });
     node(930, 56, 140, 58, 'TRIBBLE', 'BOT SPAWNER · ORG HYGIENE', { dashed: true, red: true });
 
-    line(160, 85, 242, 85, true);            // YOU → Scotty
-    line(450, 85, 552, 85, true);            // Scotty → #2
-    line(350, 114, 350, 154, true);          // Scotty ↓ rail A
+    line(160, 85, 242, 85, true);            // YOU → Main Orchestrator
+    line(450, 85, 552, 85, true);            // Main Orchestrator → #2
+    line(350, 114, 350, 154, true);          // Main Orchestrator ↓ rail A
 
-    // rail A + C-Suite (persistent, steady shadow)
+    // rail A + C-Suite (persistent, steady shadow) — skills only, no personal names
     var csuite = [
-      ['KIRK · PRODUCT', 50], ['WORF · SECURITY', 220], ["O'BRIEN · DATA OPS", 390],
-      ['TROI · UX', 560], ['UHURA · COMMS', 730], ['SCOTTY-CTO · ENG', 900]
+      ['PRODUCT', 50], ['SECURITY', 220], ['DATA OPS', 390],
+      ['UX', 560], ['COMMS', 730], ['ENG', 900]
     ];
     line(125, 158, 975, 158);                // rail A
     csuite.forEach(function(c){
@@ -725,8 +864,10 @@ Other agents? [keep/rename] &gt; keep</code>
       line(c[1] + 75, 246, c[1] + 75, 288);          // node → rail B
     });
 
-    // rail B + project orchestrators
-    line(175, 288, 985, 288);                // rail B
+    // rail B + project orchestrators (rail starts at x=125 so the
+    // Product node's drop line lands ON the rail — review fix 1:
+    // connect Product → Gaia Orchestrator)
+    line(125, 288, 985, 288);                // rail B
     var projects = [
       ['GAIA · ORCHESTRATOR', 90, ['SCANNER', 'SIGNAL BUS']],
       ['GEARBOX · ORCH', 360, ['ROUTER', 'CATALOG']],
@@ -769,7 +910,7 @@ Other agents? [keep/rename] &gt; keep</code>
     var badge2 = mk('g', { opacity: '0' }, dyn);
     mk('circle', { r: '13', fill: PAPER, stroke: RED, 'stroke-width': '1.8' }, badge2);
     mk('path', { d: 'M0,-8 V8 M-8,0 H8 M0,-2 L4,3 L-2,4 Z', stroke: RED, 'stroke-width': '1.3', fill: 'none' }, badge2);
-    // scotty pulse
+    // orchestrator pulse
     var pulse = mk('circle', { cx: 350, cy: 85, r: 0, fill: 'none', stroke: RED, 'stroke-width': '2', opacity: '0' }, dyn);
     // work spinner (dashed arc around Gaia agent 1)
     var spin = mk('circle', { cx: 131, cy: 447, r: 17, fill: 'none', stroke: RED, 'stroke-width': '1.6',
@@ -808,16 +949,16 @@ Other agents? [keep/rename] &gt; keep</code>
     function place(el, pt){ el.setAttribute('transform', 'translate(' + pt[0].toFixed(1) + ',' + pt[1].toFixed(1) + ')'); }
     function show(el, on){ el.setAttribute('opacity', on ? '1' : '0'); }
 
-    var P1  = [[160,85],[242,85]];                                   // YOU → Scotty
-    var P2  = [[350,114],[350,158],[125,158],[125,192]];             // Scotty → Kirk
-    var P3  = [[125,246],[125,288],[175,288],[175,322]];             // Kirk → Gaia orch
+    var P1  = [[160,85],[242,85]];                                   // YOU → Main Orchestrator
+    var P2  = [[350,114],[350,158],[125,158],[125,192]];             // Main Orch → Product
+    var P3  = [[125,246],[125,288],[175,288],[175,322]];             // Product → Gaia orch
     var P4  = [[175,376],[131,420]];                                 // orch → agent 1
     var PUP = [[131,510],[131,447],[175,378]];                       // eph → agent → orch
-    var P3r = [[175,324],[175,288],[125,288],[125,248]];             // orch → Kirk (up)
-    var P2r = [[125,194],[125,158],[350,158],[350,116]];             // Kirk → Scotty (up)
-    var P1r = [[244,85],[162,85]];                                   // Scotty → YOU (up)
-    var P2w = [[350,114],[350,158],[295,158],[295,192]];             // Scotty → Worf
-    var P3w = [[295,246],[295,288],[445,288],[445,322]];             // Worf → Gearbox orch
+    var P3r = [[175,324],[175,288],[125,288],[125,248]];             // orch → Product (up)
+    var P2r = [[125,194],[125,158],[350,158],[350,116]];             // Product → Main Orch (up)
+    var P1r = [[244,85],[162,85]];                                   // Main Orch → YOU (up)
+    var P2w = [[350,114],[350,158],[295,158],[295,192]];             // Main Orch → Security
+    var P3w = [[295,246],[295,288],[445,288],[445,322]];             // Security → Gearbox orch
     var P4w = [[445,376],[401,420]];                                 // orch → agent
 
     /* ---------- timeline (ms, 19 s loop) ---------- */
@@ -837,7 +978,7 @@ Other agents? [keep/rename] &gt; keep</code>
       show(stamp1, t >= 2200 && t < 3600);
       var pl = 1 + 0.15 * Math.sin(Math.min(1, (t - 2200) / 240) * Math.PI); // stamp pop
       stamp1.setAttribute('transform', 'translate(350,34) scale(' + pl.toFixed(3) + ')');
-      // scotty pulse on arrival
+      // orchestrator pulse on arrival
       var pp = (t - 1500) / 500;
       if (pp >= 0 && pp <= 1){
         pulse.setAttribute('r', (16 + 30 * pp).toFixed(1));
@@ -948,6 +1089,26 @@ Other agents? [keep/rename] &gt; keep</code>
       o.observe(bar);
     } else fill();
   });
+
+  /* ============ journey timeline markers (FIG. 1A) ============ */
+  (function(){
+    var jline = document.querySelector('.jline');
+    if (!jline) return;
+    var jsteps = Array.prototype.slice.call(jline.querySelectorAll('.jstep'));
+    if (reduce){ jsteps.forEach(function(s){ s.classList.add('passed'); }); return; }
+    var jTick = false;
+    function jUpdate(){
+      jTick = false;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      for (var i = 0; i < jsteps.length; i++){
+        if (jsteps[i].getBoundingClientRect().top < vh * 0.8) jsteps[i].classList.add('passed');
+      }
+    }
+    function onJourneyScroll(){ if (jTick) return; jTick = true; requestAnimationFrame(jUpdate); }
+    window.addEventListener('scroll', onJourneyScroll, {passive:true});
+    window.addEventListener('resize', onJourneyScroll);
+    jUpdate();
+  })();
 })();
 </script>
 </body>
