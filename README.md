@@ -1,6 +1,7 @@
-# Gearbox — Automated Model + LoE Selection for Hermes
+# Gearbox — Automated Model + LoE Selection for Every Harness
 
 [![Live: GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-0e7490?style=flat-square)](https://heyjerrybecker.github.io/gearbox/)
+[![Harnesses](https://img.shields.io/badge/Harnesses-Hermes%20%7C%20Claude%20Code%20%7C%20Claude%20Desktop%20%7C%20ChatGPT%20Desktop%20%7C%20Pi%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Goose-0e7490?style=flat-square)](#-works-with)
 
 **🌐 Live experience:** **[heyjerrybecker.github.io/gearbox](https://heyjerrybecker.github.io/gearbox/)** — router × workforce, living org chart, $300 default.
 
@@ -15,6 +16,25 @@ Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / 
 - **Magic onboarding (2026-12-09):** `./scripts/install.sh` asks ONE question ("Main Orchestrator name? [Scotty]") and does the rest automatically — harness auto-detection, Orchestrator→Bot Spawner→full 9-agent fleet with workflow protocols + learning loops, Router reference table (live EnMaaS availability × industry benchmarks), skills activation map, and an end-to-end self-test before the warm "You're live!" message. See `ONBOARDING.md`
 
 *Built from live AIR Hub + EnMaaS dual-meter ($579.83 combined), Harness² sandbox, and Model×LoE bench ($0.0017 for 12 runs) + GLM sunset verification (M3.3 suite 10/10, 2026-12-09).*
+
+## ✨ Works With
+
+**Your harness, your choice — same Gearbox magic, one-prompt setup:**
+
+| Harness | Type | Status |
+|---------|------|--------|
+| **Hermes Agent** | Primary | ✅ Fully supported — native |
+| **Claude Code** | CLI + Desktop | ✅ Supported via MCP core |
+| **Claude Desktop** | Desktop app | ✅ Supported via MCP core |
+| **ChatGPT Desktop** | Desktop app | ✅ Supported via MCP core |
+| **Pi** | CLI agent | ✅ Supported via MCP core |
+| **Codex** | CLI agent | ✅ Supported via MCP core |
+| **OpenCode** | CLI agent | ✅ Supported via MCP core |
+| **Goose** | CLI agent | ✅ Supported via MCP core |
+
+All harnesses share one contract (`gearbox/0.1`), one MCP core (`src/mcp.js`), one budget meter, and one magic onboarding: `./scripts/install.sh` → one question → fleet + routing + skills → "You're live!" ([See details in hosts/README.md](hosts/README.md))
+
+Requires [EnMaaS registration](https://harness-configs-b6ab21.pages.redhat.com/) — checked at install, never in chat.
 
 ## Measurable Improvement
 
