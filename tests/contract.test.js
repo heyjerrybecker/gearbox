@@ -3,7 +3,8 @@
  * Gearbox cross-platform contract tests — node --test, zero dependencies.
  *
  * P0 acceptance (kirk-v2 §6): the contract validates, and the listed negative
- * fixtures are REJECTED. Count of distinct negative cases below: 15 (>= 10).
+ * fixtures are REJECTED. Count of distinct negative cases below: 24 (>= 10;
+ * 15 original + 9 Worf round-1 scrubber families, 2026-12-09).
  * Plus positive cases: golden v2 row, allowlist, v1-compat over the REAL
  * ledger (read-only — nothing here appends to any ledger).
  */
@@ -172,6 +173,59 @@ test('N14: env-style key assignment in task is rejected', () => {
 test('N15: task over 280 chars is rejected (no host conversation text)', () => {
   const v = validateRow(goldenRow({ task: 'x'.repeat(281) }), 'v2', CLIENTS_FILE);
   assert.strictEqual(v.code, 'TASK_TOO_LONG');
+});
+
+// --- Worf round-1 scrubber families (stack-relevant, 2026-12-09) ----------------
+// Payloads are synthetic fakes. N17 deliberately carries a '+' in the tail so
+// the original openai_key class (\bsk-[A-Za-z0-9_-]{16,}) cannot catch it —
+// only anthropic_key does. N19 uses a truncated xoxe- paste (tail < 10) so only
+// slack_new_style catches it.
+
+test('N16: Google/Vertex API key (AIza…) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'vertex call with AIzaSyB1234567890abcdefghijklmnopqrstuv' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N17: Anthropic key (sk-ant-…) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'use sk-ant-api03-AbC+Def0Ghi1Jkl2Mno3Pqr4Stu5 for this' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N18: Stripe live/test secret key (sk_live_/sk_test_) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'charge via sk_live_A1b2C3d4E5f6G7h8I9j0K1l2 gateway' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+  const v2 = validateRow(goldenRow({ task: 'charge via sk_test_A1b2C3d4E5f6G7h8I9j0K1l2 gateway' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v2.code, 'SECRET_SHAPED');
+});
+
+test('N19: Slack new-style truncated token (xoxe-…) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'notify xoxe-1-partial token' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N20: npm token (npm_…) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'publish with npm_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N21: HuggingFace token (hf_…) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'model pull hf_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N22: SendGrid key (SG.a.b) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'mail via SG.A1b2C3d4E5f6G7h8I9j0K1.A2b3C4d5E6f7G8h9I0j1K2l3M4n5O6p7Q8r9S0t1u2' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N23: Twilio API key SID (SK…32 hex) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'sms via SK0123456789abcdef0123456789abcdef' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
+});
+
+test('N24: GitLab feed token (glft-…) in task is rejected', () => {
+  const v = validateRow(goldenRow({ task: 'feed fetch glft-A1b2C3d4E5f6G7h8I9j0K1l2' }), 'v2', CLIENTS_FILE);
+  assert.strictEqual(v.code, 'SECRET_SHAPED');
 });
 
 test('N-extra: bad cost_basis value is rejected', () => {

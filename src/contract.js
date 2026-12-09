@@ -44,14 +44,38 @@ const TASK_MAX_CHARS = 280; // task is a short label, never host conversation te
  * Secret-shaped patterns. Match => the append is REJECTED outright (fail
  * closed). Deliberately broad on token families we actually handle at Red Hat
  * (EnMaaS keys, GitLab PATs, SSO JWTs) plus the common public shapes.
+ *
+ * Worf round-1 widening (2026-12-09): families live in our stack that the
+ * original 10 missed — Google/Vertex `AIza`, Anthropic `sk-ant-` (base64 tails
+ * with +/= broke the openai_key class), Stripe `sk_live_`/`sk_test_` (underscore,
+ * not hyphen), Slack new-style `xoxe-`, npm `npm_`, HuggingFace `hf_`, SendGrid
+ * `SG.a.b`, Twilio `SK…`, GitLab feed/runner/deploy/CI/org tokens. Prefixes
+ * unique to a secret family (sk-ant-, xoxe-, glXX-) match prefix-only so a
+ * truncated paste still fails closed; prefixes that can occur in prose (npm_,
+ * hf_, SG., sk_live_) require a realistic tail to avoid false-positive
+ * rejection of legitimate labels.
+ *
+ * Scope note (accepted residual): unlabeled opaque/base64 blobs with no
+ * recognizable family prefix are inherently out of scope for a 280-char
+ * task-label scrubber. That residual is accepted because `task` is a short
+ * routing label, never host conversation text.
  */
 const SECRET_PATTERNS = [
   { name: 'bearer_token', re: /\bbearer\s+[A-Za-z0-9._~+/=-]{16,}/i },
   { name: 'jwt', re: /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/ },
   { name: 'openai_key', re: /\bsk-[A-Za-z0-9_-]{16,}/ },
+  { name: 'anthropic_key', re: /\bsk-ant-/ },
+  { name: 'google_key', re: /\bAIza[0-9A-Za-z_-]{30,}/ },
+  { name: 'stripe_key', re: /\b[psr]k_(live|test)_[A-Za-z0-9]{16,}/ },
   { name: 'gitlab_pat', re: /\bglpat-[A-Za-z0-9_-]{16,}/ },
+  { name: 'gitlab_token', re: /\bgl(rt|ft|dt|cbt|soat)-[A-Za-z0-9_-]{8,}/ },
   { name: 'github_pat', re: /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}/ },
-  { name: 'slack_token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}/ },
+  { name: 'slack_token', re: /\bxox[baprscde]-[A-Za-z0-9.-]{10,}/ },
+  { name: 'slack_new_style', re: /\bxoxe-/ },
+  { name: 'npm_token', re: /\bnpm_[A-Za-z0-9]{20,}/ },
+  { name: 'huggingface_token', re: /\bhf_[A-Za-z0-9]{20,}/ },
+  { name: 'sendgrid_key', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/ },
+  { name: 'twilio_key', re: /\bSK[0-9a-fA-F]{32}\b/ },
   { name: 'aws_key', re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: 'private_key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
   { name: 'env_key_assignment', re: /\b(ENMAAS[A-Z_]*KEY|ENMAAS_KEY|API_?KEY|SECRET|PASSWORD|TOKEN)\s*[=:]\s*["']?[A-Za-z0-9._~+/=-]{12,}/i },
