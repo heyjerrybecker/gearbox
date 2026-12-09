@@ -18,7 +18,7 @@ One install, four homes. The Gearbox value — model routing over a live catalog
 ## §2 What exists today (baseline)
 
 Per the brief, all **[R]** unless noted:
-- Hermes-only: `src/router.js`, `live-catalog.json` (40 models), `live-skills.json` (748→12 Compass), `ledger.jsonl`, `enmaas_poller.sh` + `budget_poller_cron.sh` dual-meter ($300 default cap; $240/$270/$285 thresholds), Tribble bot-factory + fleet plan, project orchestrators (Gaia/Gearbox/Jira Alt/PLM), dual QA (#1 project → #2 C-suite → /loop), #2 recursive ledger→matrix re-rank.
+- Hermes-only: `src/router.js`, `live-catalog.json` (40 models), `live-skills.json` (748→12 Compass), `ledger.jsonl`, `enmaas_poller.sh` + `budget_poller_cron.sh` dual-meter ($300 default cap; $240/$270/$285 thresholds), Tribble bot-factory + fleet plan, project orchestrators (Gaia/Gearbox/Jira Alt/PLM), dual QA (#1 project → Router Agent C-suite → /loop), Router Agent recursive ledger→matrix re-rank.
 - Gearbox page `docs/index.html` generalized to Associate (6900dff), live at heyjerrybecker.github.io/gearbox.
 - Missing: the three target clients lack `profiles/*`, `model_map`, keychain `key_cmd`, `HERMES_HOME`. Their native extensibility: Claude CLI (skills/plugins/hooks), Pi (extensions/tools), ChatGPT Desktop (Custom GPTs / connectors / Canvas / Codex bridge).
 
@@ -43,7 +43,7 @@ Capabilities rows; ✅ native fit, 🟡 shim/partial, ❌ not promised (§7).
 | Ledger (append per subtask) | ✅ | ✅ hook appends | ✅ extension appends | 🟡 connector writes; Chat UX is weakest |
 | Budget caps + pollers | ✅ dual-meter | 🟡 pre-call gate shim | 🟡 | 🟡 best-effort via connector; **no local cron guarantee** |
 | Tribble workforce (persistent bots) | ✅ | 🟡 persistent = files, bots = roles | 🟡 | 🟡 manifest-as-docs, no live roster (§6.4) |
-| Dual QA / #2 re-rank | ✅ | ✅ scriptable | ✅ | 🟡 manual discipline, not enforced |
+| Dual QA / Router Agent re-rank | ✅ | ✅ scriptable | ✅ | 🟡 manual discipline, not enforced |
 | Key handling | ✅ keychain | 🟡 env/OS keychain via hooks | 🟡 | 🟡 connector-held, never in GPT text |
 | Persistence | ✅ profiles | 🟡 project files (CLAUDE.md/skills dir) | 🟡 per extension | ❌ Chat sessions ephemeral; Codex workspace |
 
@@ -66,7 +66,7 @@ Per-adapter scope one-liners:
 
 ## §6 Phases, $ caps, and gates
 
-Caps are proposed ceilings on LLM spend [A], for #2 to replace (per GES precedent). Standard per-phase discipline: one delegation level, max 2 concurrent agents, Worf PASS before commit, ledger entry per subtask, max 3 QA-loop iterations then escalate to Jerry.
+Caps are proposed ceilings on LLM spend [A], for the Router Agent to replace (per GES precedent). Standard per-phase discipline: one delegation level, max 2 concurrent agents, Worf PASS before commit, ledger entry per subtask, max 3 QA-loop iterations then escalate to Jerry.
 
 **P0 Contract & key spike — $0, size S.**
 Write the v0.1 contract schema (Scotty-CTO pairing), validate against real ledger/catalog/skill artifacts, and spike key handling per non-Hermes client (env vars / OS keychain / connector-held) with a no-secrets-in-logs audit.
@@ -83,7 +83,7 @@ Write the v0.1 contract schema (Scotty-CTO pairing), validate against real ledge
 
 **P4 Shared-contract hardening + workforce org — $10, size M.**
 One ledger convergence proof across all four homes (same day, same task shape, four entries, one reconciliation); Tribble roster expressed per home (persistent files where possible, manifest docs where not); C-suite/project-team roles mapped (§6.4); dual QA wired.
-*Acceptance:* cross-home ledger reconciliation exact; a skill edited at source shows updated in all homes after refresh (staleness detection works); #2 re-rank runs over the combined ledger. *Gate:* Worf + Scotty-CTO joint PASS.
+*Acceptance:* cross-home ledger reconciliation exact; a skill edited at source shows updated in all homes after refresh (staleness detection works); Router Agent re-rank runs over the combined ledger. *Gate:* Worf + Scotty-CTO joint PASS.
 
 ### 6.4 C-suite and project teams without a persistent roster
 [A] Where a client has no live bot roster: the *org chart is data*, not processes. A `workforce.json` (roster: name, role, skills, delegation level, budget authority) is part of the contract; each adapter renders it as its native equivalent — Claude CLI agent docs, Pi extension config, ChatGPT a manifest doc the model reads. Agents are instantiated per-session from the manifest; the ledger's `home` + `agent` fields keep accountability even when the "agent" is a role played by a session. What we do not promise: background autonomy, cross-session memory, or scheduled work outside Hermes.
@@ -95,7 +95,7 @@ One ledger convergence proof across all four homes (same day, same task shape, f
 - **R3 Rate limits / API drift** — clients change extension APIs; contract versioning fails closed. ChatGPT Desktop (Custom GPTs/connectors) drifts most [A].
 - **R4 UX deltas** — Chat cannot do scheduled, persistent, or file-local operations. Promise: read + best-effort ledger + skill docs. Do not promise: local polling, autonomous background agents, guaranteed pre-call caps in Chat.
 - **R5 Catalog/ledger fork risk** — the moment a home edits its "copy," the contract is dead. Catalog writes go only through `pending-model-change` review; ledger is append-only from all homes; forks fail verification.
-- **R6 Cost blowout from four homes** — more homes, more spend. Caps are per-ledger, not per-home (one shared meter) [A]; #2 to ratify or split (D4).
+- **R6 Cost blowout from four homes** — more homes, more spend. Caps are per-ledger, not per-home (one shared meter) [A]; the Router Agent to ratify or split (D4).
 
 ## §8 Acceptance (overall)
 
@@ -105,11 +105,11 @@ Each adapter has: (1) an install→verify→ledger-log loop that passes from cle
 
 - **D1** Ratify the four-home scope (brief says Claude CLI, Pi, ChatGPT Desktop — confirm Codex is in, other clients out for v1).
 - **D2** Core hosting: shared files vs. small service vs. per-home sync shims — Scotty-CTO.
-- **D3** One shared budget meter vs. per-home caps — #2.
-- **D4** Ratify/replace the $ caps above with #2's routing matrix.
+- **D3** One shared budget meter vs. per-home caps — Router Agent.
+- **D4** Ratify/replace the $ caps above with Router Agent's routing matrix.
 - **D5** ChatGPT Desktop Chat v1 depth: read-only vs. best-effort ledger writes.
 - **D6** Whether `workforce.json` becomes contract-native or stays a Gearbox convention.
 
 ## §10 Handoff status
 
-Not committed or pushed. Not handed to the Gearbox Project Orchestrator — per the brief, handoff requires orchestrator existence confirmation (create via Tribble if needed) and distribution with detailed bot instructions, dual QA, and #2 routing per subtask. That's the next step once D1–D4 land.
+Not committed or pushed. Not handed to the Gearbox Project Orchestrator — per the brief, handoff requires orchestrator existence confirmation (create via Tribble if needed) and distribution with detailed bot instructions, dual QA, and Router Agent routing per subtask. That's the next step once D1–D4 land.

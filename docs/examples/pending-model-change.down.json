@@ -11,22 +11,22 @@
     "price_usd_per_mtok": { "in": 2.0, "out": 10.0 }
   },
   "proposed": {
-    "provider": "enmaas-chat",
-    "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "provider": "enmaas-responses",
+    "model": "gpt-6-luna",
     "reasoning_effort": "low",
-    "price_usd_per_mtok": { "in": 0.26, "out": 0.93 }
+    "price_usd_per_mtok": { "in": 0.1, "out": 0.5 }
   },
   "direction": "down",
   "task": "pm_triage",
-  "reason": "Measured bench: DeepSeek:low wins pm_triage at $0.0001 and 1.5s versus Sol at list tier. List price is 4.6x cheaper on input and 10.8x cheaper on output.",
+  "reason": "gpt-6-luna is the cheapest credible tier on the live catalog ($0.10/$0.50 list) and a matrix alternate for pm_triage/ops_summary; 20x cheaper than Sol on input and output at list price. (The 2026-12-02 example routed to DeepSeek-V4.1-Flash, retired from routing 2026-12-09 at the EnMaaS sunset; GLM-5-3 is the verified sub-agent default.)",
   "est_cost_delta_usd": {
-    "per_task": -0.0315,
+    "per_task": -0.038,
     "basis": "list_price",
     "note": "10K in / 2K out list-price arithmetic, not an invoice figure."
   },
   "status": "draft",
   "evidence": {
-    "bench_run": "d50aecea504d40189e07409d19ae5eae",
-    "catalog_generated_at": "2026-12-02T19:23:53Z"
+    "note": "matrix alternate (workforce-budget/modes.json); catalog list price",
+    "catalog_generated_at": "2026-12-09T12:21:46Z"
   }
 }

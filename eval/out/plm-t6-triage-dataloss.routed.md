@@ -1,15 +1,15 @@
 {
-  "priority": "P3",
-  "sla_response_hours": 16,
-  "sla_fix_due": "2026-12-08",
-  "owner_team": "PLM Connector Engineering",
+  "priority": "P2",
+  "sla_response_hours": 4,
+  "sla_fix_due": "2026-12-11",
+  "owner_team": "PLM Connector - Sync/Entitlements",
   "related_items": ["PLM-5013"],
-  "rationale": "P3: limited data-integrity inconsistency during failed sync rollback, <0.5% rows and 11/140 customers, none strategic; documented re-run workaround exists. Not P4 because data mutation/audit mismatch, not cosmetic. Not P2 because no major outage or high-strategic limited set; no data loss escalation. P3 response due 2026-12-08; fix target is next minor release (date not specified in policy).",
+  "rationale": "Impact, not reporter tone, sets severity. Silent data mutation: entitlement rows hold wrong quantities at rest while audit logs diverge — a data integrity defect, not cosmetic. Base assessment is P3 (limited scope: 11/140 customers, ~6% fleet share, no strategic accounts, documented 10-minute workaround). However, the policy escalates one level for data loss, and persistent incorrect stored values with divergent audit records qualify. Result: P2. Response SLA 4 business hours; fix target 5 business days from Friday 2026-12-04, due 2026-12-11. PLM-5013 is display-only and not a duplicate; link only.",
   "blocking_questions": [
-    "Can we obtain a reproducible failing batch and DB state dump at the rollback boundary?",
-    "Which 11 customers are affected, and are any strategic accounts not reflected in telemetry?",
-    "Is the audit log post-sync value authoritative for reconciliation, and does re-running restore all affected rows?",
-    "What is the scheduled date for the next minor release?"
+    "Does the rollback corruption ever persist after a subsequent successful sync, or is it always self-correcting as the reporter claims?",
+    "Can the affected customers' audit logs be used to quantify how many entitlement rows currently hold incorrect quantities at rest?",
+    "Is there any path where the divergent audit log values are used downstream (billing, compliance) rather than just reports/exports?",
+    "Can engineering obtain a DB state dump at a rollback boundary to reproduce, given no failing batch is currently reproducible?"
   ],
   "escalation_needed": false
 }

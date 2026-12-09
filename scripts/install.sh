@@ -73,7 +73,7 @@ p.write_text(json.dumps(d, indent=2) + "\n")
 PY
 
 echo "Team: $ORCH (Main Orchestrator) + skill defaults:"
-echo "  #2 Router · Tribble Bot Spawner · Iris CXO · Scotty-CTO ·"
+echo "  Router Agent · Tribble Bot Spawner · Iris CXO · Scotty-CTO ·"
 echo "  Kirk PM (Product+Project) · Worf Security · O'Brien Ops · Uhura Comms"
 echo "Rename any agent later: hermes profile rename <old> <new>"
 

@@ -4,12 +4,12 @@
 
 ```
 Jerry ──► Scotty Orchestrator (Muse Spark, pinned)
-            ├─► #2 Router ──► model + LoE + Compass Skill per subtask
+            ├─► Router Agent ──► model + LoE + Compass Skill per subtask
             │         (recursive: learns from ledger.jsonl cost/latency/quality/skills_used)
             │
             ├─► C-Suite (persistent, fleet owners):
             │     Kirk (PM: Product + Project), Worf (Security), O'Brien (Ops),
-            │     Iris (CXO), Uhura (Comms), Scotty-CTO (CTO), #2 (Router)
+            │     Iris (CXO), Uhura (Comms), Scotty-CTO (CTO), Router Agent
             │     └─► Each manages a fleet of sub-agents ACROSS projects by skillset
             │         └─► Final QA gate for work in their domain (domain-specific check)
             │
@@ -38,8 +38,8 @@ Jerry ──► Scotty Orchestrator (Muse Spark, pinned)
 | Role | Owns | Quality Gate |
 |------|------|--------------|
 | **You** | Intent, priorities, final human approval | — |
-| **Scotty Orchestrator** | Routes intent → C-suite + #2, verifies before apply | Overall |
-| **#2** | Right-fit model + LoE + Compass Skill per subtask, recursive learning | Package optimality |
+| **Scotty Orchestrator** | Routes intent → C-suite + Router Agent, verifies before apply | Overall |
+| **Router Agent** | Right-fit model + LoE + Compass Skill per subtask, recursive learning | Package optimality |
 | **Tribble** | Creates/retires bots, decides persistent vs ephemeral, maintains org chart, detects when context outgrows an agent | Org hygiene |
 | **C-Suite** | Detailed implementation plan (model/LoE appropriate), domain QA for fleet | Domain QA #2 |
 | **Project Orchestrator** | Breaks plan, assigns, QA's work before it leaves the project | Project QA #1 |
@@ -48,10 +48,10 @@ Jerry ──► Scotty Orchestrator (Muse Spark, pinned)
 ## Flow: One Prompt → Closed Loop
 
 1. **You → Scotty:** "Build X for PLM" (intent + acceptance criteria if you have them)
-2. **Scotty → C-Suite + #2 in parallel:**
+2. **Scotty → C-Suite + Router Agent in parallel:**
    - C-suite drafts implementation plan (using their own recommended model/LoE — e.g., Scotty-CTO on GLM medium for engineering plans)
-   - #2 simultaneously assigns model/LoE/skill package per subtask from live-catalog.json + live-skills.json + model_loe_matrix
-3. **C-Suite plan → Project Orchestrator:** learns the plan, breaks into subtasks, assigns to working agents with the packages #2 chose
+   - The Router Agent simultaneously assigns model/LoE/skill package per subtask from live-catalog.json + live-skills.json + model_loe_matrix
+3. **C-Suite plan → Project Orchestrator:** learns the plan, breaks into subtasks, assigns to working agents with the packages the Router Agent chose
 4. **Working agents execute:** can spawn ephemeral sub-agents for tool-heavy steps; each logs skills_checked/skills_used/cost/latency to ledger.jsonl
 5. **QA Loop #1 — Project Orchestrator:** checks against acceptance criteria/outcomes. Fail → back to worker with specific fixes → /loop
 6. **QA Loop #2 — C-Suite:** fleet owner does domain check (e.g., Worf for security, Scotty-CTO for tech soundness). Fail → back to worker with specifics → /loop
@@ -74,7 +74,7 @@ Jerry ──► Scotty Orchestrator (Muse Spark, pinned)
 - Action: Tribble forks into two focused agents, copies relevant history, updates org chart, retires the overloaded name if needed
 - Ledger tracks: original → forked agents + reason
 
-## #2's Recursive Loop
+## Router Agent's Recursive Loop
 
 ```
 ledger.jsonl (cost/latency/quality/skills_used)
@@ -105,7 +105,7 @@ Every task becomes a training point. No manual re-tuning.
 
 Each team: cross-functional as needed (e.g., PLM team includes a Worf-aligned security check for data handling, an Iris-aligned UX check for docs).
 
-## Phased Build Plan (bounded, Worf-gated, to hand to #2)
+## Phased Build Plan (bounded, Worf-gated, to hand to Router Agent)
 
 **Phase 1 — Org Chart Schema (Tribble + O'Brien)**
 - Define `workforce-budget/org-chart.json` (persistent agents, project teams, fleets, lifecycle: persistent/ephemeral)
@@ -120,10 +120,10 @@ Each team: cross-functional as needed (e.g., PLM team includes a Worf-aligned se
 **Phase 4 — Dual QA Loop (All C-Suite + Project Orchestrators)**
 - QA #1 (project orchestrator) → QA #2 (C-suite domain) → /loop with specific fixes until both PASS. Log QA cycles to ledger. Worf PASS.
 
-**Phase 5 — #2 Recursive Learning (#2 + Scotty-CTO)**
+**Phase 5 — Router Agent Recursive Learning (Router Agent + Scotty-CTO)**
 - Nightly re-rank of model_loe_matrix and skill relevance from ledger. Update live catalog consumers. Worf PASS.
 
-**Phase 6 — Context Partitioning Review (Tribble + #2)**
+**Phase 6 — Context Partitioning Review (Tribble + Router Agent)**
 - Audit context per agent, propose splits where overloaded, measure collective context gains.
 
 Each phase: $ cap, one level deep delegation, max 2 concurrent, Worf PASS before commit, ledger logged, Scotty pinned excluded.
@@ -131,6 +131,6 @@ Each phase: $ cap, one level deep delegation, max 2 concurrent, Worf PASS before
 ## Acceptance Criteria (Whole System)
 
 - Associate prompts once → C-suite plans → Project orchestrator assigns → Workers execute → Dual QA loops → Verified artifact back to Jerry, with ledger entry.
-- #2's packages visibly improve over 10+ tasks (cost down or quality up vs baseline).
+- Router Agent's packages visibly improve over 10+ tasks (cost down or quality up vs baseline).
 - Tribble's org chart is accurate, persistent agents hold project context, ephemeral agents leave no cruft.
 - No secrets in logs, every config change via draft card + human tap for ups, Scotty never auto-targeted.

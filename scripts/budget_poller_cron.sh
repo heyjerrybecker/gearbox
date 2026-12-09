@@ -1,5 +1,5 @@
 #!/bin/bash
-# #2 Router - AIR Hub poller (12m) - NEVER logs Bearer value
+# Router Agent - AIR Hub poller (12m) - NEVER logs Bearer value
 # Reads gitlab.cee + linear via MCP are separate; this handles AIR spend only
 set -e
 TOKEN=$(security find-generic-password -s air-hub-token -a air-api -w 2>/dev/null || true)
@@ -7,7 +7,7 @@ if [ -z "$TOKEN" ]; then
   echo '{"source":"air_hub","status":"no_token","at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","msg":"Run store_air_token.sh after /auth/login - token expired after 15m"}'
   exit 0
 fi
-# Fetch budget - only mtd_spend/today spend are needed for #2 mode logic
+# Fetch budget - only mtd_spend/today spend are needed for the Router Agent mode logic
 RESP=$(curl -sS --max-time 10 -H "Authorization: Bearer $TOKEN" https://air-hub-733987688013.us-east4.run.app/api/v1/ai/budget 2>&1)
 unset TOKEN
 # Sanitize - only keep numeric spend, drop cost_center PII

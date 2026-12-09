@@ -1,6 +1,6 @@
 {
   "harness": "hermes-personal-os",
-  "owner": "data (#2 Router)",
+  "owner": "data (Router Agent)",
   "purpose": "Log every routed task (Normal/Budget) + AIR Hub spend to MLflow for trend learning",
   "mlflow": {
     "tracking_uri": "/Users/jbecker/.gaia/mlflow/mlflow.db",
@@ -39,7 +39,7 @@
   },
   "air_hub": {
     "source": "GET /api/v1/ai/budget (mtd_spend) + /api/v1/ai/openai/my-activity (spend_cents) + my-activity/chatgpt-enterprise",
-    "poll_cadence": "12min (TTL 15m), gated by #2",
+    "poll_cadence": "12min (TTL 15m), gated by the Router Agent",
     "never_log": [
       "Bearer token value",
       "cost_center PII"
@@ -47,7 +47,7 @@
     "current_verified": "2026-11-25T20:19:30Z mtd_spend $550.93, today $1.63, 6 days left"
   },
   "trend_learning": {
-    "goal": "Predict burn so #2 can recommend mode switches before 90/95% triggers, eventually never hit $595 cap",
+    "goal": "Predict burn so the Router Agent can recommend mode switches before 90/95% triggers, eventually never hit $595 cap",
     "inputs": [
       "daily budget burn from AIR",
       "per-agent cost from routing table estimates",

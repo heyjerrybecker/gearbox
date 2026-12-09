@@ -3,7 +3,7 @@
 **Author:** Kirk (PM) · **Input:** `docs/gaia-ges-brief.md`
 **Status:** DRAFT — not committed, not handed off.
 **Relationship to `docs/gaia-ges-plan.md`:** that file already existed (untracked, authored by a `glm-5-3` PM subagent) when I went to write. I did not overwrite it. This v2 adds what the brief asked for and v1 lacks: per-phase $ caps, negative-test acceptance, the two-client ownership proof design, L1→L3 entry criteria, Tribble wiring, and a mapping onto the existing Gaia backlog. Someone should merge the two (**D0**).
-**LoE/model package:** #2's routing package was not received. Caps and sizes below are my proposals for #2 to replace.
+**LoE/model package:** Router Agent's routing package was not received. Caps and sizes below are my proposals for the Router Agent to replace.
 
 ## Evidence labels
 **[V]** verified by me this session · **[R]** read in a source, not independently tested · **[A]** assumption/recommendation · **[?]** unknown
@@ -120,7 +120,7 @@ Ledger per the fleet plan plus `spec_valid`, `repair_count`, `render_ok`, `scope
 R1 displacing containment (#132/#198/#227 audit) — P5 external exposure is gated on them · R2 permission leak (blocked until entitlement propagation exists) · R3 injection via attacker-influenced signal text rendered in UI · R4 MCP Apps host variance + unverified Python server support · R5 personalization on weak evidence (α=0.25, small studies) · R6 hosting dependency for `render_url` · R7 scope creep into a Jira replacement.
 
 ## §10 Decisions needed (not mine)
-**D0** merge or choose between v1 and this v2 · **D1** confirm GES is authorized (the brief says Jerry approved; I haven't seen it) · **D2** brick list · **D3** first MCP Apps host and second proof client · **D4** `render_url`: wait for hosting vs local viewer · **D5** #149/#195/#233/#230 as GES patterns? notification channel · **D6** ratify/replace $ caps with #2's matrix · **D7** L2 go/no-go (later).
+**D0** merge or choose between v1 and this v2 · **D1** confirm GES is authorized (the brief says Jerry approved; I haven't seen it) · **D2** brick list · **D3** first MCP Apps host and second proof client · **D4** `render_url`: wait for hosting vs local viewer · **D5** #149/#195/#233/#230 as GES patterns? notification channel · **D6** ratify/replace $ caps with Router Agent's matrix · **D7** L2 go/no-go (later).
 
 ## §11 Handoff status
-Not committed or pushed (the gearbox tree has unrelated modified files). **Not handed to the Gaia Orchestrator:** the brief's preconditions were #2's routing package (not received) and the orchestrator existing ([?]). I asked Tribble for nothing.
+Not committed or pushed (the gearbox tree has unrelated modified files). **Not handed to the Gaia Orchestrator:** the brief's preconditions were Router Agent's routing package (not received) and the orchestrator existing ([?]). I asked Tribble for nothing.

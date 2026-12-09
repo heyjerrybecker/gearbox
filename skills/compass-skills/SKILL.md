@@ -1,6 +1,6 @@
 ---
 name: compass-skills
-description: Use when Compass skills might improve a task — let #2 check relevance before delegating.
+description: Use when Compass skills might improve a task — let Router Agent check relevance before delegating.
 ---
 
 When you receive a task, use the Compass skills snapshot to pick relevant skills — but **remember you must check the actual skill docs for instructions**. Catalog hits are only a signal, not installation.
@@ -20,12 +20,12 @@ When you receive a task, use the Compass skills snapshot to pick relevant skills
 - OAuth is the server's recommended auth but needs an interactive browser login; adopting it is a Jerry + security-gate decision. Until then the API key stays the only auth path.
 - Output is 0600 and deterministic; a degraded run (no key / MCP error / empty catalog) never overwrites a healthy snapshot (`--force` to override) and exits non-zero.
 
-## What #2 needs to check each time
+## What the Router Agent needs to check each time
 
 1. **Read the catalog snapshots.** Start with `~/.hermes/workforce-budget/live-skills.json` (Compass MCP skills catalog, 0600) for skills, and `~/.hermes/workforce-budget/live-catalog.json` for model prices. If a snapshot is missing or says `degraded: true`, log it and continue — don't block, don't pretend the skill catalog is empty. Refresh with the script above if the data is stale.
 2. **See if a skill could help.** Match what the user asked for against skill `name`, `title`, `tags`, and `text_excerpt` (tags include namespace like `plm`/`ai5-marketplace`, lifecycle like `lifecycle:alpha`, categories like `security`/`monitoring`, and `mcp`/`ai-hub-skills` hints). Prefer skills whose description names the kind of work over pure keyword overlap.
 3. **Follow the skill, don't invent it.** A catalog entry alone doesn't put the skill on your machine. Open the entry's `source_url` (its SKILL.md in the source repo) and README, and follow what *the skill* says to do (dependencies, setup, client command). Compass doesn't install skills for you, and a catalog hit doesn't mean every agent can use it — check `spec.agents` compatibility claims when present, and treat them as claims.
-4. **Pick the package together.** Skill + model + effort level travel as one — a thorough skill can let you use a cheaper model, a lighter skill needs less setup. Routes that drive live Compass MCP calls are floored at `GLM-5-3:low` (task class `compass_lookup`, or `compassCalls: true`) — never DeepSeek/Luna for live tool-use. Note the `skills_checked`, which ones you chose, and why, in `~/.hermes/workforce-budget/ledger.jsonl` next to the cost and time. Let #2 use that history to learn what actually saved money versus what just looked relevant.
+4. **Pick the package together.** Skill + model + effort level travel as one — a thorough skill can let you use a cheaper model, a lighter skill needs less setup. Routes that drive live Compass MCP calls are floored at `GLM-5-3:low` (task class `compass_lookup`, or `compassCalls: true`) — never Luna for live tool-use. Note the `skills_checked`, which ones you chose, and why, in `~/.hermes/workforce-budget/ledger.jsonl` next to the cost and time. Let the Router Agent use that history to learn what actually saved money versus what just looked relevant.
 
 ## Quick reads
 

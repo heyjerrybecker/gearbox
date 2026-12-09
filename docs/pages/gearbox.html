@@ -284,8 +284,8 @@
             <h3>The C-Suite plans cheap</h3>
             <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 3.6h7v7l-8.8 8.8-7-7z"/><circle cx="16.7" cy="7.3" r="1.5"/></svg></span>
           </div>
-          <p>The <b>C-Suite planners</b> and <b>#2</b> break the request into subtasks, and #2 stamps each with a package — model, LoE, Compass skill — picked from the live <b>40-model catalog</b>: cheapest that passes. Frontier models only on proof: complexity ≥ 4, budget headroom &gt; 10%, probe parity at ≤ 50% cost.</p>
-          <div class="jfacts">40-model catalog · ~$0.0001–0.0003 per default route · frontier gated</div>
+          <p>The <b>C-Suite planners</b> and the <b>Router Agent</b> break the request into subtasks, and the Router Agent stamps each with a package — model, LoE, Compass skill — picked from the live <b>40-model catalog</b>: cheapest that passes. Frontier models only on proof: complexity ≥ 4, budget headroom &gt; 10%, probe parity at ≤ 50% cost.</p>
+          <div class="jfacts">40-model catalog · ~$0.0003–0.006 per default route · frontier gated</div>
         </div>
       </li>
       <li class="jstep rv">
@@ -328,7 +328,7 @@
             <h3>Verified work returns</h3>
             <span class="jico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17.5l4.6-4.6 3.2 3.2 5.6-6.2"/><path d="M13.6 9.9h3.8v3.8"/></svg></span>
           </div>
-          <p>A <b>verified artifact</b> + test results + a ledger entry come back to you. Every task logs cost, latency, quality and skills used; overnight, #2 re-ranks the model×LoE matrix so the next request starts smarter than the last.</p>
+          <p>A <b>verified artifact</b> + test results + a ledger entry come back to you. Every task logs cost, latency, quality and skills used; overnight, the Router Agent re-ranks the model×LoE matrix so the next request starts smarter than the last.</p>
           <div class="jfacts">verified artifact + ledger entry · nightly re-rank · next request starts smarter</div>
         </div>
       </li>
@@ -347,7 +347,7 @@
         <span class="num">01</span>
         <h3>Triage</h3>
         <p>Task classified; complexity scored 1–5; budget headroom read from the EnMaaS dual-meter.</p>
-        <div class="model">DeepSeek-Flash:low · 1.5 s · ~$0.0001</div>
+        <div class="model">GLM-5.3:low · 3 s · ~$0.0004</div>
       </div>
       <div class="stage rv">
         <span class="num">02</span>
@@ -364,7 +364,7 @@
       <div class="stage rv">
         <span class="num">04</span>
         <h3>Log &amp; learn</h3>
-        <p>Model, provider, LoE, reason, and cost logged per class — #2 re-ranks the matrix nightly from the ledger.</p>
+        <p>Model, provider, LoE, reason, and cost logged per class — the Router Agent re-ranks the matrix nightly from the ledger.</p>
         <div class="model">MLflow · hermes-budget-trends</div>
       </div>
     </div>
@@ -373,16 +373,16 @@
       <table>
         <thead><tr><th>Task class</th><th>Default package</th><th>Bench signal</th></tr></thead>
         <tbody>
-          <tr><td><b>pm_triage</b></td><td>DeepSeek-Flash:low · 1.5 s · $0.0001</td><td>conf 0.78 — GLM:low if nuance</td></tr>
+          <tr><td><b>pm_triage</b></td><td>GLM-5.3:low · 3 s · $0.0004</td><td>10/10 suite verified 2026-12-09</td></tr>
           <tr><td><b>ops_summary</b></td><td>GLM-5-3:low · 3 s · $0.0003</td><td>conf 0.81</td></tr>
           <tr><td><b>sec_check</b></td><td>GLM-5-3:low · 3 s · $0.0003</td><td>conf 0.85</td></tr>
         </tbody>
       </table>
-      <div class="cap">model_loe_matrix — source: MLflow bench d50aecea ($0.0017 for 12 runs) · policy: #2 assigns model+effort, Harness² refines as models roll out</div>
+      <div class="cap">model_loe_matrix — source: MLflow bench d50aecea ($0.0017 for 12 runs) + GLM verification 2026-12-09 (10/10) · policy: Router Agent assigns model+effort, Harness² refines as models roll out</div>
     </div>
 
     <div class="flow-rule rv">
-      <strong>ROUTING RULE (locked 2026-12-01):</strong> default to GLM:low / Flash:low; escalate to frontier only on proof. <span class="rz">Unknown ≠ zero</span> — a missing meter reading is never treated as $0 spend.
+      <strong>ROUTING RULE (v1.1, 2026-12-09):</strong> default to GLM:low / Luna:low; escalate to frontier only on proof. <span class="rz">Unknown ≠ zero</span> — a missing meter reading is never treated as $0 spend.
     </div>
 
     <div class="meter-block rv">
@@ -419,7 +419,7 @@
         <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 44 L24 24 L36 34 L54 10"/><path d="M40 10 h14 v14"/></g></svg>
         <div class="val" data-count="60" data-suffix="%+">&gt;0%+</div>
         <div class="lbl">Cost reduction vs frontier defaults</div>
-        <div class="src">≤$0.0003 avg on default routes (GLM:low / DeepSeek:low) · bench d50aecea: $0.0017 / 12 runs</div>
+        <div class="src">~$0.003 avg on default routes (GLM:low) · M3.3 10-task suite 2026-12-09: 10/10 at 13.3% of baseline cost</div>
       </div>
       <div class="proof-card rv">
         <svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="var(--red)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="30" r="20"/><path d="M30 18 v12 l9 6"/></g></svg>
@@ -456,7 +456,7 @@
         <g id="orgNodes"></g>
         <g id="orgDyn"></g>
         <text x="20" y="16" class="fig-tag">FIG. 5A — LIVING ORG CHART · LOOP ≈ 19 S · TASKS DOWN, RESULTS UP</text>
-        <text x="20" y="632" class="fig-tag">DUAL QA GATES · TRIBBLE SPAWNS + PRUNES · #2 STAMPS model+LoE+skill FROM COMPASS LIBRARY (748 INDEXED · 12 CURATED)</text>
+        <text x="20" y="632" class="fig-tag">DUAL QA GATES · TRIBBLE SPAWNS + PRUNES · ROUTER AGENT STAMPS model+LoE+skill FROM COMPASS LIBRARY (748 INDEXED · 12 CURATED)</text>
       </svg>
     </div>
     <p class="org-hint">← swipe the living chart · full tree below →</p>
@@ -464,9 +464,9 @@
     <div class="tree rv" role="img" aria-label="Workforce organization tree">
       <div class="tnode"><span class="role">ASSOCIATE</span> — intent · priorities · final human approval</div>
       <div class="tindent">
-        <div class="tnode"><span class="role">MAIN ORCHESTRATOR</span> · Muse Spark, pinned — routes intent → C-Suite + #2, verifies before apply <span class="duty">· overall gate</span></div>
+        <div class="tnode"><span class="role">MAIN ORCHESTRATOR</span> · Muse Spark, pinned — routes intent → C-Suite + Router Agent, verifies before apply <span class="duty">· overall gate</span></div>
         <div class="tindent">
-          <div class="tnode"><span class="role">#2 ROUTER</span> — model + LoE + Compass Skill per subtask <span class="duty">· recursive: learns from ledger.jsonl</span></div>
+          <div class="tnode"><span class="role">ROUTER AGENT</span> — model + LoE + Compass Skill per subtask <span class="duty">· recursive: learns from ledger.jsonl</span></div>
           <div class="tnode"><span class="role">C-SUITE AGENTS</span> · persistent — PM · security · ops · UX · comms · CTO · router <span class="duty">· each owns a cross-project fleet + domain QA gate #2</span></div>
           <div class="tnode"><span class="role">PROJECT TEAMS</span> · per initiative — Gearbox · Jira Alternatives · PLM AI Enablement</div>
           <div class="tindent">
@@ -499,7 +499,7 @@
         </ul>
       </div>
       <div class="wf-card rv">
-        <div class="fig">#2 RECURSIVE LEARNING</div>
+        <div class="fig">ROUTER AGENT RECURSIVE LEARNING</div>
         <h3>Every task is a training point</h3>
         <ul>
           <li><b>ledger.jsonl</b> — cost · latency · quality · skills_used per task</li>
@@ -513,7 +513,7 @@
     <div class="qa-strip rv" role="img" aria-label="Closed loop from prompt to verified artifact">
       <div class="qa-step"><div class="qn">INPUT</div><b>Associate → Main Orchestrator</b> — "Build X for PLM": intent + acceptance criteria</div>
       <div class="qa-arrow">→</div>
-      <div class="qa-step"><div class="qn">PLAN</div><b>C-Suite + #2 in parallel</b> — implementation plan + model/LoE/skill package per subtask</div>
+      <div class="qa-step"><div class="qn">PLAN</div><b>C-Suite + Router Agent in parallel</b> — implementation plan + model/LoE/skill package per subtask</div>
       <div class="qa-arrow">→</div>
       <div class="qa-step"><div class="qn">BUILD</div><b>Project orchestrator → workers</b> — subtasks assigned, ephemeral subs spawned</div>
       <div class="qa-arrow">→</div>
@@ -561,7 +561,7 @@
         <div class="n">03</div>
         <div>
           <h3>Enter — one prompt</h3>
-          <p>Budget defaults to $300 (thresholds $240 / $270 / $285 auto-set) — override with <b>--budget 450</b>. One prompt: name your Main Orchestrator; the crew keeps skill defaults — #2, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura.</p>
+          <p>Budget defaults to $300 (thresholds $240 / $270 / $285 auto-set) — override with <b>--budget 450</b>. One prompt: name your Main Orchestrator; the crew keeps skill defaults — Router Agent, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura.</p>
           <code><b>$</b> ./scripts/install.sh --budget 450
 Main Orchestrator name? [Scotty] &gt; ⏎</code>
         </div>
@@ -832,14 +832,14 @@ Main Orchestrator name? [Scotty] &gt; ⏎</code>
     }
 
     /* ---------- static structure ---------- */
-    // row 1: YOU · Main Orchestrator · #2 · Tribble
+    // row 1: YOU · Main Orchestrator · Router Agent · Tribble
     node(40, 60, 120, 50, 'YOU', 'ASSOCIATE · HUMAN', { big: true });
     node(250, 56, 200, 58, 'MAIN ORCHESTRATOR', 'MUSE SPARK · PINNED', { big: true, red: true });
-    node(560, 56, 220, 58, '#2 ROUTER', 'COMPASS · 748 INDEXED · 12 CURATED', { big: true });
+    node(560, 56, 220, 58, 'ROUTER AGENT', 'COMPASS · 748 INDEXED · 12 CURATED', { big: true });
     node(930, 56, 140, 58, 'TRIBBLE', 'BOT SPAWNER · ORG HYGIENE', { dashed: true, red: true });
 
     line(160, 85, 242, 85, true);            // YOU → Main Orchestrator
-    line(450, 85, 552, 85, true);            // Main Orchestrator → #2
+    line(450, 85, 552, 85, true);            // Main Orchestrator → Router Agent
     line(350, 114, 350, 154, true);          // Main Orchestrator ↓ rail A
 
     // rail A + C-Suite (persistent, steady shadow) — skills only, no personal names
@@ -896,7 +896,7 @@ Main Orchestrator name? [Scotty] &gt; ⏎</code>
     var result = mk('g', { opacity: '0' }, dyn);
     mk('circle', { r: '5', fill: RED }, result);
     mk('circle', { r: '9', fill: 'none', stroke: RED, 'stroke-width': '1.2', opacity: '.5' }, result);
-    // #2 badge (compass)
+    // Router Agent badge (compass)
     var badge2 = mk('g', { opacity: '0' }, dyn);
     mk('circle', { r: '13', fill: PAPER, stroke: RED, 'stroke-width': '1.8' }, badge2);
     mk('path', { d: 'M0,-8 V8 M-8,0 H8 M0,-2 L4,3 L-2,4 Z', stroke: RED, 'stroke-width': '1.3', fill: 'none' }, badge2);
@@ -961,7 +961,7 @@ Main Orchestrator name? [Scotty] &gt; ⏎</code>
       var v1 = seg(t, 0, 1600);
       show(pill1, t < 6900);
       place(pill1, poly(P1, v1));
-      // #2 badge flight + stamp
+      // Router Agent badge flight + stamp
       var bf = seg(t, 1600, 2400);
       show(badge2, t >= 1600 && t < 2500);
       place(badge2, [670 - (670 - 352) * bf, 118 - (118 - 98) * bf]);

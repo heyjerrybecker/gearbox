@@ -15,7 +15,7 @@
    | Role | Default | Profile ID |
    |------|---------|------------|
    | Main Orchestrator | Scotty | `scotty` |
-   | Router | #2 | `data` |
+   | Router | Router Agent | `data` |
    | Bot Spawner | Tribble | `tribble` |
    | CXO | Iris | `default` |
    | CTO | Scotty-CTO | `scotty-cto` |
@@ -28,7 +28,7 @@
 
 ## Go
 
-Tell your agent: **Read `~/gearbox/ONBOARDING.md` + `ROUTER_SPEC.md` + `docs/architecture.html`** (You → Muse Spark → GLM C-Suite → Flash/Luna subs, harness-level routing), enable `hermes-budget` + `mlflow hermes-budget-trends`, and talk it out with your Main Orchestrator — it routes via `src/router.js` with Harness² freshness vs drift.
+Tell your agent: **Read `~/gearbox/ONBOARDING.md` + `ROUTER_SPEC.md` + `docs/architecture.html`** (You → Muse Spark → GLM C-Suite → GLM/Luna subs, harness-level routing), enable `hermes-budget` + `mlflow hermes-budget-trends`, and talk it out with your Main Orchestrator — it routes via `src/router.js` with Harness² freshness vs drift.
 
 ## Model Catalog (live)
 

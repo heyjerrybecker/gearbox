@@ -3,7 +3,7 @@
 **Author:** Kirk (PM) · **Input:** `docs/gearbox-cross-platform-brief.md`
 **Status:** DRAFT — not committed, not handed off.
 **Relationship to `docs/gearbox-cross-platform-plan.md`:** that file (untracked, "Kirk v1") appeared at 06:53 while I was researching. I did not overwrite it. v2 differs on four points, all in §2 and §4: (1) v1's per-client shims become one shared MCP core; (2) v1's "pre-call cap refusal in every home" is not achievable for host-model spend; (3) v1's "exact" ledger reconciliation is not achievable where ledger writes depend on the model; (4) v1 cites Custom GPTs, which I could not verify as the current extension path. Choose or merge (**D0**).
-**Routing package:** #2's model/LoE package was not received. Caps and sizes are my proposals.
+**Routing package:** Router Agent's model/LoE package was not received. Caps and sizes are my proposals.
 
 **Evidence labels:** **[V]** verified by me this session · **[R]** read in a source, not tested · **[A]** assumption/recommendation · **[?]** unknown
 
@@ -68,7 +68,7 @@ Per phase: one delegation level, max 2 concurrent agents, Worf PASS before commi
 
 **P3 Pi — $5, M.** Install Pi (D2), thin TS extension calling the CLI. *Acceptance:* as P1; an extension cannot call the ledger without the scrubber; Pi's full-permission model documented as a risk, not hidden. *Gate:* Worf.
 
-**P4 Convergence + workforce manifest — $10, M.** One day, one task shape, all homes → ledger rows reconcile by **coverage** (rows written ÷ routed tasks, split by `enforced`), not by "exact" — model-dependent homes can't promise completeness. Manifest rendered per home; #2 re-rank runs over the combined ledger. *Gate:* Worf + Scotty-CTO joint.
+**P4 Convergence + workforce manifest — $10, M.** One day, one task shape, all homes → ledger rows reconcile by **coverage** (rows written ÷ routed tasks, split by `enforced`), not by "exact" — model-dependent homes can't promise completeness. Manifest rendered per home; Router Agent re-rank runs over the combined ledger. *Gate:* Worf + Scotty-CTO joint.
 
 **Out of v1 unless decided:** ChatGPT **web** Chat (needs plan tier + remote endpoint, and hosting is parked), Tier 2 `delegate`.
 
@@ -85,7 +85,7 @@ Per phase: one delegation level, max 2 concurrent agents, Worf PASS before commi
 Existing fields, plus `client`, `agent`, `enforced`, `cost_basis`, `contract_version`. QA #1 = Gearbox orchestrator against acceptance; QA #2 = Worf (security), Scotty-CTO (technical), Iris (UX copy). Fixes → `/loop`, max 3, then Jerry.
 
 ## §9 Decisions needed (not mine)
-- **D0** v1 vs v2 vs merge · **D1** confirm "Pi" = `badlogic/pi-mono` · **D2** OK to install Pi and Codex CLI locally for verification (open source, no paid sub) · **D3** ChatGPT plan tier, and whether web Chat is in scope given parked hosting · **D4** advisory-only v1, or allow Tier 2 `delegate` (spend authority) · **D5** ratify/replace caps with #2's matrix; confirm the shared meter covers EnMaaS spend only · **D6** is `workforce.json` contract-native or a convention.
+- **D0** v1 vs v2 vs merge · **D1** confirm "Pi" = `badlogic/pi-mono` · **D2** OK to install Pi and Codex CLI locally for verification (open source, no paid sub) · **D3** ChatGPT plan tier, and whether web Chat is in scope given parked hosting · **D4** advisory-only v1, or allow Tier 2 `delegate` (spend authority) · **D5** ratify/replace caps with Router Agent's matrix; confirm the shared meter covers EnMaaS spend only · **D6** is `workforce.json` contract-native or a convention.
 
 ## §10 Handoff status
-Not committed or pushed. **Not handed off:** no Gearbox orchestrator exists in `org-chart.json`; Tribble should create it (naming convention and context-first rule are in recent commits 60ecbbd and 44ff5a1, **which I did not read**). #2's routing package: not received. I created nothing and messaged no one.
+Not committed or pushed. **Not handed off:** no Gearbox orchestrator exists in `org-chart.json`; Tribble should create it (naming convention and context-first rule are in recent commits 60ecbbd and 44ff5a1, **which I did not read**). Router Agent's routing package: not received. I created nothing and messaged no one.

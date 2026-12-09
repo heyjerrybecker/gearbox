@@ -3,7 +3,7 @@
 **Vision:** One install, four homes. Gearbox's routing + Compass skills + workforce org must work in **Claude CLI, Pi, and ChatGPT Desktop (Chat + Codex)** — not just Hermes.
 
 **Current reality (what we have):**
-- Hermes-only: `src/router.js` + `live-catalog.json` (40 models) + `live-skills.json` (748→12 Compass) + `ledger.jsonl`, `enmaas_poller.sh` + `budget_poller_cron.sh` dual-meter ($300 default, $240/$270/$285 thresholds), Tribble bot-factory (reuse→persistent/ephemeral/split) + fleet plan (c924a35) + project orchestrators per initiative (Gaia/Gearbox/Jira Alt/PLM), dual QA (#1 project → #2 C-suite → /loop), #2 recursive ledger→matrix re-rank.
+- Hermes-only: `src/router.js` + `live-catalog.json` (40 models) + `live-skills.json` (748→12 Compass) + `ledger.jsonl`, `enmaas_poller.sh` + `budget_poller_cron.sh` dual-meter ($300 default, $240/$270/$285 thresholds), Tribble bot-factory (reuse→persistent/ephemeral/split) + fleet plan (c924a35) + project orchestrators per initiative (Gaia/Gearbox/Jira Alt/PLM), dual QA (#1 project → Router Agent C-suite → /loop), Router Agent recursive ledger→matrix re-rank.
 - Gearbox page `docs/index.html` generalized to Associate (6900dff), live at heyjerrybecker.github.io/gearbox.
 
 **What's missing for cross-platform:**
@@ -19,6 +19,6 @@
   6. Risks: permission spread, key handling, rate limits, UX deltas, what NOT to promise per client.
 - Acceptance: each adapter has install→verify→ledger-log loop, $ caps, Worf PASS, no secrets in logs, Scotty-pinned.
 
-**Hand to:** Gearbox Project Orchestrator (create via Tribble if needed) for distribution to working agents with detailed bot instructions (what it is / what it does / key skills), dual QA, #2 routing per subtask.
+**Hand to:** Gearbox Project Orchestrator (create via Tribble if needed) for distribution to working agents with detailed bot instructions (what it is / what it does / key skills), dual QA, Router Agent routing per subtask.
 
 **References:** `docs/tribble-fleet-plan.md`, `docs/gaia-ges-plan.md`, `docs/gaia-ges-brief.md`, `workforce-budget/live-catalog.json`, `live-skills.json`, `ledger.jsonl`, `skills/compass-skills/SKILL.md`, `src/router.js`.

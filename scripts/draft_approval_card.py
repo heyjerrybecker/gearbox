@@ -155,8 +155,8 @@ def catalog_sanity(proposal, catalog):
 def check_cost_delta(proposal, cur_price, prop_price):
     """Warn when est_cost_delta_usd disagrees with catalog list-price math.
 
-    Costs on these routes are roughly $0.22–$0.30 / $0.66–1.20 per 1M
-    (DeepSeek-Flash) vs $1.20 / $4.00 (glm-5-3) vs $2 / $10 (sol, sonnet-5-5).
+    Costs on these routes are roughly $1.20 / $4.00 per 1M (glm-5-3) vs
+    $2 / $10 (sol, sonnet-5-5) vs $0.10 / $0.50 (luna).
     Arithmetic on list prices is a signal, not billing. Returns list of
     warning strings (never a refusal — only the schema refuses).
     """

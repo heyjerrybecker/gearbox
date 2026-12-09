@@ -3,7 +3,7 @@
 **Author:** Kirk (PM) · **Input:** `docs/gaia-ges-brief.md`
 **Status:** COMMITTED (Jerry, gearbox `6900dff`) — canonical per D0; build authorized per D1. G0 consolidation addenda A/B/C appended 2026-12-04 (C records D2/D5a/D6 ratified by Jerry — decision-complete for P0–P6); body otherwise unchanged.
 **Relationship to `docs/gaia-ges-plan.md`:** that file already existed (untracked, authored by a `glm-5-3` PM subagent) when I went to write. I did not overwrite it. This v2 adds what the brief asked for and v1 lacks: per-phase $ caps, negative-test acceptance, the two-client ownership proof design, L1→L3 entry criteria, Tribble wiring, and a mapping onto the existing Gaia backlog. Someone should merge the two (**D0**).
-**LoE/model package:** #2's routing package was not received. Caps and sizes below are my proposals for #2 to replace.
+**LoE/model package:** Router Agent's routing package was not received. Caps and sizes below are my proposals for the Router Agent to replace.
 
 ## Evidence labels
 **[V]** verified by me this session · **[R]** read in a source, not independently tested · **[A]** assumption/recommendation · **[?]** unknown
@@ -120,10 +120,10 @@ Ledger per the fleet plan plus `spec_valid`, `repair_count`, `render_ok`, `scope
 R1 displacing containment (#132/#198/#227 audit) — P5 external exposure is gated on them · R2 permission leak (blocked until entitlement propagation exists) · R3 injection via attacker-influenced signal text rendered in UI · R4 MCP Apps host variance + unverified Python server support · R5 personalization on weak evidence (α=0.25, small studies) · R6 hosting dependency for `render_url` · R7 scope creep into a Jira replacement.
 
 ## §10 Decisions needed (not mine)
-**D0** merge or choose between v1 and this v2 · **D1** confirm GES is authorized (the brief says Jerry approved; I haven't seen it) · **D2** brick list · **D3** first MCP Apps host and second proof client · **D4** `render_url`: wait for hosting vs local viewer · **D5** #149/#195/#233/#230 as GES patterns? notification channel · **D6** ratify/replace $ caps with #2's matrix · **D7** L2 go/no-go (later).
+**D0** merge or choose between v1 and this v2 · **D1** confirm GES is authorized (the brief says Jerry approved; I haven't seen it) · **D2** brick list · **D3** first MCP Apps host and second proof client · **D4** `render_url`: wait for hosting vs local viewer · **D5** #149/#195/#233/#230 as GES patterns? notification channel · **D6** ratify/replace $ caps with Router Agent's matrix · **D7** L2 go/no-go (later).
 
 ## §11 Handoff status
-Not committed or pushed (the gearbox tree has unrelated modified files). **Not handed to the Gaia Orchestrator:** the brief's preconditions were #2's routing package (not received) and the orchestrator existing ([?]). I asked Tribble for nothing.
+Not committed or pushed (the gearbox tree has unrelated modified files). **Not handed to the Gaia Orchestrator:** the brief's preconditions were Router Agent's routing package (not received) and the orchestrator existing ([?]). I asked Tribble for nothing.
 
 ---
 
@@ -146,7 +146,7 @@ Not committed or pushed (the gearbox tree has unrelated modified files). **Not h
 - v1 Phase 4 (Headless Work Management sequencing) — covered by §6 P6's L1→L3 table, D7, and R7.
 - v1 §6 handoff reference list (`docs/PLAN-finish-line.md`, `workforce-budget/live-catalog.json`, `live-skills.json`) — redundant: every phase card carries its own context-first reading list.
 
-**Consolidation notes (2026-12-04):** §7's `[?]` on `gaia-orchestrator` existing is resolved — the profile exists and is running [V: `hermes profile list`, 2026-12-04]. #2's routing package (header note, §10 D6) still has not arrived.
+**Consolidation notes (2026-12-04):** §7's `[?]` on `gaia-orchestrator` existing is resolved — the profile exists and is running [V: `hermes profile list`, 2026-12-04]. Router Agent's routing package (header note, §10 D6) still has not arrived.
 
 ---
 
@@ -177,6 +177,6 @@ No open or merged MRs match narrative-card / mcp-pilot / GES [V].
 
 - **D2 — brick list: RATIFIED.** §5's 8 read-only bricks are the v0.1 set: `table`, `filter`, `insight_card`, `layout`, `trend_chart`, `heatmap`, `network_graph`, `timeline`. `form` and all write patterns stay deferred to L2 (D7). Resolves the brief's trend_chart/form discrepancy in favor of the plan.
 - **D5a — fold, not separate renderers: RATIFIED.** #149, #233, #230 fold into GES as read-only patterns. #195 is CLOSED (2026-09-23, Addendum B) and drops out — no GES re-implementation was requested. The notification-channel half remains D5b (P5, default pull).
-- **D6 — per-phase $ caps: RATIFIED as ceilings.** P0 $0 · P1 ≤$5 · P2 $5 · P3 $25 · P4 $25 · P5 $15 · P6 $20 — total ≤$95 if fully spent = 21.11% of the $450 December allowance (user-reported 2026-12-01; not a verified billing feed). A later routing package from #2 can only lower these, never raise. P0's $0 cap is unaffected by D6 in any case.
+- **D6 — per-phase $ caps: RATIFIED as ceilings.** P0 $0 · P1 ≤$5 · P2 $5 · P3 $25 · P4 $25 · P5 $15 · P6 $20 — total ≤$95 if fully spent = 21.11% of the $450 December allowance (user-reported 2026-12-01; not a verified billing feed). A later routing package from The Router Agent can only lower these, never raise. P0's $0 cap is unaffected by D6 in any case.
 
 *Not changed by this addendum: D3/D4 (P0 ADR), D5b (P5), D7 (P6) — they remain with their phase cards per §10.*

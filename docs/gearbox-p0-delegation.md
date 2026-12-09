@@ -1,6 +1,6 @@
 # Gearbox P0 Delegation — Contract & Key Spike
 
-**Author:** #2 (improvement) · **For:** Gearbox Orchestrator
+**Author:** Router Agent (improvement) · **For:** Gearbox Orchestrator
 **Canonical plan:** `docs/gearbox-cross-platform-plan.md` @ `eaaafb5` (Kirk v2). This doc is a handoff artifact; where it disagrees with the plan, the plan wins.
 **Scope:** P0 only — shared contract v0.1, ledger v2 + scrubber, 0600 guard, key/secret spike (incl. MCP Apps `ui://` spike). No code in this doc; sub-agents produce code/specs per the acceptance criteria in plan §6 P0.
 **Open decisions that gate P0 work:** D0 (v1/v2/merge), D4 (advisory-only vs Tier 2 — affects contract fields), D5 (caps/meter ratification). Orchestrator: get D0 resolved before spawning C1; others can run in parallel with flags.

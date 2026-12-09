@@ -5,8 +5,8 @@
  *
  * Estimates the probability that each Gaia library pattern is relevant to a
  * given task, using a simple heuristic: keyword overlap + task complexity,
- * then maps the scoring work to the Router Spec v1 matrix
- * (DeepSeek:low for high-volume triage, GLM:low when nuance matters) via
+ * then maps the scoring work to the Router Spec v1.1 matrix
+ * (GLM:low throughout; pm_triage/ops_summary via the live ../router.js) via
  * the live ../router.js.
  *
  * A calibrated d1-2B path is stubbed for later (see scorePatternsCalibrated).
@@ -60,8 +60,9 @@ function scorePatterns(taskText, patternLibrary) {
       Math.max(0, W_KEYWORD * Math.min(1, overlap) + W_COMPLEXITY * (complexity / 5))
     );
 
-    // Route via Router Spec v1: clear keyword hits -> high-volume triage
-    // (DeepSeek:low); diffuse/low overlap -> nuance class (GLM:low).
+    // Route via Router Spec v1.1: clear keyword hits -> high-volume triage
+    // class; diffuse/low overlap -> nuance class. Both resolve to GLM:low
+    // (DeepSeek removed 2026-12-09).
     const taskClass = hits > 0 ? 'pm_triage' : 'ops_summary';
     const route = routeTask(taskClass, complexity, 100); // headroom assumed open
     const routeLabel = `${route.model.split('/').pop()}:${route.loe}`;

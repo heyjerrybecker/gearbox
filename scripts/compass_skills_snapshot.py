@@ -3,7 +3,7 @@
 Compass skills snapshot — live MCP catalog for Gearbox.
 
 Queries the Compass MCP server (Streamable HTTP, JSON-RPC 2.0) and writes a
-deterministic 0600 snapshot so #2 can route skill + model + LoE per task.
+deterministic 0600 snapshot so the Router Agent can route skill + model + LoE per task.
 Replaces the old REST API-snapshot search (/api/search/query +
 /api/catalog/entities/*) with live MCP tool calls.
 

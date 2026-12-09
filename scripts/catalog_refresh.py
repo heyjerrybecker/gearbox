@@ -33,6 +33,9 @@ DEFAULT_BENCHMARKS = os.path.expanduser(
 DEFAULT_OUT = os.path.expanduser(
     "~/.hermes/workforce-budget/live-catalog.json"
 )
+DEFAULT_SUNSET_LOG = os.path.expanduser(
+    "~/.hermes/workforce-budget/sunset-log.jsonl"
+)
 
 CHAT_KEY_ENV = "ENMAAS_API_KEY"
 ANTHROPIC_KEY_ENV = "ENMAAS_ANTHROPIC_API_KEY"
@@ -40,6 +43,12 @@ ANTHROPIC_VERSION = "2023-06-01"
 HTTP_TIMEOUT = 30
 
 SCHEMA_VERSION = 1
+
+# Models whose EnMaaS retirement date must be captured automatically. When
+# one of these drops off both wires on a healthy refresh, the date is
+# appended to the sunset log (default: sibling of --out). Added for the
+# DeepSeek-V4.1-Flash sunset (router swap to GLM, 2026-12-09).
+SUNSET_WATCH = ["rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"]
 
 # Heading that starts the authoritative table.  Other tables in the file
 # ("Illustrative list-price cost per task", "Tier ladders", ...) must be ignored.
@@ -299,6 +308,69 @@ def _now_iso() -> str:
     )
 
 
+def _snapshot_live_state(path: str) -> tuple[dict | None, str | None]:
+    """{model_id: in_live_catalog} from an existing catalog file, best effort."""
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            prior = json.load(fh)
+    except (OSError, ValueError):
+        return None, None
+    if not isinstance(prior, dict):
+        return None, None
+    state = {}
+    for mid, entry in (prior.get("models") or {}).items():
+        if isinstance(entry, dict):
+            state[mid] = bool(entry.get("in_live_catalog"))
+    return state, prior.get("generated_at")
+
+
+def record_sunset_watch(
+    catalog: dict,
+    prior_state: dict | None,
+    prior_generated_at: str | None,
+    log_path: str,
+) -> list[dict]:
+    """Capture the wire-drop date for SUNSET_WATCH models (once per model).
+
+    When a watched model that was live in the previous catalog is absent
+    from both wires on a healthy (wires_ok=2) refresh, one JSONL line is
+    appended and never duplicated. Callers must only invoke this on a
+    healthy run — a dead wire is an outage, not a sunset.
+    """
+    seen = set()
+    try:
+        with open(log_path, "r", encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    seen.add(json.loads(line).get("model"))
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    entries = []
+    now = _now_iso()
+    for mid in SUNSET_WATCH:
+        if mid in seen or not prior_state or not prior_state.get(mid):
+            continue
+        entry = (catalog.get("models") or {}).get(mid)
+        if entry is not None and not entry.get("in_live_catalog"):
+            entries.append({
+                "model": mid,
+                "sunset_detected_at": now,
+                "last_seen_live_at": prior_generated_at,
+                "evidence": ("absent from both EnMaaS wires on a healthy "
+                             "(wires_ok=2) catalog refresh"),
+            })
+    if entries:
+        directory = os.path.dirname(os.path.abspath(log_path))
+        if directory:
+            os.makedirs(directory, mode=0o700, exist_ok=True)
+        with open(log_path, "a", encoding="utf-8") as fh:
+            for e in entries:
+                fh.write(json.dumps(e, sort_keys=True) + "\n")
+    return entries
+
+
 def build_catalog(
     chat_models: list[dict],
     anthropic_models: list[dict],
@@ -549,6 +621,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true",
                         help="allow a degraded (no-wire) run to overwrite an "
                              "existing healthy catalog")
+    parser.add_argument("--sunset-log", default=DEFAULT_SUNSET_LOG,
+                        help="sunset watch log path (default: %(default)s)")
     args = parser.parse_args(argv)
 
     catalog, health = run(args)
@@ -574,6 +648,10 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 4
 
+    # Snapshot the prior live-state before overwriting, so the sunset watch
+    # can tell "was live, now absent from both wires" from "never was live".
+    prior_state, prior_generated_at = _snapshot_live_state(args.out)
+
     try:
         write_output(args.out, catalog)
     except OSError as exc:
@@ -596,6 +674,18 @@ def main(argv: list[str] | None = None) -> int:
             % (_why("chat_wire"), _why("anthropic_wire"), args.out)
         )
         return 4
+
+    # Sunset capture: healthy run (both wires answered) + a watched model
+    # that was live before and is gone now -> record the drop date, once.
+    if health["wires_ok"] == 2:
+        sunset_entries = record_sunset_watch(
+            catalog, prior_state, prior_generated_at, args.sunset_log
+        )
+        for e in sunset_entries:
+            sys.stderr.write(
+                "sunset: %s dropped from both wires; recorded to %s\n"
+                % (e["model"], args.sunset_log)
+            )
     return 0
 
 

@@ -39,7 +39,7 @@
     "catalog_generated_at": "2026-12-04T18:04:02Z",
     "current_verified": "~/.hermes/profiles/picard/config.yaml read 2026-12-04: model.default rits/zai-org/glm-5-3, provider enmaas-chat, agent.reasoning_effort low (fronted by local router proxy 127.0.0.1:8899); enmaas-anthropic provider entry already present in the same config.",
     "history": [
-      "2026-12-02T21:00:19Z \u2014 drafted by data (#2) as the M2.3 live test; current then read rits/deepseek-ai/DeepSeek-V4.1-Flash-1017:low",
+      "2026-12-02T21:00:19Z \u2014 drafted by data (Router Agent) as the M2.3 live test; current then read rits/deepseek-ai/DeepSeek-V4.1-Flash-1017:low",
       "2026-12-03T02:42:36Z \u2014 approved_by jerry (recorded claim, not authentication; docs/pending-model-change.md F-1)",
       "2026-12-03T02:43Z \u2014 applied to picard twice (ledger 'applied' x2; backups config.yaml.bak-20261203T024315Z and -20261203T024319Z; route verified)",
       "2026-12-04T13:50:33Z \u2014 superseded by Jerry-approved frontier-burst policy: Kirk home base reverted to rits/zai-org/glm-5-3:low; frontier bursts via frontier_worker (claude-sonnet-5-5:medium, $1 cap, auto-revert)",

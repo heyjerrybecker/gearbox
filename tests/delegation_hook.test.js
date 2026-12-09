@@ -17,8 +17,8 @@ function makeBudgetDir() {
   const catalog = {
     degraded: false,
     models: {
-      'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017': { provider: 'enmaas-chat', routing_tier: 'high-volume subs', price_usd_per_mtok: { in: 0.05, out: 0.2 } },
       'rits/zai-org/glm-5-3': { provider: 'enmaas-chat', routing_tier: 'planners', price_usd_per_mtok: { in: 1.2, out: 4.0 } },
+      'gpt-6-luna': { provider: 'enmaas-responses', routing_tier: 'cheapest credible', price_usd_per_mtok: { in: 0.1, out: 0.5 } },
       'gpt-6.1-sol': { provider: 'enmaas-responses', routing_tier: 'frontier', price_usd_per_mtok: { in: 2.5, out: 10 } }
     }
   };
@@ -29,7 +29,7 @@ function makeBudgetDir() {
     { name: 'red-hat-diagnostics', tags: ['skill', 'security', 'monitoring'] }
   ] };
   const modes = { model_loe_matrix: { matrix: {
-    pm_triage: { winner: 'DeepSeek:low ($0.0001, 1.5s)' },
+    pm_triage: { winner: 'GLM-5-3:low ($0.0004, 3s) — verified 2026-12-09' },
     ops_summary: { winner: 'GLM-5-3:low ($0.0003, 3.0s)' },
     sec_check: { winner: 'GLM-5-3:low ($0.0004)' }
   } } };
@@ -145,6 +145,6 @@ test('hook 6: multiple delegations append one line each, in order', async () => 
   const lines = fs.readFileSync(lp, 'utf8').trim().split('\n').map(JSON.parse);
   assert.strictEqual(lines.length, 3);
   assert.deepStrictEqual(lines.map((l) => l.task_class), ['pm_triage', 'ops_summary', 'sec_check']);
-  assert.strictEqual(lines[0].model, 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017');
+  assert.strictEqual(lines[0].model, 'rits/zai-org/glm-5-3');
   assert.strictEqual(lines[1].model, 'rits/zai-org/glm-5-3');
 });

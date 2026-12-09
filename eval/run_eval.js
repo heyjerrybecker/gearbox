@@ -302,8 +302,9 @@ async function grade(task, textA, textB) {
     '## Notes',
     ...(corrections.length ? corrections.map((r) => `- \`${r.task_id}\`: ${r.correction.note}`) : []),
     ...(losses.length ? [`- Routed-arm losses: ${losses.map((r) => `${r.task_id.replace('plm-', '')} (${r.routed.model.split('/').pop()}:${r.routed.loe}, ${r.routed.score} vs ${r.baseline.score})`).join('; ')}.`] : []),
-    '- Latency for DeepSeek includes reasoning tokens; the matrix\'s 1.5s figure is for short triage outputs, not long-form ones.',
+    '- Latency for pm_triage includes reasoning tokens on some models; the matrix\'s per-class figures are for short outputs, not long-form ones.',
     '- `skills_checked` in hook ledger lines contains duplicate names from the live skills snapshot; cosmetic, does not affect routing.',
+    '- 2026-12-09: pm_triage rows (t1/t6/t9) re-run with GLM-5-3:low for the DeepSeek-V4.1-Flash sunset swap — suite 10/10; DeepSeek rows preserved in git history.',
     '- No commit was made.'
   ];
   fs.writeFileSync(path.join(__dirname, 'report.md'), lines.join('\n') + '\n');

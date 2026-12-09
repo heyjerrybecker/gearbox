@@ -1,6 +1,6 @@
 # Frontier Burst — Per-Task Auto-Revert Policy (Jerry-approved 2026-12-03)
 
-**Change:** #2 (Router) may burst any delegated task to a frontier model/LoE when `src/router.js` deems it cheapest-that-passes. No per-burst human tap required.
+**Change:** Router Agent may burst any delegated task to a frontier model/LoE when `src/router.js` deems it cheapest-that-passes. No per-burst human tap required.
 
 **How it works:**
 - Home base stays low-cost (`~/.hermes/profiles/*/config.yaml` default untouched).

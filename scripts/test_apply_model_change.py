@@ -470,7 +470,7 @@ class TestOrchestratorLookalikes(FakeProfileCase):
 
     An earlier revision refused any agent string containing 'scotty', which
     also refused `scotty-cto` — a different agent the plan explicitly allows
-    #2 to change. The fix keeps the name check tight (reserved aliases only)
+    the Router Agent to change. The fix keeps the name check tight (reserved aliases only)
     and enforces path identity against the orchestrator's own profile dir.
     """
 

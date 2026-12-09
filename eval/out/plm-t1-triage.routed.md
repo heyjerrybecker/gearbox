@@ -1,1 +1,16 @@
-{"priority":"P2","sla_response_hours":4,"sla_fix_due":"2026-12-10","owner_team":"Satellite Entitlements","duplicate_of":"PLM-4412","rationale":"P2: nightly entitlement sync is a major function degraded for accounts >5k hosts, but a documented split-manifest workaround exists and no data loss occurs. Impact is limited to 3/140 customers, though those represent 40% of managed fleet and include Acme Global (top-20 ARR, Q1 FY27 renewal), matching P2's limited high-strategic-value set. Not P1: workaround exists and affected customers are not >25% of customers; reporter's 'CRITICAL' language does not set severity. PLM-4412 is the same stack trace, so link as duplicate rather than close silently. Missing reproducer/threshold data should be requested.","blocking_questions":["Can you provide a reproducer or test environment for >5k hosts and identify the failure threshold between 3k and 5k?","Can you supply full entitlement-service logs/trace IDs for the HTTP 504, including request timing and payload?","Does the split-manifest workaround fully restore nightly sync for Acme, and what operational effort/risk remains?","Should PLM-4821 be linked to PLM-4412 and assigned to that original's owner, given PLM-4412 has no owner/fix?"],"escalation_needed":true,"escalation_reason":"Acme Global is a top-20 ARR account with Q1 FY27 renewal and is affected; PLM-4412 duplicate has no owner/fix, so assign ownership and track linkage."}
+{
+  "priority": "P2",
+  "sla_response_hours": 4,
+  "sla_fix_due": "2026-12-10",
+  "owner_team": "Entitlement Services",
+  "duplicate_of": "PLM-4412",
+  "rationale": "Not P1: a documented workaround exists (split manifests), so the production function is not unavailable without workaround, despite reporter language. Meets P2: major function (nightly entitlement sync) degraded for large accounts, and a limited customer set (3 of 140) with high strategic value (40% of managed fleet, top-20 ARR account). No data loss, so no escalation. Item is a duplicate of PLM-4412 and should be linked, not closed silently. Fix target is 5 business days from 2026-12-03, yielding 2026-12-10.",
+  "blocking_questions": [
+    "Can the reporter provide a reproducer or confirm the failure threshold between 3k and 5k hosts?",
+    "Does PLM-4412 have an owner, and should its priority be raised to P2 to match this triage?",
+    "Can the entitlement service timeout be increased as an interim mitigation before a code fix?",
+    "Is Acme Global's renewal timeline materially at risk, warranting account-team escalation despite P2 status?"
+  ],
+  "escalation_needed": true,
+  "escalation_reason": "Duplicate PLM-4412 has been open with no owner and no fix; this item affects a top-20 ARR account with Q1 FY27 renewal, so leadership should ensure ownership is assigned."
+}

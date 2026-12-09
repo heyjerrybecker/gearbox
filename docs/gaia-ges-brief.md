@@ -15,7 +15,7 @@ to the requesting agent/client for rendering.
 - **Client owns rendering.** Web app / enterprise portal / mobile / agent chat renders via a controlled component library (Lego bricks), not arbitrary HTML/JS.
 
 **Why this matters:** This is the post-dashboard architecture:
-`Associate prompts Scotty once → C-Suite plans + #2 packages (model+LoE+Compass skill) → Project Orchestrator distributes → Working Agents execute → QA #1 (project) → QA #2 (C-Suite) → Scotty → Associate`, and for GES
+`Associate prompts Scotty once → C-Suite plans + Router Agent packages (model+LoE+Compass skill) → Project Orchestrator distributes → Working Agents execute → QA #1 (project) → QA #2 (C-Suite) → Scotty → Associate`, and for GES
 specifically: **the interface is no longer a fixed surface — it's assembled on demand around intent.**
 
 **Also in scope (per your thread):** Headless Work Management (Jira alternative) as the killer consumer:
@@ -67,8 +67,8 @@ Associate Agent — intent + orchestration
 ## 5) How this plugs into the workforce we just built
 
 - **Delegation protocol (the forward-thinking part):**
-  `Associate → Scotty (you, pinned Muse Spark) → C-Suite + #2 in parallel → Project Orchestrator (Gaia) → Tribble-created Working Agents + Ephemerals (with detailed bot instructions: what it is, what it does, key skills) → QA #1 (project) → QA #2 (C-Suite domain) → C-Suite approval → Scotty verifies → Associate notified.`
-  - #2 picks model+LoE+Compass skill for *every* subtask and logs `skills_checked/skills_used/cost/latency/quality` to `ledger.jsonl` → nightly re-rank of `model_loe_matrix` and skill relevance (recursive).
+  `Associate → Scotty (you, pinned Muse Spark) → C-Suite + Router Agent in parallel → Project Orchestrator (Gaia) → Tribble-created Working Agents + Ephemerals (with detailed bot instructions: what it is, what it does, key skills) → QA #1 (project) → QA #2 (C-Suite domain) → C-Suite approval → Scotty verifies → Associate notified.`
+  - The Router Agent picks model+LoE+Compass skill for *every* subtask and logs `skills_checked/skills_used/cost/latency/quality` to `ledger.jsonl` → nightly re-rank of `model_loe_matrix` and skill relevance (recursive).
   - Tribble maintains a clean org chart: who is persistent vs ephemeral, when context outgrows one agent and must split for greater collective context.
   - Dual QA loops with `/loop until PASS` and specific fix feedback — no work bubbles up unverified.
 - **Proof obligation:** Two *different* external agents consuming the same Gaia MCP must be able to generate a useful experience without knowing OpenUI exists — that proves `Gaia owns the capability, not the client`.

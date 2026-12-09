@@ -372,5 +372,115 @@ class CatalogRefreshTests(unittest.TestCase):
             run.assert_not_called()
 
 
+class SunsetWatchTests(unittest.TestCase):
+    """DeepSeek-V4.1-Flash sunset capture (2026-12-09)."""
+
+    DS_ID = "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.bench = self.tmp / "benchmarks.md"
+        # Mini table + the real sunset-watch model row.
+        self.bench.write_text(
+            MINI_BENCHMARKS.replace(
+                "\n## Illustrative",
+                "| `" + self.DS_ID + "` | 1M | 763B | Terminal-Bench 2.1 **90.6** "
+                "| ~$0.22–0.30 / $0.66–1.20 (reasoning-effort tunable) "
+                "| **Best cost/throughput** | Sunset watch. |\n"
+                "\n## Illustrative",
+            ),
+            encoding="utf-8",
+        )
+        self.log = self.tmp / "sunset-log.jsonl"
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def fixtures_with_ds(self) -> Path:
+        d = self.tmp / "fx-with-ds"
+        d.mkdir(exist_ok=True)
+        chat = dict(CHAT_FIXTURE)
+        chat["data"] = chat["data"] + [
+            {"id": self.DS_ID, "type": "model", "owned_by": "rits"}]
+        write_json(d / "chat_models.json", chat)
+        write_json(d / "anthropic_models.json", ANTHROPIC_FIXTURE)
+        return d
+
+    def fixtures_without_ds(self) -> Path:
+        d = self.tmp / "fx-without-ds"
+        d.mkdir(exist_ok=True)
+        write_json(d / "chat_models.json", CHAT_FIXTURE)
+        write_json(d / "anthropic_models.json", ANTHROPIC_FIXTURE)
+        return d
+
+    def run_cli(self, fixtures: Path, out: Path):
+        cmd = [sys.executable, str(SCRIPT),
+               "--offline", str(fixtures),
+               "--benchmarks", str(self.bench),
+               "--out", str(out),
+               "--sunset-log", str(self.log)]
+        return subprocess.run(cmd, capture_output=True, text=True)
+
+    def read_log(self) -> list:
+        if not self.log.exists():
+            return []
+        return [json.loads(l) for l in
+                self.log.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    def test_sunset_recorded_once_when_model_drops(self) -> None:
+        out = self.tmp / "catalog.json"
+        # 1. healthy run WITH the watched model live: no log, no entry
+        proc = self.run_cli(self.fixtures_with_ds(), out)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(self.read_log(), [])
+        catalog = json.loads(out.read_text(encoding="utf-8"))
+        self.assertTrue(catalog["models"][self.DS_ID]["in_live_catalog"])
+
+        # 2. healthy run WITHOUT it: exactly one entry, correct fields
+        proc = self.run_cli(self.fixtures_without_ds(), out)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("sunset: %s" % self.DS_ID, proc.stderr)
+        entries = self.read_log()
+        self.assertEqual(len(entries), 1)
+        e = entries[0]
+        self.assertEqual(e["model"], self.DS_ID)
+        self.assertIn("sunset_detected_at", e)
+        self.assertIn("last_seen_live_at", e)
+        catalog = json.loads(out.read_text(encoding="utf-8"))
+        self.assertFalse(catalog["models"][self.DS_ID]["in_live_catalog"])
+
+        # 3. re-run: never duplicated
+        proc = self.run_cli(self.fixtures_without_ds(), out)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(len(self.read_log()), 1)
+
+    def test_no_prior_live_state_records_nothing(self) -> None:
+        # Fresh catalog path (no prior): model absent now but never seen
+        # live before -> nothing recorded (silence is not a sunset).
+        out = self.tmp / "fresh" / "catalog.json"
+        proc = self.run_cli(self.fixtures_without_ds(), out)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(self.read_log(), [])
+
+    def test_record_sunset_watch_unit(self) -> None:
+        # unit-level: already-seen model is never re-recorded
+        prior = {self.DS_ID: True}
+        catalog = {"models": {self.DS_ID: {"in_live_catalog": False}}}
+        log = self.tmp / "unit-log.jsonl"
+        log.write_text(json.dumps({"model": self.DS_ID}) + "\n",
+                       encoding="utf-8")
+        self.assertEqual(
+            cr.record_sunset_watch(catalog, prior, "2026-12-09T00:00:00Z",
+                                   str(log)),
+            [])
+        # watched model still live -> nothing
+        self.assertEqual(
+            cr.record_sunset_watch(
+                {"models": {self.DS_ID: {"in_live_catalog": True}}},
+                prior, "2026-12-09T00:00:00Z", str(log)),
+            [])
+
+
 if __name__ == "__main__":
     unittest.main()

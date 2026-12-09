@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/heyjerrybecker/gearbox/docs/pending-model-change.schema.json",
   "title": "Pending model change",
-  "description": "A proposed model/LoE change for one teammate profile. Produced by #2 (router/selector), consumed by scripts/apply_model_change.py. Nothing is applied on the strength of this file alone: down-changes may auto-apply, up-changes need Jerry's approval.",
+  "description": "A proposed model/LoE change for one teammate profile. Produced by Router Agent (router/selector), consumed by scripts/apply_model_change.py. Nothing is applied on the strength of this file alone: down-changes may auto-apply, up-changes need Jerry's approval.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -31,7 +31,7 @@
     },
     "requested_by": {
       "type": "string",
-      "description": "Who produced the proposal. Expected 'data' (#2).",
+      "description": "Who produced the proposal. Expected 'data' (Router Agent).",
       "default": "data"
     },
     "agent": {

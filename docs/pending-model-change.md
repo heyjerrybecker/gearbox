@@ -4,12 +4,12 @@ Canonical schema: [`pending-model-change.schema.json`](./pending-model-change.sc
 (JSON Schema draft-07). Worked examples: [`examples/`](./examples/).
 
 A *pending model change* is one proposed route swap for one teammate profile —
-produced by #2 (`data`) from the live catalog plus the measured model/LoE matrix,
+produced by the Router Agent (`data`) from the live catalog plus the measured model/LoE matrix,
 and consumed by `scripts/apply_model_change.py`.
 
 ## Why this exists
 
-#2 selects model + LoE per task. Downgrades should not need a human in the loop;
+The Router Agent selects model + LoE per task. Downgrades should not need a human in the loop;
 anything that raises spend should. This file format is the boundary between those
 two cases, so the rule has to be mechanical, not a judgement call at apply time.
 
@@ -78,13 +78,13 @@ approval" as an enforced authorisation.
 careless up-change fails without a second, explicit artifact. That is real value
 and it is the whole of the value.
 
-**What it does not buy:** protection from the proposal author. #2 writes the
-proposal, so #2 can write the approval field. The control that actually holds is
+**What it does not buy:** protection from the proposal author. The Router Agent writes the
+proposal, so the Router Agent can write the approval field. The control that actually holds is
 that applied changes are logged to the JSONL ledger and roll back byte-identically
 — detection and reversal, not prevention.
 
-**To make it mean something stronger**, the approval artifact needs something #2
-cannot forge: a signature Jerry produces, a file outside #2's write reach, or a
+**To make it mean something stronger**, the approval artifact needs something the Router Agent
+cannot forge: a signature Jerry produces, a file outside Router Agent's write reach, or a
 human-run step with its own credentials. That is future work and needs Jerry's
 decision, not a code change filed quietly.
 
@@ -131,15 +131,15 @@ file byte-for-byte (not merely "a valid config").
     "price_usd_per_mtok": { "in": 2.0, "out": 10.0 }
   },
   "proposed": {
-    "provider": "enmaas-chat",
-    "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "provider": "enmaas-responses",
+    "model": "gpt-6-luna",
     "reasoning_effort": "low",
-    "price_usd_per_mtok": { "in": 0.26, "out": 0.93 }
+    "price_usd_per_mtok": { "in": 0.1, "out": 0.5 }
   },
   "direction": "down",
   "task": "pm_triage",
-  "reason": "Measured bench: DeepSeek:low wins pm_triage at $0.0001 and 1.5s vs Sol at list tier; 4.6x cheaper on input, 10.8x on output.",
-  "est_cost_delta_usd": { "per_task": -0.0315, "basis": "list_price" },
+  "reason": "gpt-6-luna is the cheapest credible tier on the live catalog ($0.10/$0.50 list) and a matrix alternate for pm_triage/ops_summary; 20x cheaper than Sol on input, 20x on output at list price.",
+  "est_cost_delta_usd": { "per_task": -0.038, "basis": "list_price" },
   "created_at": "2026-12-02T19:40:00Z"
 }
 ```

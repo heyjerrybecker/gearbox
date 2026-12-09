@@ -50,7 +50,7 @@
       },
       {
         "id": "data",
-        "display": "#2",
+        "display": "Router Agent",
         "role": "Router (model/LoE/skill packages)",
         "lifecycle": "persistent"
       },

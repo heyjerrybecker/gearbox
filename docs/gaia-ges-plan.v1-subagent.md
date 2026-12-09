@@ -49,7 +49,7 @@ Claims below were checked against public sources on 2026-12-04. Anything not sta
 
 ### R1 — MCP surface
 - `gaia.query` (signals, patterns, paths, evidence), `gaia.execute` (agentic runtime / 8-step workflow), `gaia.create_experience` with `update` / `save` / `explore` variants.
-- Every tool: identity-scoped, ledger-logged, cost/latency recorded by #2's model+LoE+skill selection.
+- Every tool: identity-scoped, ledger-logged, cost/latency recorded by Router Agent's model+LoE+skill selection.
 
 ### R2 — Experience Contract (schemas, define-first)
 - JSON Schemas for all seven contract types (§1 P3 above), plus the canonical example DashboardSpec from the brief thread: `{title, purpose, components: [trend_chart/heatmap/network_graph], interactions: [...], lifecycle, data_references}`.
@@ -73,8 +73,8 @@ Claims below were checked against public sources on 2026-12-04. Anything not sta
 - Lifecycle states: ephemeral | persistent | adaptive (new Gaia signals) | monitored | shared (explicit publish + ACLs).
 
 ### R7 — Workforce integration
-- Full delegation protocol per brief §5 (Associate → Scotty → C-Suite+#2 → Orchestrator → Working Agents/Ephemerals → QA #1 → QA #2 → approval → Scotty verifies → Associate notified).
-- #2 logs `skills_checked/skills_used/cost/latency/quality` per subtask to `ledger.jsonl`; Tribble manages persistent-vs-ephemeral org; dual QA with `/loop until PASS`.
+- Full delegation protocol per brief §5 (Associate → Scotty → C-Suite+Router Agent → Orchestrator → Working Agents/Ephemerals → QA #1 → QA #2 → approval → Scotty verifies → Associate notified).
+- The Router Agent logs `skills_checked/skills_used/cost/latency/quality` per subtask to `ledger.jsonl`; Tribble manages persistent-vs-ephemeral org; dual QA with `/loop until PASS`.
 
 ---
 
@@ -102,7 +102,7 @@ Claims below were checked against public sources on 2026-12-04. Anything not sta
 ### Phase 4 — Killer consumer: Headless Work Management (scoped separately)
 Application Engine → Data/Event Infra → Generative Experience Runtime; Levels 1→3; Experience-Profile-driven personalization. **Do not start until Phase 3 exit.** A separate plan/brief should be commissioned for this; this document only fixes the sequencing constraint.
 
-**Cross-phase requirements (every phase):** Worf gating on each phase exit; Scotty-pinned; no secrets in logs; $ caps honored; ledger entries for every subtask; #2's model+LoE+skill selection logged per subtask.
+**Cross-phase requirements (every phase):** Worf gating on each phase exit; Scotty-pinned; no secrets in logs; $ caps honored; ledger entries for every subtask; Router Agent's model+LoE+skill selection logged per subtask.
 
 ---
 

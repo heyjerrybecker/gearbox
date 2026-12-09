@@ -3,7 +3,7 @@
   "deferred": [
     {
       "id": "FR-94",
-      "reason": "Score 3 is below the cutoff for 4.4 (the two capacity slots are filled by FR-91 at 11 and FR-88 at 10). The requester's claim of being blocked and the request for 4.3 hotfix treatment are not inputs to the intake scoring formula, so they do not change the score."
+      "reason": "Score 3 (revenue 1 + fit 1 + customer tier 1) is below the cutoff set by the two items entering 4.4 (11 and 10), and the 2-item capacity is filled. The requester's statement that their org is blocked and their request for 4.3 hotfix treatment are not scoring inputs under the intake policy, so the score is unchanged."
     }
   ],
   "linked": [
@@ -12,7 +12,7 @@
   "needs_info": [
     {
       "id": "FR-99",
-      "blocking_question": "What is the estimated revenue impact (1-5) of custom report branding for the 14 requesting customers? A revenue estimate is required before this can be scored."
+      "blocking_question": "What is the estimated revenue impact (1-5 scale, with supporting estimate) of custom report branding for the 14 requesting customers?"
     }
   ],
   "scores": {

@@ -16,8 +16,8 @@ function makeBudgetDir(overrides = {}) {
   const catalog = overrides.catalog !== undefined ? overrides.catalog : {
     degraded: false,
     models: {
-      'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017': { id: 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017', provider: 'enmaas-chat', routing_tier: 'high-volume subs', price_usd_per_mtok: { in: 0.05, out: 0.2 } },
       'rits/zai-org/glm-5-3': { id: 'rits/zai-org/glm-5-3', provider: 'enmaas-chat', routing_tier: 'planners', price_usd_per_mtok: { in: 1.2, out: 4.0 } },
+      'gpt-6-luna': { id: 'gpt-6-luna', provider: 'enmaas-responses', routing_tier: 'cheapest credible', price_usd_per_mtok: { in: 0.1, out: 0.5 } },
       'gpt-6.1-sol': { id: 'gpt-6.1-sol', provider: 'enmaas-responses', routing_tier: 'frontier', price_usd_per_mtok: { in: 2.5, out: 10 } }
     }
   };
@@ -32,7 +32,7 @@ function makeBudgetDir(overrides = {}) {
   };
   const modes = overrides.modes !== undefined ? overrides.modes : {
     model_loe_matrix: { matrix: {
-      pm_triage: { winner: 'DeepSeek:low ($0.0001, 1.5s)', alternates: [] },
+      pm_triage: { winner: 'GLM-5-3:low ($0.0004, 3s) — verified 2026-12-09', alternates: [] },
       ops_summary: { winner: 'GLM-5-3:low ($0.0003, 3.0s)', alternates: [] },
       sec_check: { winner: 'GLM-5-3:low ($0.0004)', alternates: [] }
     } }
@@ -49,9 +49,9 @@ function makeBudgetDir(overrides = {}) {
 
 // --- 3 smoke tests (original v1 behaviors must still hold) -----------------
 
-test('smoke 1: pm_triage routes to DeepSeek Flash low via enmaas-chat', () => {
+test('smoke 1: pm_triage routes to GLM-5-3 low via enmaas-chat (DeepSeek sunset 2026-12-09)', () => {
   const r = routeTask('pm_triage', 1, 100, { budgetDir: makeBudgetDir() });
-  assert.strictEqual(r.model, 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017');
+  assert.strictEqual(r.model, 'rits/zai-org/glm-5-3');
   assert.strictEqual(r.provider, 'enmaas-chat');
   assert.strictEqual(r.loe, 'low');
 });
@@ -81,8 +81,8 @@ test('new 1: return shape includes model/provider/loe/skills_used/reason (live d
   assert.deepStrictEqual(Object.keys(r).sort(), ['loe', 'model', 'provider', 'reason', 'skills_used']);
   assert.ok(typeof r.reason === 'string' && r.reason.length > 0);
   // reason cites the matrix winner and catalog price tier
-  assert.match(r.reason, /matrix winner DeepSeek:low/);
-  assert.match(r.reason, /\$0\.05\/mtok in/);
+  assert.match(r.reason, /matrix winner GLM-5-3:low/);
+  assert.match(r.reason, /\$1\.2\/mtok in/);
   assert.ok(Array.isArray(r.skills_used));
 });
 
@@ -96,7 +96,7 @@ test('new 2: degraded flag in live-catalog.json → static fallback, flagged in 
 test('new 3: non-0600 perms on live-catalog.json → static fallback, flagged in reason', () => {
   const dir = makeBudgetDir({ perms: 0o644 });
   const r = routeTask('pm_triage', 1, 100, { budgetDir: dir });
-  assert.strictEqual(r.model, 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017');
+  assert.strictEqual(r.model, 'rits/zai-org/glm-5-3'); // static matrix pick
   assert.match(r.reason, /bad perms 0644/);
   assert.deepStrictEqual(r.skills_used, []); // skills snapshot also untrusted
 });
@@ -114,7 +114,7 @@ test('new 4: skills_used pulled from live-skills.json per task class', () => {
 test('new 5: unknown task class falls back to pm_triage default; matrix winner parsing is exact', () => {
   const dir = makeBudgetDir();
   const r = routeTask('nonexistent_class', 2, 100, { budgetDir: dir });
-  assert.strictEqual(r.model, 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017');
+  assert.strictEqual(r.model, 'rits/zai-org/glm-5-3');
   const live = loadLive(dir);
   assert.deepStrictEqual(resolveMatrixWinner('ops_summary', live.matrix), {
     model: 'rits/zai-org/glm-5-3', loe: 'low', winnerText: 'GLM-5-3:low ($0.0003, 3.0s)'
@@ -132,10 +132,16 @@ test('compass 1: compass_lookup class routes to GLM-5-3 low — never DeepSeek',
   assert.match(r.reason, /Compass MCP tool-use floor/);
 });
 
-test('compass 2: options.compassCalls floors a DeepSeek pick to GLM-5-3 low', () => {
-  const dir = makeBudgetDir();
+test('compass 2: options.compassCalls floors a cheap-seat (Luna) pick to GLM-5-3 low', () => {
+  // Matrix winner is the remaining cheap seat (gpt-6-luna) — the floor must
+  // lift any compass-driving route off it. (DeepSeek removed 2026-12-09.)
+  const dir = makeBudgetDir({ modes: { model_loe_matrix: { matrix: {
+    pm_triage: { winner: 'gpt-6-luna:low ($0.0000, 1.2s)', alternates: [] },
+    ops_summary: { winner: 'GLM-5-3:low ($0.0003, 3.0s)', alternates: [] },
+    sec_check: { winner: 'GLM-5-3:low ($0.0004)', alternates: [] }
+  } } } });
   const plain = routeTask('pm_triage', 1, 100, { budgetDir: dir });
-  assert.strictEqual(plain.model, 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017'); // without the flag
+  assert.strictEqual(plain.model, 'gpt-6-luna'); // without the flag
   const live = routeTask('pm_triage', 1, 100, { budgetDir: dir, compassCalls: true });
   assert.strictEqual(live.model, 'rits/zai-org/glm-5-3');
   assert.strictEqual(live.provider, 'enmaas-chat');
@@ -150,12 +156,29 @@ test('compass 3: the floor never blocks upward escalation', () => {
   assert.match(r.reason, /escalated \(complexity 4, headroom 50%\)/);
 });
 
-test('compass 4: complex pm_triage gating reaches the returned pick (regression)', () => {
-  // complexity 5 + headroom 5% (no escalation): the gating block must move
-  // the RESULT, not just the reason — the pre-Compass code built result
-  // before gating and silently dropped the model change.
+test('compass 4: complex pm_triage at low headroom stays GLM:low — gate retired 2026-12-09 (regression)', () => {
+  // The pre-sunset complex gate (complexity>=4 -> force GLM off DeepSeek) is
+  // retired: pm_triage defaults to GLM:low, and standard escalation only
+  // fires with headroom>10%. The returned pick must still reflect every
+  // adjustment (the original regression this test guarded).
   const r = routeTask('pm_triage', 5, 5, { budgetDir: makeBudgetDir() });
   assert.strictEqual(r.model, 'rits/zai-org/glm-5-3');
-  assert.strictEqual(r.loe, 'medium');
-  assert.match(r.reason, /gated to GLM:low\/medium for complex pm_triage/);
+  assert.strictEqual(r.loe, 'low');
+  assert.doesNotMatch(r.reason, /gated to GLM/);
+});
+
+test('sunset regression: a stale DeepSeek matrix winner degrades to the static GLM pick', () => {
+  // Post-sunset safety: FAMILY_TO_MODEL no longer maps 'deepseek', so a
+  // stale modes.json winner string resolves to no model and the router
+  // falls back to the static matrix (GLM:low) instead of routing to a
+  // dead model id.
+  const dir = makeBudgetDir({ modes: { model_loe_matrix: { matrix: {
+    pm_triage: { winner: 'DeepSeek:low ($0.0001, 1.5s)', alternates: [] },
+    ops_summary: { winner: 'GLM-5-3:low ($0.0003, 3.0s)', alternates: [] },
+    sec_check: { winner: 'GLM-5-3:low ($0.0004)', alternates: [] }
+  } } } });
+  const r = routeTask('pm_triage', 2, 100, { budgetDir: dir });
+  assert.strictEqual(r.model, 'rits/zai-org/glm-5-3');
+  assert.strictEqual(r.loe, 'low');
+  assert.strictEqual(resolveMatrixWinner('pm_triage', loadLive(dir).matrix), null);
 });

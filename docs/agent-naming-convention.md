@@ -45,4 +45,4 @@ If a new agent's name doesn't match `Project Role`, QA #1 returns: `FAILED NAMIN
 
 ---
 
-*This convention already emerged naturally via #2 — this doc ratifies it as a standing order. Pairs with `docs/tribble-context-first-rule.md` (context-first) and `docs/tribble-fleet-plan.md` (fleet architecture).*
+*This convention already emerged naturally via the Router Agent — this doc ratifies it as a standing order. Pairs with `docs/tribble-context-first-rule.md` (context-first) and `docs/tribble-fleet-plan.md` (fleet architecture).*

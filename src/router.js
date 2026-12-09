@@ -22,10 +22,13 @@ const os = require('os');
 
 const DEFAULT_BUDGET_DIR = path.join(os.homedir(), '.hermes', 'workforce-budget');
 
-// Static fallback matrix (ROUTER_SPEC.md v1) — used when live data is
+// Static fallback matrix (ROUTER_SPEC.md v1.1) — used when live data is
 // missing, degraded, or fails the 0600 guard.
+// 2026-12-09: DeepSeek-V4.1-Flash removed ahead of the EnMaaS sunset;
+// pm_triage winner is GLM-5-3:low, verified on the M3.3 fixtures
+// (10/10 suite, t6 3->9, t9 9->10; eval/results.json 2026-12-09).
 const MATRIX = {
-  pm_triage: { model: 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017', provider: 'enmaas-chat', loe: 'low', reason: 'DeepSeek:low — 0.78 conf, $0.0001' },
+  pm_triage: { model: 'rits/zai-org/glm-5-3', provider: 'enmaas-chat', loe: 'low', reason: 'GLM-5-3:low — 10/10 pm_triage suite 2026-12-09 (DeepSeek sunset)' },
   ops_summary: { model: 'rits/zai-org/glm-5-3', provider: 'enmaas-chat', loe: 'low', reason: 'GLM-5-3:low — 0.81 conf' },
   sec_check: { model: 'rits/zai-org/glm-5-3', provider: 'enmaas-chat', loe: 'low', reason: 'GLM:low most reliable for secrets' },
   // Live Compass MCP calls (query-catalog-entities / ESS / knowledge-base)
@@ -35,12 +38,17 @@ const MATRIX = {
 const ESCALATION = { model: 'gpt-6.1-sol', provider: 'enmaas-responses', loe: 'medium' };
 
 // Matrix winner strings ("GLM-5-3:low ($0.0003 ...)") → concrete model ids.
+// deepseek removed 2026-12-09 (EnMaaS sunset): a stale "DeepSeek:*" winner no
+// longer resolves and falls back to the static GLM picks above.
 const FAMILY_TO_MODEL = {
-  deepseek: 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017',
   glm: 'rits/zai-org/glm-5-3',
   'gpt-6-luna': 'gpt-6-luna',
   'gpt-6.1-sol': 'gpt-6.1-sol'
 };
+
+// Cheap-seat models that must never run live Compass MCP tool-use.
+// DeepSeek-V4.1-Flash was removed here at the EnMaaS sunset (2026-12-09).
+const CHEAP_SEATS = ['gpt-6-luna'];
 
 // Task-class → Compass skill keyword hints (matched against live-skills.json).
 // Vocabulary grounded in the live MCP catalog (93 skills, 2026-12-07):
@@ -158,24 +166,13 @@ function routeTask(taskClass, complexity = 1, headroomPct = 100, options = {}) {
     base.reason += ` [live catalog unusable: ${live.catalogError} — static fallback]`;
   }
 
-  // Gating for complex PM triage (M3.3 signal: DeepSeek:low 3 vs 10 on t6, 9 vs 10 on t9) — route to GLM:low/medium before general escalation.
-  if (taskClass === 'pm_triage' && complexity >= 4) {
-    const complex = live.catalogOk && live.catalog.models && live.catalog.models['rits/zai-org/glm-5-3'];
-    if (complex) {
-      base.model = 'rits/zai-org/glm-5-3';
-      base.provider = complex.provider;
-      base.loe = complexity >= 5 ? 'medium' : 'low';
-      base.reason += ` -> gated to GLM:low/${base.loe} for complex pm_triage (M3.3 t6/t9 DeepSeek:low loss)`;
-    }
-  }
-
   // Compass MCP floor (2026-12-07): a route that will drive live Compass MCP
   // calls (options.compassCalls, or the compass_lookup class) never drops
   // below GLM-5-3:low — interactive tool-use over the live catalog needs the
-  // reliability tier, not DeepSeek/Luna. Escalation above the floor still
-  // applies unchanged.
+  // reliability tier, not the cheap seats (Luna; DeepSeek removed 2026-12-09).
+  // Escalation above the floor still applies unchanged.
   const compassCalls = options.compassCalls === true || taskClass === 'compass_lookup';
-  if (compassCalls && (base.model === FAMILY_TO_MODEL.deepseek || base.model === FAMILY_TO_MODEL['gpt-6-luna'])) {
+  if (compassCalls && CHEAP_SEATS.includes(base.model)) {
     const glm = live.catalogOk && live.catalog.models && live.catalog.models[FAMILY_TO_MODEL.glm];
     base.model = FAMILY_TO_MODEL.glm;
     base.provider = glm ? glm.provider : 'enmaas-chat';

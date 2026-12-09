@@ -41,7 +41,7 @@ From the live catalog snapshot [V, read this session; entries are duplicated in 
 - Marginal: **`backstage`**, **mcp-tagged entry** — relevant later (P2 tool surface), not P0 [A].
 
 ### Proposed model + LoE
-- **Model: GLM medium tier** (e.g., GLM-4.7-class) — schema authoring and fixture enumeration are structured-output work; the hard part (threat enumeration) is enumerated in the plan already. #2 may substitute per `model_loe_matrix` [A; routing package still not received, plan §10 D6].
+- **Model: GLM medium tier** (e.g., GLM-4.7-class) — schema authoring and fixture enumeration are structured-output work; the hard part (threat enumeration) is enumerated in the plan already. Router Agent may substitute per `model_loe_matrix` [A; routing package still not received, plan §10 D6].
 - **LoE: Medium reasoning, persistent context.** High reasoning reserved for the negative-fixture threat pass and the cross-scope validation rules.
 - **Cost posture:** $0 cap means local/free-tier execution only; any paid call must be logged and is presumptively out of scope [A per plan §6].
 
@@ -72,7 +72,7 @@ From the live catalog snapshot [V]:
 - **`compass-platform`** — ledger/catalog discipline.
 
 ### Proposed model + LoE
-- **Model: GLM medium tier, front-end-capable** for the stub and harness; the spike portion is investigation (read MCP Apps spec, probe Python SDK) and suits a cheaper/standard tier — #2 may split the two subtasks across models [A].
+- **Model: GLM medium tier, front-end-capable** for the stub and harness; the spike portion is investigation (read MCP Apps spec, probe Python SDK) and suits a cheaper/standard tier — Router Agent may split the two subtasks across models [A].
 - **LoE: Medium.** The audit-sensitive constraints (no `innerHTML`, CSP, sandbox posture) are enumerated; the risk is omission, not reasoning depth, so the gate is Worf review rather than more thinking budget [A].
 - **Cost posture:** $0 cap; the spike reads docs/specs only, no paid API use [A].
 
@@ -84,7 +84,7 @@ From the live catalog snapshot [V]:
 
 ## Open items for the creators (Tribble + O'Brien, before bot-factory execution)
 
-- **D6:** model/LoE above are proposals; #2's routing package was never received — replace before assignment [R: plan §10].
+- **D6:** model/LoE above are proposals; Router Agent's routing package was never received — replace before assignment [R: plan §10].
 - **Org-chart entries** (Phase 1 `workforce-budget/org-chart.json`, fleet plan) pending this spec's Worf PASS: both agents registered under Gaia team, persistent, QA chain `gaia-orchestrator` → Worf.
 - **Naming collision check:** plan §7 proposes these same two names for the P1+ persistent fleet; these specs deliberately adopt them so P0→P1 is one agent's context arc, not a handoff [A — flag for Tribble to confirm].
 - **gaia-orchestrator existence is [?]** (plan §7). If it does not exist at execution time, QA #1 falls back to O'Brien with the same acceptance criteria; do not self-QA [A].

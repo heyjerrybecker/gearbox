@@ -6,19 +6,21 @@
  * Tribbles multiply; this factory doesn't. Reuse before create: an idle bot
  * already in the pool is always handed back before a new one is spawned.
  *
- * Model routing is pinned to Router Spec v1 (../ROUTER_SPEC.md, locked
- * 2026-12-01): ephemeral high-volume sub-agents run
- * `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017` via `enmaas-chat` at LoE `low`.
+ * Model routing is pinned to Router Spec v1.1 (../ROUTER_SPEC.md, updated
+ * 2026-12-09 for the DeepSeek sunset): ephemeral high-volume sub-agents run
+ * `rits/zai-org/glm-5-3` via `enmaas-chat` at LoE `low`.
  */
 
-const ROUTER_SPEC_VERSION = 'v1';
+const ROUTER_SPEC_VERSION = 'v1.1';
 
-// Locked catalog entry: "DeepSeek-V4.1-Flash ... — high-volume subs".
+// Catalog entry: "GLM-5-3 ... — high-volume subs" (DeepSeek-V4.1-Flash
+// removed 2026-12-09 ahead of the EnMaaS sunset; GLM verified on the M3.3
+// fixtures, 10/10 suite).
 const HIGH_VOLUME_MODEL = Object.freeze({
   provider: 'enmaas-chat',
-  model: 'rits/deepseek-ai/DeepSeek-V4.1-Flash-1017',
+  model: 'rits/zai-org/glm-5-3',
   loe: 'low',
-  reason: 'high-volume sub-agent (Router Spec v1 catalog)',
+  reason: 'high-volume sub-agent (Router Spec v1.1 catalog)',
 });
 
 // C-Suite domains, mapped to their Router Spec task classes
@@ -70,7 +72,7 @@ function findReusableBot(domain) {
  *
  * Reuse-before-create: an idle pooled bot for the same domain is always
  * preferred. Only when no idle bot exists does the factory spawn a new
- * ephemeral sub-agent config on the DeepSeek Flash low route.
+ * ephemeral sub-agent config on the GLM-5-3 low route.
  *
  * @param {string} domain - one of 'product' | 'security' | 'ops'
  * @param {string|null} [task] - task description to lease the bot for

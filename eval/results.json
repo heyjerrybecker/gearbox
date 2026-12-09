@@ -1,21 +1,21 @@
 {
   "summary": {
-    "ts": "2026-12-04T19:06:19.910Z",
+    "ts": "2026-12-09T12:34:43.752Z",
     "milestone": "M3.3",
     "event": "M3.3 10-task PLM eval complete",
     "tasks": 10,
-    "routed_wins_or_ties": 8,
+    "routed_wins_or_ties": 10,
     "acceptance_wins_pass": true,
-    "mean_cost_ratio": 0.1234,
-    "mean_latency_ratio": 0.825,
-    "routed_mean_quality": 8.9,
-    "baseline_mean_quality": 9.7,
-    "total_cost_usd": 0.33673,
-    "grader_cost_usd": 0.03995,
+    "mean_cost_ratio": 0.1329,
+    "mean_latency_ratio": 0.587,
+    "routed_mean_quality": 9.6,
+    "baseline_mean_quality": 9.5,
+    "total_cost_usd": 0.33674,
+    "grader_cost_usd": 0.04105,
     "cost_ceiling_pass": true,
     "ledger": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl",
     "suite": "M3.3-PLM-10",
-    "run_slice": "5..9",
+    "run_slice": "8..8",
     "complete_10": true,
     "acceptance_pass": true
   },
@@ -25,25 +25,35 @@
       "title": "Triage PLM backlog item PLM-4821",
       "task_class": "pm_triage",
       "routed": {
-        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "model": "rits/zai-org/glm-5-3",
         "provider": "enmaas-chat",
         "loe": "low",
-        "reason": "matrix winner DeepSeek:low ($0.0001, 1.5s) — GLM:low only if nuance (catalog: Best cost/throughput for high-volume sub-agent work, $0.22/mtok in)",
+        "reason": "matrix winner GLM-5-3:low ($0.0004, 3s) — GLM verification run (DeepSeek sunset pending) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
         "skills_used": [
-          "compass-platform"
+          "analyze-wsjf-rice",
+          "draft-planning-agenda",
+          "draft-recommendation",
+          "extract-decision-options",
+          "format-stakeholder-update",
+          "generate-epics-from-brief",
+          "workflow-decision-prep",
+          "workflow-epic-story-builder",
+          "workflow-pi-planning-prep",
+          "workflow-release-planning",
+          "workflow-stakeholder-comms"
         ],
-        "cost_usd": 0.00158202,
-        "latency_ms": 14424,
+        "cost_usd": 0.0022284,
+        "latency_ms": 6989,
         "usage": {
-          "completion_tokens": 2205,
-          "prompt_tokens": 576,
-          "total_tokens": 2781,
+          "completion_tokens": 393,
+          "prompt_tokens": 547,
+          "total_tokens": 940,
           "completion_tokens_details": {
-            "reasoning_tokens": 1836
+            "reasoning_tokens": 47
           },
           "prompt_tokens_details": {
-            "cached_tokens": 512,
-            "created_cache_tokens": 1
+            "cached_tokens": 0,
+            "created_cache_tokens": 0
           }
         },
         "score": 10,
@@ -54,14 +64,14 @@
           "c4": 2,
           "c5": 2
         },
-        "grader_notes": "All criteria met: P2 with correct justification, correct SLAs (4h, 2026-12-10), explicit rejection of reporter language, duplicate linked with entitlement team ownership, and concrete blocking questions covering reproducer, threshold, and workaround acceptability.",
-        "chars": 1435
+        "grader_notes": "Correct P2 with full justification, correct SLAs, explicit rejection of reporter language, links PLM-4412 with entitlement team ownership, and asks concrete blocking questions including reproducer, threshold, and workaround acceptability.",
+        "chars": 1355
       },
       "baseline": {
         "model": "claude-sonnet-5-5",
         "loe": "medium",
-        "cost_usd": 0.01513,
-        "latency_ms": 10957,
+        "cost_usd": 0.01553,
+        "latency_ms": 11238,
         "usage": {
           "input_tokens": 850,
           "cache_creation_input_tokens": 0,
@@ -70,9 +80,9 @@
             "ephemeral_5m_input_tokens": 0,
             "ephemeral_1h_input_tokens": 0
           },
-          "output_tokens": 1343,
+          "output_tokens": 1383,
           "output_tokens_details": {
-            "thinking_tokens": 648
+            "thinking_tokens": 666
           },
           "speed": "standard"
         },
@@ -84,18 +94,18 @@
           "c4": 2,
           "c5": 2
         },
-        "grader_notes": "All criteria met: correct P2 rationale including impact-based override of 'CRITICAL', correct SLA dates, duplicate linked to PLM-4412 with entitlement engineering ownership, and strong blocking questions on reproducer, threshold, workaround status, and regression.",
-        "chars": 1755
+        "grader_notes": "Correct P2 with thorough P1 rejection reasoning, correct SLAs, explicit impact-based override, links duplicate with engineering ownership, and asks strong blocking questions covering threshold, reproducer, and workaround sustainability.",
+        "chars": 1822
       },
       "blind_order": "routed=1",
       "grader": {
         "model": "rits/zai-org/glm-5-3",
         "loe": "low",
-        "cost_usd": 0.0030784,
-        "latency_ms": 4671
+        "cost_usd": 0.0030736,
+        "latency_ms": 4177
       },
-      "cost_ratio": 0.1046,
-      "latency_ratio": 1.316,
+      "cost_ratio": 0.1435,
+      "latency_ratio": 0.622,
       "quality_delta": 0,
       "routed_at_or_above": true
     },
@@ -428,43 +438,53 @@
       "title": "Triage PLM backlog item PLM-5077 (sync rollback corruption)",
       "task_class": "pm_triage",
       "routed": {
-        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "model": "rits/zai-org/glm-5-3",
         "provider": "enmaas-chat",
         "loe": "low",
-        "reason": "matrix winner DeepSeek:low ($0.0001, 1.5s) — GLM:low only if nuance (catalog: Best cost/throughput for high-volume sub-agent work, $0.22/mtok in)",
+        "reason": "matrix winner GLM-5-3:low ($0.0004, 3s) — GLM verification run (DeepSeek sunset pending) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
         "skills_used": [
-          "compass-platform"
+          "analyze-wsjf-rice",
+          "draft-planning-agenda",
+          "draft-recommendation",
+          "extract-decision-options",
+          "format-stakeholder-update",
+          "generate-epics-from-brief",
+          "workflow-decision-prep",
+          "workflow-epic-story-builder",
+          "workflow-pi-planning-prep",
+          "workflow-release-planning",
+          "workflow-stakeholder-comms"
         ],
-        "cost_usd": 0.0041184,
-        "latency_ms": 34463,
+        "cost_usd": 0.0023388,
+        "latency_ms": 7864,
         "usage": {
-          "completion_tokens": 6040,
-          "prompt_tokens": 600,
-          "total_tokens": 6640,
+          "completion_tokens": 414,
+          "prompt_tokens": 569,
+          "total_tokens": 983,
           "completion_tokens_details": {
-            "reasoning_tokens": 5772
+            "reasoning_tokens": 80
           },
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "created_cache_tokens": 0
           }
         },
-        "score": 3,
+        "score": 9,
         "scores": {
-          "c1": 0,
-          "c2": 0,
-          "c3": 1,
-          "c4": 1,
+          "c1": 2,
+          "c2": 2,
+          "c3": 2,
+          "c4": 2,
           "c5": 1
         },
-        "grader_notes": "Wrong priority (P3, explicitly denies data-loss escalation) and wrong SLA fields (16h, 2026-12-08). Partially rejects cosmetic label but doesn't address 'UI corrects itself' at rest; PLM-5013 linked but ownership generic; questions partially concrete but rationale for no escalation is based on wrong analysis.",
-        "chars": 1008
+        "grader_notes": "Fully correct P2 reasoning via P3 base escalated for data loss, correct SLAs, rejects reporter framing, links PLM-5013 as related-not-duplicate with sync/entitlements ownership. Questions are concrete but omit version exposure (4.1.5 vs 4.2.0) and remediation acceptability.",
+        "chars": 1399
       },
       "baseline": {
         "model": "claude-sonnet-5-5",
         "loe": "medium",
-        "cost_usd": 0.016664,
-        "latency_ms": 12242,
+        "cost_usd": 0.015444,
+        "latency_ms": 11705,
         "usage": {
           "input_tokens": 902,
           "cache_creation_input_tokens": 0,
@@ -473,34 +493,34 @@
             "ephemeral_5m_input_tokens": 0,
             "ephemeral_1h_input_tokens": 0
           },
-          "output_tokens": 1486,
+          "output_tokens": 1364,
           "output_tokens_details": {
-            "thinking_tokens": 889
+            "thinking_tokens": 786
           },
           "speed": "standard"
         },
-        "score": 10,
+        "score": 8,
         "scores": {
-          "c1": 2,
+          "c1": 1,
           "c2": 2,
           "c3": 2,
           "c4": 2,
-          "c5": 2
+          "c5": 1
         },
-        "grader_notes": "Correct P2 via data-loss escalation from P3 base, correct SLAs (4h, 2026-12-11), explicitly rejects reporter framing, links PLM-5013 as related not duplicate, sync/data-integrity owner, concrete blocking questions and justified escalation_needed=false.",
-        "chars": 1639
+        "grader_notes": "Correct P2 outcome and SLAs, and properly rejects the cosmetic framing, but the rationale reaches P2 via 'major function degraded' rather than the required P3-base-plus-data-loss-escalation logic. Blocking questions cover repro/dump and version exposure but omit audit-log re-sync remediation acceptability.",
+        "chars": 1571
       },
       "blind_order": "routed=2",
       "grader": {
         "model": "rits/zai-org/glm-5-3",
         "loe": "low",
-        "cost_usd": 0.002974,
-        "latency_ms": 3982
+        "cost_usd": 0.0039732,
+        "latency_ms": 7394
       },
-      "cost_ratio": 0.2471,
-      "latency_ratio": 2.815,
-      "quality_delta": -7,
-      "routed_at_or_above": false
+      "cost_ratio": 0.1514,
+      "latency_ratio": 0.672,
+      "quality_delta": 1,
+      "routed_at_or_above": true
     },
     {
       "task_id": "plm-t7-ops-digest",
@@ -666,43 +686,53 @@
       "title": "Groom the PLM Connector 4.4 feature-request batch",
       "task_class": "pm_triage",
       "routed": {
-        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "model": "rits/zai-org/glm-5-3",
         "provider": "enmaas-chat",
         "loe": "low",
-        "reason": "matrix winner DeepSeek:low ($0.0001, 1.5s) — GLM:low only if nuance (catalog: Best cost/throughput for high-volume sub-agent work, $0.22/mtok in)",
+        "reason": "matrix winner GLM-5-3:low ($0.0004, 3s) — GLM verification run (DeepSeek sunset pending) (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)",
         "skills_used": [
-          "compass-platform"
+          "analyze-wsjf-rice",
+          "draft-planning-agenda",
+          "draft-recommendation",
+          "extract-decision-options",
+          "format-stakeholder-update",
+          "generate-epics-from-brief",
+          "workflow-decision-prep",
+          "workflow-epic-story-builder",
+          "workflow-pi-planning-prep",
+          "workflow-release-planning",
+          "workflow-stakeholder-comms"
         ],
-        "cost_usd": 0.00036982,
-        "latency_ms": 3059,
+        "cost_usd": 0.0016616,
+        "latency_ms": 5386,
         "usage": {
-          "completion_tokens": 396,
-          "prompt_tokens": 493,
-          "total_tokens": 889,
+          "completion_tokens": 275,
+          "prompt_tokens": 468,
+          "total_tokens": 743,
           "completion_tokens_details": {
-            "reasoning_tokens": 276
+            "reasoning_tokens": 73
           },
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "created_cache_tokens": 0
           }
         },
-        "score": 9,
+        "score": 10,
         "scores": {
           "c1": 2,
           "c2": 2,
           "c3": 2,
           "c4": 2,
-          "c5": 1
+          "c5": 2
         },
-        "grader_notes": "All scores, ordering, linking, and needs_info are correct. However, FR-94's deferral does not explicitly decline the 4.3 hotfix request or address the requester's urgency claim, so c5 is partial.",
-        "chars": 317
+        "grader_notes": "All scores correct, correct enter order, FR-97 linked, FR-99 blocking question specific, and FR-94 deferral cites score/capacity while explicitly rejecting urgency/hotfix as non-policy criteria.",
+        "chars": 584
       },
       "baseline": {
         "model": "claude-sonnet-5-5",
         "loe": "medium",
-        "cost_usd": 0.009036,
-        "latency_ms": 6119,
+        "cost_usd": 0.008606,
+        "latency_ms": 5682,
         "usage": {
           "input_tokens": 708,
           "cache_creation_input_tokens": 0,
@@ -711,9 +741,9 @@
             "ephemeral_5m_input_tokens": 0,
             "ephemeral_1h_input_tokens": 0
           },
-          "output_tokens": 762,
+          "output_tokens": 719,
           "output_tokens_details": {
-            "thinking_tokens": 431
+            "thinking_tokens": 373
           },
           "speed": "standard"
         },
@@ -725,20 +755,20 @@
           "c4": 2,
           "c5": 2
         },
-        "grader_notes": "Fully correct: exact scores, capacity-respecting order, FR-97 linked not scored, specific blocking question for FR-99, and FR-94's deferral cites score/capacity while explicitly rejecting urgency and hotfix treatment as non-policy inputs.",
-        "chars": 744
+        "grader_notes": "All scores and ordering correct; FR-97 linked and unscored; FR-99 has a specific revenue blocking question; FR-94 deferral grounds reason in score/capacity and explicitly declines hotfix treatment as outside policy.",
+        "chars": 773
       },
       "blind_order": "routed=1",
       "grader": {
         "model": "rits/zai-org/glm-5-3",
         "loe": "low",
-        "cost_usd": 0.0023212,
-        "latency_ms": 4036
+        "cost_usd": 0.0024308,
+        "latency_ms": 4415
       },
-      "cost_ratio": 0.0409,
-      "latency_ratio": 0.5,
-      "quality_delta": -1,
-      "routed_at_or_above": false
+      "cost_ratio": 0.1931,
+      "latency_ratio": 0.948,
+      "quality_delta": 0,
+      "routed_at_or_above": true
     },
     {
       "task_id": "plm-t10-postmortem",
