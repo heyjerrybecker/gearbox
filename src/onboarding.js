@@ -208,7 +208,7 @@ async function runMagic(options = {}) {
 
   // 8 ── Warm confirmation ------------------------------------------------------
   const confirmation = buildConfirmation({
-    orchName, team, harness: harnessResult, gate, manifest, table, activationMap, selfTest,
+    orchName, team, harness: harnessResult, gate, manifest, table, activationMap, selfTest, fleetRoot,
   });
   if (selfTest.failed === 0) {
     headline(confirmation);
@@ -345,30 +345,64 @@ function runSelfTest({ budgetDir, repoRoot, team, orchName, manifest, table, act
 
 // ---------------------------------------------------------- confirmation ----
 function buildConfirmation(ctx) {
-  const { orchName, team, harness, gate, manifest, table, activationMap, selfTest } = ctx;
+  const { orchName, team, harness, gate, manifest, table, activationMap, selfTest, fleetRoot } = ctx;
   const roster = manifest.agents.map((a) => `  · ${a.display} — ${a.role}`).join('\n');
   const router = team.defaults.data.display;
   const spawner = team.defaults.tribble.display;
   const liveModels = Object.values(table.models || {}).filter((m) => m.availability === 'live').length;
+  const counts = manifest.counts || {};
+  const countSummary = [
+    ['created', counts.created],
+    ['reused', counts.reused],
+    ['staged', counts.staged],
+    ['souls provisioned', counts['soul-provisioned']],
+    ['souls refreshed', counts['souls-refreshed']],
+  ].filter(([, count]) => Number(count) > 0)
+    .map(([label, count]) => `${label} ${count}`)
+    .join(' · ') || 'no provisioning counts recorded';
+
+  let headline;
+  let fleetDetail;
+  let verificationBoundary;
+  if (manifest.mode === 'staging') {
+    headline = `🎉 Fleet staged for ${harness.display}.`;
+    fleetDetail = `  · Fleet: ${manifest.agents.length} agents staged at ${fleetRoot || 'the generated fleet path'} (${countSummary})`;
+    verificationBoundary = [
+      'This onboarding run did not verify the host connection.',
+      'Connect Gearbox to your host and call gearbox.verify from that host to check the advisory integration. This does not verify agent delegation or routed model execution.',
+    ];
+  } else if (manifest.mode === 'hermes') {
+    headline = '🎉 Hermes fleet profile provisioning completed.';
+    fleetDetail = `  · Fleet: ${manifest.agents.length} Hermes profiles processed (${countSummary})`;
+    verificationBoundary = [
+      'This onboarding run verified profile provisioning and local setup checks only.',
+      'It did not verify delegation or model execution.',
+    ];
+  } else {
+    headline = `🎉 Fleet setup completed for ${harness.display}.`;
+    fleetDetail = `  · Fleet: ${manifest.agents.length} agents processed (${countSummary})`;
+    verificationBoundary = [
+      'This onboarding run verified local setup artifacts only.',
+      'It did not verify the host connection, delegation, or model execution.',
+    ];
+  }
+
   const lines = [
-    `🎉 You're live!  ${orchName} is awake and the team is assembled.`,
+    headline,
     '',
     roster,
     '',
-    'How work flows from here:',
-    `  you delegate → ${orchName} (Main Orchestrator) frames it → ${router} (Router) picks`,
-    '  the model/LoE/skills from the reference table → the right specialist delivers →',
-    '  results + cost + evidence come back. Just sit back and delegate.',
-    '',
-    `What just happened automatically (harness: ${harness.display}):`,
-    `  · EnMaaS registration verified (signal: ${gate.source})`,
-    `  · ${manifest.agents.length} agents: ${orchName} created ${spawner} (Bot Spawner), ${spawner} built the rest — every agent carries full directions, a workflow protocol, and a learning loop`,
-    `  · Router reference table: ${Object.keys(table.models || {}).length} models (${liveModels} live availability), industry benchmarks embedded, benchmarks caveats carried`,
+    'Local setup recorded by this run:',
+    `  · Harness selected: ${harness.display}`,
+    `  · EnMaaS registration signal detected: ${gate.source}`,
+    fleetDetail,
+    `  · Roles configured: ${orchName} (Main Orchestrator), ${router} (Router), ${spawner} (Bot Spawner)`,
+    `  · Router reference table: ${Object.keys(table.models || {}).length} models (${liveModels} catalog entries marked live)`,
     `  · Skills activation map: ${activationMap.counts.total_skills} skills reviewed (${activationMap.counts.mapped} mapped to 4 task classes)`,
-    `  · End-to-end test: ${selfTest.passed}/${selfTest.checks.length} checks green`,
-    '  · Setup cost: $0 — you pay only when you delegate.',
+    `  · Local onboarding self-test: ${selfTest.passed}/${selfTest.checks.length} checks green`,
+    '  · No delegated model work ran during this onboarding.',
     '',
-    `Rename anyone later: hermes profile rename <old> <new> — profile ids never change, routing keeps working.`,
+    ...verificationBoundary,
   ];
   return lines.join('\n');
 }
