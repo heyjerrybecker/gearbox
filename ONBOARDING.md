@@ -1,10 +1,14 @@
 # Gearbox Onboarding — For Your Agent to Get You Running
 
-**Clone → 1 Key → Enter. Three steps, one prompt.**
+**Register → Clone → 1 Key → Enter. Three steps, one prompt.**
 
-1. **Clone:** `git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox`
-2. **One key (EnMaaS only, never in chat):** `security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY` — the only credential you provide. AIR needs no key at install; the budget poller cron fetches AIR spend on its 12-minute schedule. (If your AIR hub later asks for a token: `scripts/store_air_token.sh`.)
-3. **Enter:** `./scripts/install.sh` — budget defaults to **$300** (80/90/95% thresholds auto-derived: $240/$270/$285); pass `--budget 450` to override (like Jerry). The installer asks exactly one question:
+1. **Register with EnMaaS (required before activation):** if you are not registered with EnMaaS yet, start at **https://harness-configs-b6ab21.pages.redhat.com/** — it links the Atlas onboarding flow that issues your key (corporate VPN required) and carries tested client configs for Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, and Goose. The installer checks for your registration and will not activate Gearbox without it.
+
+2. **Clone:** `git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox`
+
+3. **One key (EnMaaS only, never in chat):** `security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY` — the only credential you provide. AIR needs no key at install; the budget poller cron fetches AIR spend on its 12-minute schedule. (If your AIR hub later asks for a token: `scripts/store_air_token.sh`.)
+
+4. **Enter:** `./scripts/install.sh` — budget defaults to **$300** (80/90/95% thresholds auto-derived: $240/$270/$285); pass `--budget 450` to override (like Jerry). The installer asks exactly one question:
 
    ```
    Main Orchestrator name? [Scotty] >
@@ -25,6 +29,8 @@
    | Comms | Uhura | `uhura` |
 
    Want different names later? `hermes profile rename <old> <new>` — profile IDs never change, so routing, guards, and modes keep working.
+
+   Not on Hermes Agent? The same repo works from other harnesses (Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, Goose, or any MCP-capable host) — see **`hosts/README.md`**. The registration gate applies there too: `node src/mcp.js gearbox.verify` reports your EnMaaS registration status and the URL to register.
 
 ## Go
 

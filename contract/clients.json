@@ -1,0 +1,46 @@
+{
+  "comment": "Gearbox cross-platform client allowlist (Contract v0.1). A ledger row may only name a client listed here. 'verified' records what we have actually verified about the client's EnMaaS/harness surface — it is honesty metadata, not a write gate. Extend only via a deliberate decision (see docs/gearbox-cross-platform-plan.kirk-v2.md Addendum D).",
+  "contract_version": "gearbox/0.1",
+  "clients": {
+    "hermes": {
+      "display": "Hermes Agent",
+      "verified": "native host — router/ledger/skills run in-process since M3.1",
+      "write_tier": 1
+    },
+    "claude-code": {
+      "display": "Claude Code (CLI/Desktop)",
+      "verified": "installed locally [V 2026-12-09]; EnMaaS client recipe tested by Red Hat harness-configs (claude-code page, fetched 2026-12-09)",
+      "write_tier": 1
+    },
+    "codex": {
+      "display": "Codex CLI",
+      "verified": "installed locally [V 2026-12-09]; EnMaaS client recipe tested by Red Hat harness-configs (codex page, fetched 2026-12-09)",
+      "write_tier": 1
+    },
+    "chatgpt-desktop": {
+      "display": "ChatGPT desktop (macOS)",
+      "verified": "EnMaaS client recipe tested by Red Hat harness-configs (chatgpt-desktop page, fetched 2026-12-09); local MCP tool wiring not yet proven (P2)",
+      "write_tier": 1
+    },
+    "pi": {
+      "display": "Pi coding agent",
+      "verified": "NOT installed locally [V absence 2026-12-09]; EnMaaS client recipe tested by Red Hat harness-configs (pi page, fetched 2026-12-09, repo earendil-works/pi)",
+      "write_tier": 1
+    },
+    "opencode": {
+      "display": "OpenCode",
+      "verified": "EnMaaS client recipe tested by Red Hat harness-configs (opencode page, fetched 2026-12-09)",
+      "write_tier": 1
+    },
+    "goose": {
+      "display": "Goose",
+      "verified": "EnMaaS client recipe tested by Red Hat harness-configs (goose page, fetched 2026-12-09)",
+      "write_tier": 1
+    },
+    "brid": {
+      "display": "Brid (Associate, harness unspecified)",
+      "verified": "UNVERIFIED — Associate not on Hermes Agent; harness extension surface unknown. Admitted per Jerry 2026-12-09 unblock so she can run the Gaia loop from whatever harness she uses; no availability claim is made.",
+      "write_tier": 1
+    }
+  }
+}

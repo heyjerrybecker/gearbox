@@ -34,8 +34,10 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { routeTask } = require('./router.js');
+const { CONTRACT_VERSION, LEDGER_SCHEMA_VERSION, scrubTask, validateRow } = require('./contract.js');
 
 const DEFAULT_LEDGER = path.join(os.homedir(), '.hermes', 'workforce-budget', 'ledger.jsonl');
+const HERMES_CLIENT = 'hermes';
 
 /** All skill names the router considered (the full live snapshot, best effort). */
 function skillsChecked(budgetDir) {
@@ -96,12 +98,24 @@ async function withDelegation(opts) {
     error = String(e && e.message ? e.message : e);
   }
 
-  // 3. Ledger line — unknown ≠ zero: missing cost/latency are null.
+  // 3. Ledger line — v2 contract fields (additive; identity/history preserved).
+  //    Unknown != zero: missing cost/latency are null, cost_basis says which.
+  //    The hook is the one writer with enforced:true provenance (it wraps the
+  //    delegate call itself, the model did not choose to log). The task label
+  //    passes the scrubber; a secret-shaped label is replaced by a placeholder
+  //    — the delegation record is never dropped, the secret never lands.
+  const knownCost = result && typeof result.cost_usd === 'number';
+  const scrubbed = scrubTask(task || 'unnamed_task');
+  const safeTask = scrubbed.ok ? scrubbed.value : `[scrubbed:${scrubbed.code}]`;
   const line = {
     ts: new Date().toISOString(),
     task_id: taskId,
     task_class: taskClass,
-    task,
+    task: safeTask,
+    client: HERMES_CLIENT,
+    contract_version: CONTRACT_VERSION,
+    schema_version: LEDGER_SCHEMA_VERSION,
+    enforced: true,
     model: decision.model,
     provider: decision.provider,
     loe: decision.loe,
@@ -109,11 +123,37 @@ async function withDelegation(opts) {
     skills_checked: checked,
     skills_used: decision.skills_used,
     routing_latency_ms: routingLatencyMs,
-    cost_usd: result && typeof result.cost_usd === 'number' ? result.cost_usd : null,
+    cost_usd: knownCost ? result.cost_usd : null,
+    cost_basis: knownCost ? 'measured' : 'unknown',
     latency_ms: result && typeof result.latency_ms === 'number' ? result.latency_ms : null,
     ok,
     error
   };
+  if (!scrubbed.ok) {
+    line.error = `task label scrubbed (${scrubbed.code}) — secret-shaped text never reaches the ledger`;
+  }
+  // v2-hook mode: this writer may carry enforced:true (hook provenance).
+  const v = validateRow(line, 'v2-hook');
+  if (!v.ok) {
+    // Contract violation must not silently produce an invalid row, and must
+    // not lose the delegation record: write a minimal always-valid row and
+    // surface the rejection on the return value.
+    line.ledger_error = `v2 validation rejected full row (${v.code}); minimal row written`;
+    const minimal = {
+      ts: line.ts, task_id: taskId, task_class: taskClass,
+      task: `[ledger-contract-reject:${v.code}]`,
+      client: HERMES_CLIENT, contract_version: CONTRACT_VERSION,
+      schema_version: LEDGER_SCHEMA_VERSION, enforced: true,
+      cost_usd: null, cost_basis: 'unknown', ok, error: line.error || error
+    };
+    try {
+      fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+      fs.appendFileSync(ledgerPath, JSON.stringify(minimal) + '\n');
+    } catch (e) {
+      line.ledger_error += `; append failed: ${String(e && e.message ? e.message : e)}`;
+    }
+    return { taskId, decision, skills_checked: checked, result, ledgerLine: line, ledgerPath };
+  }
   try {
     fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
     fs.appendFileSync(ledgerPath, JSON.stringify(line) + '\n');

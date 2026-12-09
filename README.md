@@ -11,6 +11,7 @@ Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / 
 - Defaults = cost-efficient, escalation = proof-driven
 - Runtime contract lives at harness level, not in agents
 - Packaged for any Red Hatter: `hermes-budget` + `modes.json` + MLflow harness
+- Cross-platform substrate (2026-12-09): one MCP core + CLI (`src/mcp.js`, contract `gearbox/0.1` in `src/contract.js`) so non-Hermes harnesses — Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, Goose, or any MCP/shell-capable host — can run the same loop; EnMaaS registration gate blocks activation for unregistered Associates (register at https://harness-configs-b6ab21.pages.redhat.com/). See `hosts/README.md`
 
 *Built from live AIR Hub + EnMaaS dual-meter ($579.83 combined), Harness² sandbox, and Model×LoE bench ($0.0017 for 12 runs) + GLM sunset verification (M3.3 suite 10/10, 2026-12-09).*
 
