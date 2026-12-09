@@ -85,6 +85,15 @@ function readGuardedJson(file) {
   }
 }
 
+/** Read plain JSON (no 0600 guard — for policy data that carries no secrets). */
+function readPlainJson(file) {
+  try {
+    return { ok: true, data: JSON.parse(fs.readFileSync(file, 'utf8')) };
+  } catch (e) {
+    return { ok: false };
+  }
+}
+
 /** Load catalog + skills + matrix. Never throws; degrades gracefully. */
 function loadLive(budgetDir) {
   const dir = expandTilde(budgetDir || process.env.GEARBOX_BUDGET_DIR || DEFAULT_BUDGET_DIR);
@@ -95,6 +104,11 @@ function loadLive(budgetDir) {
   try {
     modes = { ok: true, data: JSON.parse(fs.readFileSync(path.join(dir, 'modes.json'), 'utf8')) };
   } catch (e) { /* matrix stays null → static fallback */ }
+  // Magic Onboarding artifacts (same policy-data class as modes.json):
+  // router-reference-table.json (fresh availability × benchmarks) and
+  // skills-activation-map.json (task class → skills).
+  const refTable = readPlainJson(path.join(dir, 'router-reference-table.json'));
+  const actMap = readPlainJson(path.join(dir, 'skills-activation-map.json'));
 
   return {
     dir,
@@ -103,9 +117,12 @@ function loadLive(budgetDir) {
     catalogError: cat.ok ? (cat.data.degraded ? 'degraded flag set' : null) : cat.error,
     skillsOk: skills.ok,
     skills: skills.ok ? skills.data : null,
-    matrix: modes.ok && modes.data.model_loe_matrix ? modes.data.model_loe_matrix.matrix : null
+    matrix: modes.ok && modes.data.model_loe_matrix ? modes.data.model_loe_matrix.matrix : null,
+    referenceTable: refTable.ok ? refTable.data : null,
+    activationMap: actMap.ok ? actMap.data : null
   };
 }
+
 
 /** Resolve the matrix winner for a task class to {model, loe, winnerText}. */
 function resolveMatrixWinner(taskClass, matrix) {
@@ -163,7 +180,22 @@ function routeTask(taskClass, complexity = 1, headroomPct = 100, options = {}) {
       }
     }
   } else if (live.catalogError) {
-    base.reason += ` [live catalog unusable: ${live.catalogError} — static fallback]`;
+    base.reason += ` [live catalog unusable: ${live.catalogError} — reference-table then static fallback]`;
+  }
+
+  // Reference-table tier (Magic Onboarding): when the live catalog is unusable,
+  // the Router reference table — model availability × industry benchmarks,
+  // refreshed at onboarding — is fresher than the static matrix. Used only
+  // for rows with a usable availability; sunset rows never route.
+  if (!live.catalogOk && live.referenceTable) {
+    const row = live.referenceTable.task_classes
+      ? live.referenceTable.task_classes[taskClass] : null;
+    if (row && row.model && !['sunset', 'unknown'].includes(row.availability)) {
+      base.model = row.model;
+      base.provider = row.provider || base.provider;
+      base.loe = row.loe || base.loe;
+      base.reason = `${taskClass}: router-reference-table.json winner (${row.availability} availability) — ${row.winner_text}`;
+    }
   }
 
   // Compass MCP floor (2026-12-07): a route that will drive live Compass MCP
@@ -187,7 +219,11 @@ function routeTask(taskClass, complexity = 1, headroomPct = 100, options = {}) {
     model: base.model,
     provider: base.provider,
     loe: base.loe,
-    skills_used: live.skillsOk ? pickSkills(taskClass, live.skills) : [],
+    skills_used: live.skillsOk
+      ? pickSkills(taskClass, live.skills)
+      : (live.activationMap && live.activationMap.tasks && live.activationMap.tasks[taskClass]
+        ? live.activationMap.tasks[taskClass].skills || []
+        : []),
     reason: base.reason
   };
 
@@ -202,4 +238,5 @@ function routeTask(taskClass, complexity = 1, headroomPct = 100, options = {}) {
   return result;
 }
 
-module.exports = { routeTask, loadLive, resolveMatrixWinner, pickSkills, MATRIX };
+module.exports = { routeTask, loadLive, resolveMatrixWinner, pickSkills, MATRIX, TASK_SKILL_HINTS, DEFAULT_BUDGET_DIR, readGuardedJson };
+

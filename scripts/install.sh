@@ -1,11 +1,21 @@
 #!/bin/bash
 #
-# Gearbox installer — step 3 of the 3-step onboarding (see ONBOARDING.md):
-#   1. clone
+# Gearbox Magic Onboarding installer — "Wow! That was easy!"
+#
+#   1. clone (done — you're reading this from the repo)
 #   2. register with EnMaaS + one key: EnMaaS only (AIR is fetched on cron)
 #   3. run this script
 #
 # Exactly ONE prompt: "Main Orchestrator name? [Scotty]"
+# Everything else happens automatically (see src/onboarding.js):
+#   - your harness is auto-detected (Hermes / Claude Code / Pi / Codex /
+#     ChatGPT desktop / OpenCode / Goose) — it only asks if ambiguous
+#   - the Orchestrator creates the Bot Spawner, the Spawner provisions the
+#     whole team with directions + workflow protocol + learning loop
+#   - model availability × industry benchmarks → Router reference table
+#   - personal skills library review → skills activation map
+#   - end-to-end self-test, then the "You're live!" summary
+#
 # Budget defaults to $300 — override with: ./scripts/install.sh --budget 450
 # Rename any agent later: hermes profile rename <old> <new>
 #
@@ -21,12 +31,13 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
 usage() {
-  echo "usage: ./scripts/install.sh [--budget 450] [--skip-registration-gate]"
+  echo "usage: ./scripts/install.sh [--budget 450] [--skip-registration-gate] [extra onboarding flags]"
   exit 1
 }
 
 # --- Args ----------------------------------------------------------------------
 BUDGET=300
+EXTRA=()
 SKIP_GATE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -37,10 +48,21 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-registration-gate)
       SKIP_GATE=1
+      EXTRA+=("--skip-registration-gate")
+      shift
+      ;;
+    --orch)
+      # the prompt owns the orchestrator choice; pre-passed --orch is dropped
+      shift
+      [[ $# -gt 0 && "$1" != -* ]] && shift
+      ;;
+    -y|--yes|--json|--offline|--harness|--fleet-root|--budget-dir|--team-file|--refresh-souls)
+      EXTRA+=("$1")
       shift
       ;;
     *)
-      usage
+      EXTRA+=("$1")
+      shift
       ;;
   esac
 done
@@ -93,22 +115,6 @@ PY
 read -r -p "Main Orchestrator name? [Scotty] > " ORCH || true
 ORCH=${ORCH:-Scotty}
 
-# Everyone else keeps the skill defaults from team.json (profile IDs unchanged).
-python3 - "$ORCH" <<'PY'
-import json, pathlib, sys
-
-orch = sys.argv[1].strip() or "Scotty"
-p = pathlib.Path("team.json")
-d = json.loads(p.read_text())
-d["defaults"]["scotty"]["display"] = orch
-p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
-PY
-
-echo "Team: $ORCH (Main Orchestrator) + skill defaults:"
-echo "  Router Agent · Tribble Bot Spawner · Iris CXO · Scotty-CTO ·"
-echo "  Kirk PM (Product+Project) · Worf Security · O'Brien Ops · Uhura Comms"
-echo "Rename any agent later: hermes profile rename <old> <new>"
-
 # --- Link runtime files + pollers into ~/.hermes -------------------------------
 mkdir -p ~/.hermes/workforce-budget
 cp workforce-budget/modes.json workforce-budget/baseline.json ~/.hermes/workforce-budget/
@@ -117,6 +123,20 @@ cp scripts/budget_poller_cron.sh scripts/enmaas_poller.sh scripts/store_air_toke
 
 echo "Pollers linked. Add the budget poller to cron (12m) for AIR + EnMaaS meters:"
 echo "    */12 * * * * ~/.hermes/workforce-budget/budget_poller_cron.sh >> ~/.hermes/workforce-budget/poller.log 2>&1"
+echo
 
-echo "Installed. Tell your agent: Read ~/gearbox/ONBOARDING.md + ROUTER_SPEC.md + docs/architecture.html"
-echo "Not on Hermes Agent? hosts/README.md is the cross-platform path (MCP core + CLI)."
+# --- Magic: everything else is automatic (Node engine) --------------------------
+command -v node >/dev/null 2>&1 || {
+  echo "!" >&2
+  echo "! Node.js (>= 18) is required for the magic onboarding." >&2
+  echo "! Install it (https://nodejs.org) and re-run: ./scripts/install.sh" >&2
+  echo "! The fleet name is saved; team files link fine without Node." >&2
+  exit 1
+}
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 18 ? 0 : 1)' || {
+  echo "! Node >= 18 required (found $(node --version))" >&2
+  exit 1
+}
+
+node src/onboarding.js --orch "$ORCH" "${EXTRA[@]+"${EXTRA[@]}"}"
+

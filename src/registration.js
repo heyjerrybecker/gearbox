@@ -27,11 +27,28 @@ const REGISTER_URL = 'https://harness-configs-b6ab21.pages.redhat.com/';
 const KEYCHAIN_SERVICE = 'enmaas-api-key';
 
 /**
+ * Live macOS keychain probe — checks exit status only; all output discarded
+ * so the secret can never reach a log even by accident. Injectable for tests.
+ */
+function defaultKeychainProbe(account) {
+  const r = spawnSync('security', [
+    'find-generic-password', '-s', KEYCHAIN_SERVICE,
+    '-a', account
+  ], { stdio: 'ignore' });
+  return r.status === 0;
+}
+
+/**
  * Check EnMaaS registration. Returns
  * { registered:boolean, source:'env'|'keychain'|'none', platform:'macos'|'other',
  *   register_url, note } — never any key material.
+ *
+ * options (optional, for tests/injection — defaults keep live behavior):
+ *   { env: <env object>, keychainProbe: fn(account) -> boolean }
  */
-function checkRegistration() {
+function checkRegistration(options = {}) {
+  const env = options.env || process.env;
+  const keychainProbe = options.keychainProbe || defaultKeychainProbe;
   const platform = process.platform === 'darwin' ? 'macos' : 'other';
   const base = {
     registered: false,
@@ -42,10 +59,10 @@ function checkRegistration() {
   };
 
   // 1. Environment (presence only).
-  if (process.env.ENMAAS_API_KEY && process.env.ENMAAS_API_KEY.length > 0) {
+  if (env.ENMAAS_API_KEY && env.ENMAAS_API_KEY.length > 0) {
     return { ...base, registered: true, source: 'env', note: 'ENMAAS_API_KEY present in environment (value never read by Gearbox tooling).' };
   }
-  if (process.env.ENMAAS_KEY && process.env.ENMAAS_KEY.length > 0) {
+  if (env.ENMAAS_KEY && env.ENMAAS_KEY.length > 0) {
     return { ...base, registered: true, source: 'env', note: 'ENMAAS_KEY present in environment (value never read by Gearbox tooling).' };
   }
 
@@ -53,11 +70,7 @@ function checkRegistration() {
   //    the secret can never reach a log even by accident.
   if (platform === 'macos') {
     try {
-      const r = spawnSync('security', [
-        'find-generic-password', '-s', KEYCHAIN_SERVICE,
-        '-a', process.env.USER || ''
-      ], { stdio: 'ignore' });
-      if (r.status === 0) {
+      if (keychainProbe(env.USER || '')) {
         return { ...base, registered: true, source: 'keychain', note: `macOS keychain item "${KEYCHAIN_SERVICE}" present (value never read by Gearbox tooling).` };
       }
     } catch (e) { /* fall through to not-registered */ }

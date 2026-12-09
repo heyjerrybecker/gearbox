@@ -1,20 +1,20 @@
-# Gearbox Onboarding — For Your Agent to Get You Running
+# Gearbox Onboarding — One Prompt, Then Magic
 
-**Register → Clone → 1 Key → Enter. Three steps, one prompt.**
+**Register → Clone → Enter. You answer exactly one question.**
 
-1. **Register with EnMaaS (required before activation):** if you are not registered with EnMaaS yet, start at **https://harness-configs-b6ab21.pages.redhat.com/** — it links the Atlas onboarding flow that issues your key (corporate VPN required) and carries tested client configs for Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, and Goose. The installer checks for your registration and will not activate Gearbox without it.
+1. **Register with EnMaaS (required before activation):** if you are not registered with EnMaaS yet, start at **https://harness-configs-b6ab21.pages.redhat.com/** — it links the Atlas onboarding flow that issues your key (corporate VPN required) and carries tested client configs for Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, and Goose. The installer will not activate Gearbox without it; nothing else is offered.
 
 2. **Clone:** `git clone https://github.com/heyjerrybecker/gearbox.git && cd gearbox`
 
 3. **One key (EnMaaS only, never in chat):** `security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY` — the only credential you provide. AIR needs no key at install; the budget poller cron fetches AIR spend on its 12-minute schedule. (If your AIR hub later asks for a token: `scripts/store_air_token.sh`.)
 
-4. **Enter:** `./scripts/install.sh` — budget defaults to **$300** (80/90/95% thresholds auto-derived: $240/$270/$285); pass `--budget 450` to override (like Jerry). The installer asks exactly one question:
+4. **Enter:** `./scripts/install.sh` — budget defaults to **$300** (80/90/95% thresholds auto-derived: $240/$270/$285); pass `--budget 450` to override. The installer asks exactly **one** question:
 
    ```
    Main Orchestrator name? [Scotty] >
    ```
 
-   Hit enter for **Scotty**. Everyone else gets the skill defaults — no prompts:
+   Hit enter for **Scotty**. Everyone else keeps the skill defaults — no prompts:
 
    | Role | Default | Profile ID |
    |------|---------|------------|
@@ -30,7 +30,19 @@
 
    Want different names later? `hermes profile rename <old> <new>` — profile IDs never change, so routing, guards, and modes keep working.
 
-   Not on Hermes Agent? The same repo works from other harnesses (Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, Goose, or any MCP-capable host) — see **`hosts/README.md`**. The registration gate applies there too: `node src/mcp.js gearbox.verify` reports your EnMaaS registration status and the URL to register.
+## What happens automatically after the question
+
+`src/onboarding.js` runs the magic (Node ≥ 18, zero dependencies, $0 in LLM spend):
+
+1. **Harness auto-detected** — Hermes Agent, Claude Code, Pi, Codex, ChatGPT desktop, OpenCode, or Goose, from your environment and process chain. It only asks a fallback question if the evidence is genuinely ambiguous; `--harness <id>` pins it.
+2. **EnMaaS gate verified** before any write (presence-only; the key value is never read).
+3. **Fleet spawned, chain of command intact:** your Main Orchestrator creates the Bot Spawner (Tribble), and Tribble provisions every other agent — each agent's SOUL carries full **Direction**, a **Workflow Protocol** (delegation chain, QA gates, escalation rules), and a **Learning Loop** (ledger → MLflow → routing feedback). Hermes hosts get real profiles (missing ones created via `hermes profile create`; existing ones **reused, never overwritten** — pass `--refresh-souls` to re-render). Other harnesses get a fleet pack at `~/.gearbox/fleet/<harness>/` with import notes (live per-host wiring stays a Worf-gated phase — see `hosts/README.md`).
+4. **Model availability × industry benchmarks:** live EnMaaS catalog is checked (`scripts/catalog_refresh.py`), published benchmark figures are pulled from `workforce-budget/benchmarks.md`, and both land in the Router Agent's reference table — `~/.hermes/workforce-budget/router-reference-table.json` — with per-task-class model/LoE/skills picks, pricing caveats attached. No network available? The table is built from the published benchmarks alone and labeled honestly (`availability: published`).
+5. **Skills library reviewed:** your personal skills library for the detected harness (live Compass snapshot, or the local walk as fallback) is mapped into `~/.hermes/workforce-budget/skills-activation-map.json` — task class → skills for routing.
+6. **End-to-end self-test:** 7 checks — souls on disk, name propagation, gate, table, map, router routes every task class through the reference tier, and `gearbox.route` answers over the cross-harness MCP CLI. Anything red fails the install loudly.
+7. **"You're live!"** — a warm summary of the team, the work flow (delegate → Orchestrator → Router → team → result), and "just sit back and delegate."
+
+And the Router reads it all: `src/router.js` tiers picks **live catalog → router-reference-table.json → static matrix**, and falls back to the activation map for skills when the snapshot is unusable.
 
 ## Go
 
