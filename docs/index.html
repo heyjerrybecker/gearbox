@@ -553,15 +553,16 @@
         <div class="n">02</div>
         <div>
           <h3>One key — never in chat</h3>
-          <p>EnMaaS only — the macOS keychain, not conversation. AIR needs no key: the budget poller cron fetches it.</p>
-          <code><b>$</b> security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY</code>
+          <p>Your EnMaaS key — stored securely, never pasted in chat. macOS: Keychain · Linux: env var · Windows: credential manager. AIR needs no key: the budget poller fetches it.</p>
+          <code><b>$</b> security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY  <b># macOS</b>
+<b>$</b> export ENMAAS_API_KEY=YOUR_ENMAAS_KEY  <b># Linux / other</b></code>
         </div>
       </div>
       <div class="step">
         <div class="n">03</div>
         <div>
           <h3>Enter — one prompt</h3>
-          <p>Budget defaults to $300 (thresholds $240 / $270 / $285 auto-set) — override with <b>--budget 450</b>. One prompt: name your Main Orchestrator; the crew keeps skill defaults — Router Agent, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura.</p>
+          <p>Works on any harness — Hermes, Claude Code, Pi, Codex, ChatGPT Desktop, OpenCode, Goose. Budget defaults to $300 (thresholds $240 / $270 / $285 auto-set) — override with <b>--budget 450</b>. One prompt: name your Main Orchestrator; the crew keeps skill defaults — Router Agent, Tribble, Iris, Scotty-CTO, Kirk, Worf, O'Brien, Uhura.</p>
           <code><b>$</b> ./scripts/install.sh --budget 450
 Main Orchestrator name? [Scotty] &gt; ⏎</code>
         </div>
@@ -569,9 +570,9 @@ Main Orchestrator name? [Scotty] &gt; ⏎</code>
       <div class="step">
         <div class="n">04</div>
         <div>
-          <h3>Go</h3>
-          <p>Your agent reads the architecture + fleet plan, arms hermes-budget + mlflow hermes-budget-trends, and routes via Harness² freshness-vs-drift.</p>
-          <code><b>$</b> hermes model   <b># live catalog: enmaas-anthropic · 40 models</b></code>
+          <h3>Go — your agent takes it from here</h3>
+          <p>Your agent on your harness reads the architecture + fleet plan, verifies the live catalog (40 models via EnMaaS) + budget meter, and routes via Harness² freshness-vs-drift. No Hermes-specific setup needed.</p>
+          <code><b>$</b> ./scripts/install.sh --verify  <b># check: catalog + routing + fleet</b></code>
         </div>
       </div>
     </div>
