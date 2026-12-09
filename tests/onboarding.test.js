@@ -360,27 +360,65 @@ test('router: skills fall back to the activation map when live-skills is unusabl
 });
 
 // ------------------------------------------------------- confirmation text --
-test('confirmation: warm message explains the flow and says to sit back', () => {
+test('confirmation: staged fleet reports its generated path without claiming host verification', () => {
+  const team = loadTeam(path.join(REPO, 'team.json'));
+  const fleetRoot = '/tmp/gearbox-fleet/codex';
+  const text = buildConfirmation({
+    orchName: 'Number One',
+    team,
+    harness: { display: 'Codex', client: 'codex' },
+    gate: { source: 'keychain' },
+    manifest: {
+      mode: 'staging',
+      counts: { staged: 3 },
+      agents: [
+        { display: 'Number One', role: 'Main Orchestrator' },
+        { display: 'Router Agent', role: 'Router' },
+        { display: 'Tribble', role: 'Bot Spawner' },
+      ],
+    },
+    table: { models: { a: { availability: 'live' }, b: {} } },
+    activationMap: { counts: { total_skills: 12, mapped: 5, task_classes: 4 } },
+    selfTest: { passed: 7, checks: [1, 2, 3, 4, 5, 6, 7] },
+    fleetRoot,
+  });
+
+  assert.match(text, /Fleet staged for Codex/);
+  assert.match(text, new RegExp(fleetRoot));
+  assert.match(text, /staged 3/);
+  assert.match(text, /This onboarding run did not verify the host connection\./);
+  assert.match(text, /Connect Gearbox to your host and call gearbox\.verify from that host to check the advisory integration\. This does not verify agent delegation or routed model execution\./);
+  assert.doesNotMatch(text, /install → verify → ledger loop/);
+  assert.doesNotMatch(text, /You're live|awake|Just sit back and delegate|right specialist delivers|Rename anyone later|hermes profile rename/i);
+  assert.doesNotMatch(text, /host (?:is|was) (?:connected|disconnected)/i);
+});
+
+test('confirmation: Hermes reports profile provisioning and local checks without execution claims', () => {
   const team = loadTeam(path.join(REPO, 'team.json'));
   const text = buildConfirmation({
     orchName: 'Number One',
     team,
-    harness: { display: 'Hermes Agent' },
+    harness: { display: 'Hermes Agent', client: 'hermes' },
     gate: { source: 'keychain' },
-    manifest: { agents: [
-      { display: 'Number One', role: 'Main Orchestrator' },
-      { display: 'Router Agent', role: 'Router' },
-      { display: 'Tribble', role: 'Bot Spawner' },
-    ] },
-    table: { models: { a: 1, b: 2 } },
+    manifest: {
+      mode: 'hermes',
+      counts: { created: 1, reused: 2 },
+      agents: [
+        { display: 'Number One', role: 'Main Orchestrator' },
+        { display: 'Router Agent', role: 'Router' },
+        { display: 'Tribble', role: 'Bot Spawner' },
+      ],
+    },
+    table: { models: { a: { availability: 'live' }, b: {} } },
     activationMap: { counts: { total_skills: 12, mapped: 5, task_classes: 4 } },
     selfTest: { passed: 7, checks: [1, 2, 3, 4, 5, 6, 7] },
   });
-  assert.match(text, /You're live!/);
-  assert.match(text, /you delegate → Number One \(Main Orchestrator\) frames it → Router Agent \(Router\)/);
-  assert.match(text, /Just sit back and delegate/);
-  assert.match(text, /Setup cost: \$0/);
-  assert.match(text, /Number One created Tribble/);
+
+  assert.match(text, /Hermes fleet profile provisioning completed/);
+  assert.match(text, /created 1 · reused 2/);
+  assert.match(text, /verified profile provisioning and local setup checks only/);
+  assert.match(text, /did not verify delegation or model execution/);
+  assert.doesNotMatch(text, /You're live|awake|Just sit back and delegate|right specialist delivers|Rename anyone later|hermes profile rename/i);
 });
 
 // ------------------------------------------------------------ full E2E ------
