@@ -1,7 +1,7 @@
 # Gearbox Model Benchmark Table
 
 Comprehensive model benchmark + routing reference for the Gearbox workforce-budget harness,
-built for the Router Agent so the router works out of the box.
+built for the Router Agent (Continuous Improvement) so the router works out of the box.
 
 - **Compiled:** 2026-12-01
 - **Primary source (published benchmarks + list pricing):** `~/tricorder-repo/.local-docs/enmaas-model-routing-table.md` (compiled 2026-11-17 from live `/v1/models` queries against `api.enmaas.devshift.net` + web research)
@@ -67,7 +67,6 @@ built for the Router Agent so the router works out of the box.
 | `gemini-3.1-pro-preview` | 1.05M in / 65K out | undisclosed | GPQA Diamond **94.3%**<br>SWE-Bench Verified **80.6%**<br>ARC-AGI-2 **77.1%** (2× prior gen)<br>Terminal-Bench n/p<br>OSWorld n/p<br>AA Index n/p | $2.00 / $12.00 (≤200K prompt) | **Escalation target (uncertain/high-risk)** | Requires Preview Release Channel enabled in Vertex; global-endpoint only. |
 | `gemini-3.8-flash` | 1.05M in / 65K out | undisclosed | Terminal-bench 2.1 **89.4%**<br>DeepSWE v1.1 **73.7%**<br>OSWorld-2.0 **59.0%**<br>HLE-Verified **54.9%**<br>GPQA Diamond n/p<br>SWE-bench Pro n/p | $0.75 / $3.75 | **Default Flash-tier pick** | Big jump over 3.7 on computer-use/terminal-agentic; most current recommended Flash model. 3.7 comparator: DeepSWE 65.3%, TB 2.1 85.8%, #1/186 output speed 340.1 tok/s. |
 | `rits/zai-org/glm-5-3` | 1M (128K max out) | 753B total / 40B active (MoE), text-only | SWE-bench Verified **95.4%**<br>GPQA Diamond **90.9%**<br>Terminal-Bench 2.1 **88.2**<br>SWE-bench Pro n/p<br>OSWorld n/p<br>AA Intelligence Index n/p | ~$1.20 / $4.00 (cached in ~$0.12) | **Best default for hard coding/agentic tasks** | Strongest all-around text/coding/agentic RITS model — worth the premium for complex reasoning. Bespoke (non-MIT) license; MIT "GLM-5.3-Flash" sibling may exist separately. Batch-budget model for scotty-cto/worf/root(Iris) on 2026-11-30. |
-| `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017` | 1M in / 384K out | 763B total (552B + 196B sparse memory) / 8B (prefill), 16B (decode) active | Terminal-Bench 2.1 **90.6**<br>NL2Repo-Bench **64.0**<br>AA Intelligence Index **33**<br>SWE-bench n/p<br>GPQA Diamond n/p<br>OSWorld n/p | ~$0.22–0.30 / $0.66–1.20 (reasoning-effort tunable) | **Best cost/throughput for high-volume sub-agent work** | Retired from routing 2026-12-09 ahead of the EnMaaS sunset (no published date as of 2026-12-09; wire-drop date auto-captured to sunset-log.jsonl). GLM-5-3 is the verified replacement (M3.3 suite 10/10, ROUTER_SPEC.md sunset addendum). Specialist, not general reasoner (low AA Index despite strong task scores). Historical: approved Router Agent budget switch 2026-11-30; ~7× cheaper than Sol. |
 | `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4` | 1M | 816B / 42B active (MoE), NVFP4 quantized, natively multimodal (text/image/video/audio in) | AA Intelligence Index **39** (trails GLM-5.3 & DeepSeek on same index)<br>SWE-bench n/p<br>Terminal-Bench n/p<br>GPQA Diamond n/p<br>OSWorld n/p<br>Multimodal evals n/p | ~$1.25 / $4.25 (uniform across hosts) | **Only multimodal option of the RITS three** | Reserved for multimodal-input tasks (image/video/audio). NVFP4 trades accuracy for 1/3 memory footprint; Meta "Muse Model License" has non-commercial-style restrictions. **Pinned for Scotty Orchestrator — Jerry's explicit rule, never switch.** |
 
 ## Illustrative list-price cost per task (10K tokens in / 2K out)
@@ -86,7 +85,6 @@ Simple arithmetic from list prices — *not* actual billing; use only as relativ
 | `gemini-3.1-pro-preview` | $0.044 | ~26× |
 | `gemini-3.8-flash` | $0.015 | ~9× |
 | `rits/zai-org/glm-5-3` | $0.020 | ~12× |
-| `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017` | $0.0035–0.0054 | ~2–3× |
 | `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4` | $0.021 | ~12× |
 
 ## Benchmark suite legend
@@ -121,20 +119,21 @@ Figures in parentheses are legacy/adjacent models kept for context (superseded �
 | Terminal/CLI-heavy coding specifically | `gpt-5.3-codex` |
 | Multimodal input required (image/video/audio) | `rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4` or `gemini-3.8-flash` |
 | C-suite planning / high-stakes reasoning / `prediction_set` uncertain | `claude-opus-5-5`, `gemini-3.1-pro-preview` (or `gpt-6-astra` last resort — priciest, outside covered set) |
-| Long-context document/codebase analysis | `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017` (cheap) or `gemini-3.1-pro-preview` (highest accuracy) |
+| Long-context document/codebase analysis | `rits/zai-org/glm-5-3` (default) or `gemini-3.1-pro-preview` (highest accuracy) |
 
 ## Tier ladders
 
 - **Claude:** Opus 5.5 (flagship, $4/$20) → Sonnet 5.5 (workhorse, $2/$10) → Haiku 5.5 (cheap/fast, $0.10/$0.50 ≤100K). All 5.5-gen models dominate their 4.x/5.0 predecessors at equal or lower price.
 - **OpenAI named tiers:** Astra (frontier, priciest) → Sol (best price/capability agentic coding) → Terra (balanced everyday/vision) → Luna (cheapest, high-volume). `gpt-5.3-codex` is a standalone CLI specialist kept for terminal-heavy work.
 - **Gemini:** 3.8 Flash = default cost/speed workhorse; 3.1 Pro Preview = escalation tier (~2.7–3× input, ~1.6–3× output cost).
-- **RITS open-weight:** DeepSeek Flash cheapest/fastest (high-volume, long-context) → GLM-5.3 strongest all-around text/coding/agentic → Muse Spark multimodal-input only.
+- **RITS open-weight:** GLM-5.3 strongest all-around text/coding/agentic → Muse Spark multimodal-input only.
 
 ## Exclusions — do not route
 
 - `codex-auto-review` — Codex background safety/reviewer agent, **not a routable task model** (free since 2026-10-06; 99% approval accuracy, ~200× fewer human interrupts).
 - `gpt-6-terra` — confirmed **does not exist**; `gpt-6.1-terra` fills that slot ($1/$5, everyday drafting).
 - Legacy IDs (Claude 4.x/5.0, GPT 5.x/6.0, Gemini 3.6/3.7) — superseded at equal or higher price; pinned-compatibility only.
+- `rits/deepseek-ai/DeepSeek-V4.1-Flash-1017` — **retired from routing 2026-12-09** ahead of the EnMaaS sunset (no published date as of 2026-12-09). GLM-5-3 is the verified replacement (M3.3 suite 10/10, `ROUTER_SPEC.md` sunset addendum). Historical: approved Router Agent budget switch 2026-11-30; ~7× cheaper than Sol. Specialist, not general reasoner (low AA Index despite strong task scores).
 
 ## Gearbox budget/mode context
 
