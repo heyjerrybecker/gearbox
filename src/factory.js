@@ -168,6 +168,21 @@ const ledgerRowsFor = leadgerRowsFor;
 
 // --- job runner helpers -----------------------------------------------------
 
+/**
+ * Child-process env for machine checks: process.env plus per-spawn overrides.
+ * A value of `undefined` REMOVES the key — the machine gate uses this to scrub
+ * inherited NODE_TEST_CONTEXT (an outer test runner makes node:test skip
+ * running files and exit 0 on every build — a vacuous gate pass; t_3b07a964).
+ */
+function spawnEnv(env) {
+  const e = { ...process.env };
+  for (const k of Object.keys(env || {})) {
+    if (env[k] === undefined) delete e[k];
+    else e[k] = env[k];
+  }
+  return e;
+}
+
 function machineRunner(jobDir, spawnFactory) {
   const work = path.join(jobDir, 'work');
   return {
@@ -176,7 +191,7 @@ function machineRunner(jobDir, spawnFactory) {
     exists: (p) => { try { return fs.existsSync(p); } catch (e) { return false; } },
     readFile: (p) => { try { return fs.readFileSync(p, 'utf8'); } catch (e) { return ''; } },
     writeFile: (p, t) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t, 'utf8'); },
-    runText: (cmd, cwd) => spawnFactory(cmd, cwd),
+    runText: (cmd, cwd, env) => spawnFactory(cmd, cwd, env),
   };
 }
 
@@ -249,10 +264,10 @@ async function runTrace(opts) {
   };
   const observedSpend = () => trace.spend_by_basis.estimated + trace.spend_by_basis.measured;
 
-  const spawnFactory = async (cmdLine, cwd) => {
+  const spawnFactory = async (cmdLine, cwd, env) => {
     const parts = Array.isArray(cmdLine) ? cmdLine
       : (cmdLine.includes(' ') ? cmdLine.split(' ').filter(Boolean) : [cmdLine]);
-    const r = await spawnLogged(parts[0], parts.slice(1), { cwd, env: process.env, timeoutMs: 60000, logFile: path.join(jobDir, 'logs', `machine_${Date.now()}.log`) });
+    const r = await spawnLogged(parts[0], parts.slice(1), { cwd, env: spawnEnv(env), timeoutMs: 60000, logFile: path.join(jobDir, 'logs', `machine_${Date.now()}.log`) });
     return { status: r.status, output: r.stdout };
   };
 

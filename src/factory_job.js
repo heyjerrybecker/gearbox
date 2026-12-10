@@ -21,6 +21,7 @@
  * No secrets ever appear in briefs. Briefs are deterministic templates.
  */
 const path = require('path');
+const fs = require('fs');
 
 const JOB_SELF = 'factory_selfcheck';
 
@@ -60,7 +61,7 @@ function workerBrief(ctx) {
     '   - Rows without a numeric cost_usd are simply not part of the sum.',
     '2. Create tests/ledger_stats.test.js using node:test. Cover: empty rows,',
     '   rows with numeric costs, and rows mixing numeric and missing/null cost_usd.',
-    '3. Run `node --test tests/` until all tests pass (from the current directory).',
+    '3. Run `node --test tests/ledger_stats.test.js` until all tests pass (from the current directory).',
     '',
     'LAST ACTIONS (mandatory):',
     `- call the MCP tool \`gearbox.budget_status\` (read-only).`,
@@ -88,7 +89,7 @@ function revisionBrief(ctx) {
     '4. Unknown ≠ zero: rows whose cost_usd is null, missing, or non-numeric are counted in rows_unknown_cost —',
     '   never silently summed as zero. rows_unknown_cost + rows-with-numeric-cost = rows_total.',
     '5. work/tests/ledger_stats.test.js (node:test) covers empty rows, all-numeric costs, and mixed rows including',
-    '   at least one null-cost and one missing-cost row. `node --test tests/` must pass from the work directory.',
+    '   at least one null-cost and one missing-cost row. `node --test tests/ledger_stats.test.js` must pass from the work directory.',
     '',
     'LAST ACTIONS (mandatory):',
     `- call \`gearbox.budget_status\` (read-only).`,
@@ -125,9 +126,40 @@ function reviewerBrief(ctx) {
 }
 
 /**
+ * The machine gate's worker-suite invocation (R4-run) — the version-robust form
+ * (t_3b07a964; probed live 2026-12-10 on this machine's four node builds):
+ *
+ *   `node --test tests/`          bare directory → exit 1 "Cannot find module
+ *                                 '<work>/tests'" on v22.22.3, v26.0.0 and
+ *                                 v26.7.0 (module-path resolution); only v26.12.1
+ *                                 scans the directory → false FAILs on a green
+ *                                 suite, exactly the R4-run corruption the
+ *                                 opencode ESCALATE trace burned budget on.
+ *   `node --test tests/*.test.js` glob with ZERO matching files (empty or
+ *                                 missing tests/) exits 0 on EVERY build →
+ *                                 false PASS for a worker that shipped no tests.
+ *
+ * So the gate enumerates the suite's files itself and passes them EXPLICITLY —
+ * the one `--test` positional form that is green for green suites and RED for
+ * red suites on every build we carry (probed: green→0 / deliberate-fail→1 on
+ * v22.22.3, v26.0.0, v26.7.0, v26.12.1). An empty enumeration stays empty
+ * (just `--test`) and the caller fails closed. The binary is process.execPath —
+ * the factory's own node build, never a PATH lottery.
+ */
+function workerSuiteCommand(workDir) {
+  let names = [];
+  try { names = fs.readdirSync(path.join(workDir, 'tests')); } catch (e) { names = []; }
+  const files = names
+    .filter((n) => /\.test\.[cm]?js$/.test(n))
+    .sort()
+    .map((n) => path.join('tests', n));
+  return { node: process.execPath, args: ['--test', ...files] };
+}
+
+/**
  * Machine checks for the selfcheck job. Executed by the factory between
  * reviews — deterministic ground truth; the reviewer's claims are cross-read.
- * runner: {runText(cmd, cwd), exists(p), readFile(p)}
+ * runner: {runText(cmd, cwd, env?), exists(p), readFile(p)}
  */
 async function selfcheckMachineChecks(runner) {
   const work = runner.workDir;
@@ -154,10 +186,19 @@ async function selfcheckMachineChecks(runner) {
   if (!runner.exists(mod)) {
     for (const c of SELFCHECK_CHECKLIST) push(c.id, false, 'work/src/ledger_stats.js missing');
   } else {
-    // Run the worker's own test suite from the work dir.
-    const t = await runner.runText(['node', '--test', 'tests/'], work);
-    const failedLine = (t.output || '').split('\n').find((l) => /fail/i.test(l)) || 'see log';
-    push('R4-run', t.status === 0, `node --test exit ${t.status}${t.status !== 0 ? ` :: ${failedLine}` : ' — suite green'}`);
+    // R4-run: the worker's suite under the factory's own node build with explicit
+    // file paths (t_3b07a964 — see workerSuiteCommand). NODE_TEST_CONTEXT is
+    // scrubbed: inherited from an outer test runner it makes node:test skip
+    // running files and exit 0 on EVERY build (vacuous pass) — the gate must
+    // really execute the suite wherever the factory was started from.
+    const gate = workerSuiteCommand(work);
+    if (gate.args.length === 1) {
+      push('R4-run', false, 'no *.test.js files found in work/tests — failing closed (node --test zero-match forms exit 0 on every build)');
+    } else {
+      const t = await runner.runText([gate.node, ...gate.args], work, { NODE_TEST_CONTEXT: undefined });
+      const failedLine = (t.output || '').split('\n').find((l) => /fail/i.test(l)) || 'see log';
+      push('R4-run', t.status === 0, `node --test exit ${t.status}${t.status !== 0 ? ` :: ${failedLine}` : ' — suite green'}`);
+    }
     // Black-box fixture probe (factory-owned, never given to the worker).
     const probe = `
 const m = require(${JSON.stringify(mod)});
@@ -173,7 +214,7 @@ console.log(JSON.stringify({ exports: keysBad, out }));
 `;
     const probeFile = path.join(runner.jobDir, 'logs', 'machine_probe.fixture.js');
     runner.writeFile(probeFile, probe);
-    const pr = await runner.runText(['node', probeFile], runner.jobDir);
+    const pr = await runner.runText([process.execPath, probeFile], runner.jobDir);
     if (pr.status !== 0) {
       push('R1', false, 'machine probe crashed'); push('R2', false, 'probe crash'); push('R3', false, 'probe crash'); push('R5', false, 'probe crash');
     } else {
@@ -221,4 +262,4 @@ const JOBS = {
   },
 };
 
-module.exports = { JOBS, JOB_SELF, SELF_CHECKLIST: SELFCHECK_CHECKLIST };
+module.exports = { JOBS, JOB_SELF, SELF_CHECKLIST: SELFCHECK_CHECKLIST, workerSuiteCommand };

@@ -35,7 +35,13 @@ One command runs the whole conveyor:
 4. **worker session spawned IN the harness** (`claude -p`, `codex exec`, `pi -p`,
    `opencode --standalone run`, `goose run`) with per-trace clean-room wiring
 5. **machine gate** — deterministic fixture probe + the worker's own test suite;
-   the LLM reviewer never gets the last word on machine-checkable criteria
+   the LLM reviewer never gets the last word on machine-checkable criteria.
+   Runtime pinned (t_3b07a964): the gate spawns the factory's OWN node build
+   (`process.execPath`) with EXPLICIT test-file paths — never a bare
+   `--test tests/` positional (module-resolved → exit 1 on several builds),
+   never a zero-match glob (exit 0 → false pass), inherited test-runner context
+   (`NODE_TEST_CONTEXT`) scrubbed so the suite always runs for real, and an
+   empty test enumeration fails closed. Any node ≥ 18 can launch the factory.
 6. **independent review session** — fresh context, sees only the artifact + the full
    checklist, writes `review/verdict_N.json`; unparseable reviews fail CLOSED
 7. revision loop ≤ `--max-reviews` (default 3), then honest `ESCALATE`

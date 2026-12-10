@@ -1,7 +1,7 @@
 # OpenCode — Gearbox Host Card (P3)
 
 **Status: VERIFIED [V 2026-12-10] — canonical factory trace PASS under DENY-FIRST permission pinning: `hosts/traces/opencode/gbt_opencode_20261210181443_ybim/`** (worker → machine gate FAIL on the seeded R5 gap → review REVISE → 1 revision → machine+review PASS; 8 shared-ledger rows: 4 model-written `enforced:false` through OpenCode's NATIVE gearbox MCP wiring, 4 factory-wrapped `enforced:true`; budget guarded 3×). No in-session shell anywhere in the trace — the factory-side machine gate stays ground truth. The pre-pin canonical trace (`gbt_opencode_20261210172812_1ycj`, PASS under `--auto`) and an honest pinned-config ESCALATE run (`gbt_opencode_20261210180645_kyb6`, see honest limits) remain in the tree as point-in-time evidence.
-Reproduce: `node src/factory.js trace --harness opencode` (export `ENMAAS_API_KEY` first; run under a node build where `node --test <dir>` scans directories — v26.12.1 here, see honest limits).
+Reproduce: `node src/factory.js trace --harness opencode` (export `ENMAAS_API_KEY` first; any node build you launch it under works — the machine gate runs the factory's own binary with explicit test-file paths, t_3b07a964).
 Binary: `opencode v2.5.1` (`npm install -g @opencode/cli`, open source).
 
 ## What is live on this machine [V 2026-12-10]
@@ -57,18 +57,31 @@ write/edit/read/glob/grep + gearbox MCP tools.
   toolset — exactly as under claude-code (no Bash in its allowlist) — so workers
   ship tests they cannot execute in-session; the factory-side machine gate is the
   ground truth and the review→revision loop absorbs the difference.
-- Machine-gate quirk (host node env, NOT an opencode or pinning defect):
-  `node --test tests/` (bare directory) fails under some node builds on this
-  machine (v22.22.3 and v26.0.0: `MODULE_NOT_FOUND` — treated as a module path)
-  and works under others (v26.12.1: directory scan). The pre-pin canonical worker
-  could work around it by creating `tests/index.js` (possible only with the open
-  pre-pin shell). Pinned-trace evidence must be produced under a node build where
-  the bare-dir form scans; the version-robust gate form is filed as follow-up
-  card **t_3b07a964** (see trace `gbt_opencode_20261210180645_kyb6` for the
-  honest ESCALATE outcome of running under a scanning-less node).
+- Machine-gate runtime (RESOLVED 2026-12-10, t_3b07a964 — formerly "host node env
+  quirk"): `node --test tests/` (bare directory) is resolved as a MODULE path on
+  three of this machine's four builds (v22.22.3, v26.0.0 AND v26.7.0:
+  `Cannot find module '<work>/tests'` → exit 1) and only v26.12.1 scans
+  directories — so traces from most shells false-FAILed R4-run
+  regardless of test quality (the pinned-config ESCALATE run
+  `gbt_opencode_20261210180645_kyb6` burned its iterations on exactly that).
+  Two more probed pitfalls killed the obvious "fixes": the glob form
+  `--test 'tests/*.test.js'` exits 0 on EVERY build when zero files match
+  (false-PASS for a test-less worker), and an inherited test-runner context
+  (`NODE_TEST_CONTEXT`) makes node:test skip running files and exit 0 on every
+  build (hermetic in-suite gate runs were vacuous). The gate now enumerates the
+  suite's files and passes them EXPLICITLY to the factory's own build
+  (`process.execPath` — never a PATH lottery), fails closed on an empty
+  enumeration, and scrubs `NODE_TEST_CONTEXT`, so the worker's suite always
+  runs for real. Probed green-for-green / red-for-red on all four builds;
+  pinned in the suite (`tests/factory_job.test.js`, opt-in cross-build sweep
+  via `GEARBOX_TEST_PROBE_NODES`). Post-fix evidence: `gbt_opencode_20261210183651_4apk`
+  — PASS from this same v26.0.0-first PATH shell that ESCALATE'd pre-fix.
+  (`gbt_opencode_20261210183434_2zwo` stays in-tree as an honest 401 launch
+  artifact — a masked keychain-sourcing env, not a gate or host defect.)
 - User-scope install (optional, real story): `opencode mcp add gearbox --global
   --env GEARBOX_CLIENT=opencode --env GEARBOX_BUDGET_DIR=$HOME/.hermes/workforce-budget
   -- node $HOME/gearbox/src/mcp.js` · rollback: `opencode mcp remove gearbox --global`.
-- Not promised: cost numbers beyond host-reported estimates, machine-gate
-  invariance across node builds, or any opencode surface outside the pinned
-  clean-room (background server, interactive TUI, Code Mode).
+- Not promised: cost numbers beyond host-reported estimates, or any opencode
+  surface outside the pinned clean-room (background server, interactive TUI,
+  Code Mode). Machine-gate behavior across node builds is NO LONGER an open
+  risk — it is build-invariant by construction and pinned by tests (t_3b07a964).

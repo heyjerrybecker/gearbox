@@ -1,0 +1,24 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:29-32 — return { rows_total: safeRows.length, cost_total_usd: rounded === 0 ? 0 : rounded } — returned object has no rows_unknown_cost key; required shape is { rows_total, cost_total_usd, rows_unknown_cost }"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:19-26 — rows with null/missing/non-numeric cost_usd fall through the if-guard and are skipped with no counter; rows_unknown_cost is never computed anywhere in the file. Tests also encode the two-key shape (work/tests/ledger_stats.test.js:46-49), so unknown-cost rows are silently treated as zero-contributors with no count"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

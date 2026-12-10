@@ -154,8 +154,17 @@ test('machine gate distinguishes a compliant module from one missing the unknown
     exists: (p) => fs.existsSync(p),
     readFile: (p) => fs.readFileSync(p, 'utf8'),
     writeFile: (p, t) => fs.writeFileSync(p, t),
-    runText: async (cmd, cwd) => {
-      const out = require('node:child_process').spawnSync(cmd[0], cmd.slice(1), { cwd, encoding: 'utf8' });
+    runText: async (cmd, cwd, env) => {
+      // Mirrors src/factory.js spawnEnv (t_3b07a964): undefined removes the key.
+      // Without this, a gate spawn running under an outer `node --test` inherits
+      // NODE_TEST_CONTEXT, node:test skips running files and exits 0 — the
+      // R4-run assertions below would pass vacuously on every node build.
+      const childEnv = { ...process.env };
+      for (const k of Object.keys(env || {})) {
+        if (env[k] === undefined) delete childEnv[k];
+        else childEnv[k] = env[k];
+      }
+      const out = require('node:child_process').spawnSync(cmd[0], cmd.slice(1), { cwd, encoding: 'utf8', env: childEnv });
       return { status: out.status, output: out.stdout + (out.stderr || '') };
     },
   };

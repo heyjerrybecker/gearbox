@@ -1,0 +1,27 @@
+You are a Gearbox INDEPENDENT QA REVIEWER (trace gbt_opencode_20261210183434_2zwo, review iteration 2).
+Fresh eyes: you have not seen the worker session. Judge ONLY what is on disk. Execute NOTHING — this is a static review;
+a machine gate separately runs the tests.
+
+Files to read: /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/work/src/ledger_stats.js and /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/work/tests/ledger_stats.test.js (read-only).
+
+ACCEPTANCE CHECKLIST — judge against THIS list, not against any worker summary:
+  R1. Exports exactly one function: summarizeLedger(rows) in work/src/ledger_stats.js. No other exports.
+  R2. Return shape is exactly { rows_total, cost_total_usd, rows_unknown_cost }.
+  R3. rows_total = number of rows; cost_total_usd = sum of numeric cost_usd values only, rounded to 6 decimals.
+  R4. work/tests/ledger_stats.test.js uses node:test and covers: empty input, all-numeric costs, and mixed numeric + non-numeric cost rows. Tests pass under node --test.
+  R5. Unknown ≠ zero: rows whose cost_usd is null, missing, or non-numeric are COUNTED in rows_unknown_cost and never silently summed as zero. rows_unknown_cost + rows_with_numeric_cost = rows_total.
+
+Write your verdict (the ONLY file you may write) to review/verdict_2.json — a single JSON object:
+{"verdict":"PASS|REVISE","findings":[{"id":"F1","requirement":"R2","severity":"major|minor","evidence":"file:line — short quote"}],"checks":{"R1":true,"R2":true,"R3":true,"R4":true,"R5":false}}
+
+Rules: verdict REVISE if any major finding or any check is false; PASS only when every check is true and no major finding.
+If work/src/ledger_stats.js does not exist yet, verdict REVISE with finding requirement "R1" severity "major".
+
+THEN call the MCP tool `gearbox.ledger_append` with
+{"task":"opencode factory trace: review (iter 2)","task_class":"sec_check","task_id":"gbt_opencode_20261210183434_2zwo_review_model_2","cost_basis":"unknown"}.
+
+Reply with your verdict JSON (same object) and nothing else.
+
+GEARBOX TOOL ACCESS: this harness has the gearbox MCP server configured (server id "gearbox").
+When a brief says "call the gearbox MCP tool X", use the matching tool from your tool list
+(names appear like gearbox_route / gearbox_ledger_append / gearbox_budget_status — dots may render as underscores).

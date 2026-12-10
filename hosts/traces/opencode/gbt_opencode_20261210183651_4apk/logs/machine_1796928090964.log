@@ -1,0 +1,21 @@
+# cmd: /opt/homebrew/Cellar/node/26.0.0/bin/node --test tests/ledger_stats.test.js
+# cwd: /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183651_4apk/work
+# exit: 0
+# duration_ms: 215
+
+--- stdout ---
+✔ empty rows: zero rows, zero total (1.097208ms)
+✔ rows with numeric costs: counts rows and sums costs (0.062ms)
+✔ numeric sum is rounded to 6 decimals (0.049125ms)
+✔ mixed rows: null/missing/non-numeric costs count as unknown, never zero (0.061708ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.103166
+
+--- stderr ---
+

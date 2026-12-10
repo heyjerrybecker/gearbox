@@ -1,0 +1,357 @@
+{
+  "trace_id": "gbt_opencode_20261210183434_2zwo",
+  "harness": "opencode",
+  "job": "factory_selfcheck",
+  "started_at": "2026-12-10T18:34:34.756Z",
+  "contract_version": "gearbox/0.1",
+  "adapter": {
+    "id": "opencode",
+    "display": "OpenCode (v2)",
+    "capabilities": {
+      "mcp_native": true,
+      "headless": true,
+      "hook_rows": false,
+      "enmaas_metered": "zai provider block (baseURL + ENMAAS_API_KEY env)"
+    }
+  },
+  "seeded_gap_note": "Worker brief omits requirement R5 (unknown ≠ zero) on purpose, so the review→revision loop has a genuine finding. Stated in every trace — never hidden.",
+  "steps": [
+    {
+      "kind": "verify",
+      "label": "gearbox.verify as opencode",
+      "status": "ok",
+      "detail": "[{\"name\":\"budget_dir\",\"ok\":true,\"detail\":\"/Users/jbecker/.hermes/workforce-budget\"},{\"name\":\"live_catalog\",\"ok\":true,\"detail\":\"trusted (0600, not degraded)\"},{\"name\":\"live_skills\",\"ok\":true,\"detail\":\"trusted (0600)\"},{\"name\":\"modes\",\"ok\":true},{\"name\":\"ledger_writable\",\"ok\":true,\"detail\":\"/Users/jbecker/.hermes/workforce-budget/ledger.jsonl\"},{\"name\":\"client_allowlist\",\"ok\":true,\"detail\":\"8 clients: hermes, claude-code, codex, chatgpt-desktop, pi, opencode, goose, brid\"},{\"name\":\"client_identity\",\"ok\":true,\"detail\":\"opencode\"},{\"name\":\"enmaas_registration\",\"ok\":true,\"detail\":\"registered (env)\"},{\"name\":\"contract_version\",\"ok\":true,\"detail\":\"gearbox/0.1\"}]"
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (pre-spawn)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"ledger_mtd\":1.05157,\"cap\":\"300.00\"}"
+    },
+    {
+      "kind": "route",
+      "label": "advisory route (implement + review)",
+      "status": "ok",
+      "detail": "{\"implement\":{\"model\":\"rits/zai-org/glm-5-3\",\"provider\":\"enmaas-chat\",\"loe\":\"low\",\"skills_used\":[\"aggregate-program-metrics\",\"analyze-wsjf-rice\",\"assess-risk-dependencies\",\"compare-baselines\",\"compare-velocity-capacity\",\"draft-ceremony-agenda\",\"draft-comms-summary\",\"draft-planning-agenda\",\"draft-recommendation\",\"extract-decision-options\",\"flag-feasibility-gaps\",\"format-stakeholder-update\",\"generate-epics-from-brief\",\"generate-mitigation-plan\",\"generate-pi-materials\",\"generate-release-comms\",\"generate-release-scenarios\",\"generate-retro-summary\",\"generate-retro-themes\",\"generate-status-report\",\"humanizer\",\"ingest-confluence-content\",\"ingest-google-drive\",\"ingest-jira-data\",\"ingest-slack-threads\",\"match-skills-to-capacity\",\"plan-discovery-sessions\",\"program-activity-log\",\"program-status-report\",\"query-resourcing-tools\",\"rhtas-scan-gitlab\",\"rhtas-scan-jenkins\",\"summarize-sprint-data\",\"track-release-blockers\",\"validate-data-quality\",\"vuln-email-to-jira\",\"weekly-manager-summary\",\"workflow-capacity-feasibility\",\"workflow-ceremony-prep\",\"workflow-decision-prep\",\"workflow-epic-story-builder\",\"workflow-pi-planning-prep\",\"workflow-prioritization\",\"workflow-program-health\",\"workflow-release-coordinator\",\"workflow-release-planning\",\"workflow-resourcing-plan\",\"workflow-risk-identification\",\"workflow-stakeholder-comms\",\"workflow-status-reporter\",\"write-acceptance-criteria\",\"write-to-jira\",\"catalog-skill\",\"cluster-creator\",\"cluster-inventory\",\"cluster-report\",\"container-cve-validator\",\"coreos-cve-validator\",\"cve-impact\",\"cve-recon\",\"cve-validation\",\"execution-summary\",\"fleet-inventory\",\"hypershift-cluster\",\"image-inspect\",\"job-template-creator\",\"job-template-remediation-validator\",\"mcp-aap-validator\",\"mcp-lightspeed-validator\",\"playbook-executor\",\"playbook-generator\",\"red-hat-cve-explainer\",\"red-hat-diagnostics\",\"red-hat-get-started\",\"red-hat-product-lifecycle\",\"red-hat-security-mcp-setup\",\"red-hat-support-severity\",\"remediation\",\"remediation-verifier\",\"scaffolder-skill\",\"system-context\",\"techdocs-skill\",\"vm-clone\",\"vm-create\",\"vm-delete\",\"vm-inventory\",\"vm-lifecycle-manager\",\"vm-rebalance\",\"vm-snapshot-create\",\"vm-snapshot-delete\",\"vm-snapshot-list\",\"vm-snapshot-restore\",\"network-policy-architect\"],\"reason\":\"GLM:low — live Compass MCP tool-use floor\"},\"review\":{\"model\":\"rits/zai-org/glm-5-3\",\"provider\":\"enmaas-chat\",\"loe\":\"low\",\"skills_used\":[\"rhtas-scan-gitlab\",\"rhtas-scan-jenkins\",\"cluster-inventory\",\"cluster-report\",\"container-cve-validator\",\"coreos-cve-validator\",\"cve-impact\",\"cve-recon\",\"cve-validation\",\"fleet-inventory\",\"image-inspect\",\"job-template-remediation-validator\",\"mcp-aap-validator\",\"mcp-lightspeed-validator\",\"playbook-generator\",\"red-hat-cve-explainer\",\"red-hat-security-mcp-setup\",\"remediation\",\"remediation-verifier\",\"system-context\",\"vm-inventory\",\"vm-snapshot-list\",\"network-policy-architect\"],\"reason\":\"matrix winner GLM-5-3:low ($0.0004 YES with reason) — most reliable for secrets (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)\"},\"advisory_note\":\"ADVISORY off-Hermes: Gearbox recommends model+LoE but cannot switch the model your host is already running as its session. Host-side spend is invisible to the Gearbox meter.\"}"
+    },
+    {
+      "kind": "wire",
+      "label": "adapter wiring (opencode)",
+      "status": "ok",
+      "detail": "{\"ok\":true,\"files\":[\"/Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/wiring/opencode-config/opencode.json\"],\"config_dir\":\"/Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/wiring/opencode-config\",\"model\":\"zai/glm-5.3\"}"
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (iteration 1)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"observed_spend_usd\":0}"
+    },
+    {
+      "kind": "worker",
+      "role": "implement",
+      "iter": 1,
+      "status": "FAILED",
+      "engine": "opencode --standalone run (zai/glm-5.3)",
+      "model": "zai/glm-5.3",
+      "provider": "enmaas-chat",
+      "cost": {
+        "cost_usd": null,
+        "basis": "unknown",
+        "source": "no usage reported"
+      },
+      "mcp_evidence": {
+        "tool_invocations": 0,
+        "names": []
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_opencode_20261210183434_2zwo_implement_hook_1",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_implement_1.md; log implement_1796927674775.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 1,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R1\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R3\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R4\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 1,
+      "status": "FAILED",
+      "engine": "opencode --standalone run (zai/glm-5.3)",
+      "verdict": "REVISE",
+      "parse_ok": false,
+      "findings": [
+        {
+          "id": "V0",
+          "requirement": "R1",
+          "severity": "major",
+          "evidence": "reviewer verdict unparseable (no valid JSON at /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/review/verdict_1.json or in reply) — failing closed"
+        }
+      ],
+      "checks": {},
+      "cost": {
+        "cost_usd": null,
+        "basis": "unknown",
+        "source": "no usage reported"
+      },
+      "mcp_evidence": {
+        "tool_invocations": 0,
+        "names": []
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_opencode_20261210183434_2zwo_review_hook_1",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (iteration 2)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"observed_spend_usd\":0}"
+    },
+    {
+      "kind": "worker",
+      "role": "revise",
+      "iter": 2,
+      "status": "FAILED",
+      "engine": "opencode --standalone run (zai/glm-5.3)",
+      "model": "zai/glm-5.3",
+      "provider": "enmaas-chat",
+      "cost": {
+        "cost_usd": null,
+        "basis": "unknown",
+        "source": "no usage reported"
+      },
+      "mcp_evidence": {
+        "tool_invocations": 0,
+        "names": []
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_opencode_20261210183434_2zwo_revise_hook_2",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_revise_2.md; log revise_1796927677333.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 2,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R1\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R3\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R4\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 2,
+      "status": "FAILED",
+      "engine": "opencode --standalone run (zai/glm-5.3)",
+      "verdict": "REVISE",
+      "parse_ok": false,
+      "findings": [
+        {
+          "id": "V0",
+          "requirement": "R1",
+          "severity": "major",
+          "evidence": "reviewer verdict unparseable (no valid JSON at /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/review/verdict_2.json or in reply) — failing closed"
+        }
+      ],
+      "checks": {},
+      "cost": {
+        "cost_usd": null,
+        "basis": "unknown",
+        "source": "no usage reported"
+      },
+      "mcp_evidence": {
+        "tool_invocations": 0,
+        "names": []
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_opencode_20261210183434_2zwo_review_hook_2",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (iteration 3)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"observed_spend_usd\":0}"
+    },
+    {
+      "kind": "worker",
+      "role": "revise",
+      "iter": 3,
+      "status": "FAILED",
+      "engine": "opencode --standalone run (zai/glm-5.3)",
+      "model": "zai/glm-5.3",
+      "provider": "enmaas-chat",
+      "cost": {
+        "cost_usd": null,
+        "basis": "unknown",
+        "source": "no usage reported"
+      },
+      "mcp_evidence": {
+        "tool_invocations": 0,
+        "names": []
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_opencode_20261210183434_2zwo_revise_hook_3",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_revise_3.md; log revise_1796927679715.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 3,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R1\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R3\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R4\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"work/src/ledger_stats.js missing\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 3,
+      "status": "FAILED",
+      "engine": "opencode --standalone run (zai/glm-5.3)",
+      "verdict": "REVISE",
+      "parse_ok": false,
+      "findings": [
+        {
+          "id": "V0",
+          "requirement": "R1",
+          "severity": "major",
+          "evidence": "reviewer verdict unparseable (no valid JSON at /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210183434_2zwo/review/verdict_3.json or in reply) — failing closed"
+        }
+      ],
+      "checks": {},
+      "cost": {
+        "cost_usd": null,
+        "basis": "unknown",
+        "source": "no usage reported"
+      },
+      "mcp_evidence": {
+        "tool_invocations": 0,
+        "names": []
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_opencode_20261210183434_2zwo_review_hook_3",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    }
+  ],
+  "spend_by_basis": {
+    "estimated": 0,
+    "measured": 0,
+    "unknown": 0
+  },
+  "ledger_proofs": [
+    {
+      "task_id": "gbt_opencode_20261210183434_2zwo_implement_hook_1",
+      "client": "opencode",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "factory:implement",
+      "ok": false
+    },
+    {
+      "task_id": "gbt_opencode_20261210183434_2zwo_review_hook_1",
+      "client": "opencode",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "factory:review",
+      "ok": false
+    },
+    {
+      "task_id": "gbt_opencode_20261210183434_2zwo_revise_hook_2",
+      "client": "opencode",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "factory:revise",
+      "ok": false
+    },
+    {
+      "task_id": "gbt_opencode_20261210183434_2zwo_review_hook_2",
+      "client": "opencode",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "factory:review",
+      "ok": false
+    },
+    {
+      "task_id": "gbt_opencode_20261210183434_2zwo_revise_hook_3",
+      "client": "opencode",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "factory:revise",
+      "ok": false
+    },
+    {
+      "task_id": "gbt_opencode_20261210183434_2zwo_review_hook_3",
+      "client": "opencode",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "factory:review",
+      "ok": false
+    }
+  ],
+  "verdict": "ESCALATE",
+  "acceptance": {
+    "worker_harness_sessions": 3,
+    "independent_review_sessions": 3,
+    "revision_sessions": 2,
+    "revision_leg_exercised": true,
+    "machine_gate_final": false,
+    "review_verdict_final": "REVISE",
+    "final_worker_session_ok": false,
+    "final_review_session_ok": false,
+    "ledger_rows_total": 6,
+    "ledger_rows_model_written_enforced_false": 0,
+    "ledger_rows_factory_hook_enforced_true": 6,
+    "budget_guard_steps": 4,
+    "pass": false
+  },
+  "honest_boundaries": {
+    "what_is_proven": "opencode ran its own worker + independent reviewer sessions (fresh contexts), reached ESCALATE, and wrote 6 shared-ledger rows (0 model-written enforced:false, 6 factory-wrapped enforced:true) through contract gearbox/0.1.",
+    "what_is_not_proven": "Host-side spend beyond this trace, Chat-mode surfaces, background autonomy, cross-session memory, Windows/Linux.",
+    "costs": "Cost numbers are list-price estimates from measured tokens (unknown ≠ zero), not provider billing."
+  }
+}
