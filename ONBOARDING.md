@@ -8,7 +8,7 @@
 
 3. **One key (EnMaaS only, never in chat):** `security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY` — the only credential you provide. AIR needs no key at install; the budget poller cron fetches AIR spend on its 12-minute schedule. (If your AIR hub later asks for a token: `scripts/store_air_token.sh`.)
 
-4. **Enter:** `./scripts/install.sh` — budget defaults to **$300** (80/90/95% thresholds auto-derived: $240/$270/$285); pass `--budget 450` to override. The installer asks exactly **one** question:
+4. **Enter:** `./scripts/install.sh` — budget defaults to **$300** (80/90/95% thresholds auto-derived: $240/$270/$285); pass `--budget 450` to override. Also link Context Engine (optional): add `--with-context`. The installer asks exactly **one** question:
 
    ```
    Main Orchestrator name? [Scotty] >
@@ -44,6 +44,16 @@
    - **Staged ≠ verified (Kendall's honesty fix, PR #2):** on non-Hermes hosts this onboarding *stages* the fleet — soul files + wiring, not runtime proof. To prove the harness's robot arms + QA conveyor live: `node src/factory.js trace --harness <id>` (worker → machine gate → independent review → revision → shared ledger). `node src/factory.js status` shows what is proven per harness; `hosts/README.md` is the map.
 
 And the Router reads it all: `src/router.js` tiers picks **live catalog → router-reference-table.json → static matrix**, and falls back to the activation map for skills when the snapshot is unusable.
+
+## Optional: Context Engine linking (`--with-context`)
+
+One flag, no manual wiring. Gearbox **detects** Context Engine — it never owns it (separate repos by decision; CE lives at [github.com/heyjerrybecker/context-engine](https://github.com/heyjerrybecker/context-engine), runtime at `~/.context-engine`):
+
+- **CE detected** (`~/.context-engine/mcp_server.py` + `config.yaml`): the `context-engine` MCP server is **auto-wired** into every Hermes fleet profile's `config.yaml` — idempotent, existing entries untouched, re-runs report what was already wired. Non-Hermes harnesses get the exact wiring (`claude mcp add … / codex mcp add … / opencode mcp add … / goose extension / pi honest note`) written into the fleet pack as `context-engine.md` — staged hosts are never edited behind your back.
+- **CE missing:** the one-liner is printed —
+  `git clone https://github.com/heyjerrybecker/context-engine.git ~/context-engine && cd ~/context-engine && python3 setup.py`
+  — and in a terminal install you're asked whether to run it right there (CE's own setup prompts pass through). Non-interactive runs print it and continue; nothing is silently cloned.
+- **Honest edges, stated loudly at install:** a consented setup that fails turns the step red; a setup that succeeds but leaves no `mcp_server.py` in `~/.context-engine` (the repo does not ship the bridge — it lives in the runtime dir) is reported as `clone-ran-bridge-missing` with the gap named, never faked as wired. A one-off best-effort probe notes whether the CE server answers at `127.0.0.1:8850` — informational only, the wiring is unaffected.
 
 ## Go
 

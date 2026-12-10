@@ -19,6 +19,15 @@
 # Budget defaults to $300 — override with: ./scripts/install.sh --budget 450
 # Rename any agent later: hermes profile rename <old> <new>
 #
+# Context Engine linking (opt-in): ./scripts/install.sh --with-context
+#   Detects Context Engine at ~/.context-engine (mcp_server.py + config.yaml).
+#   Present  → the context-engine MCP server is auto-wired into every Hermes
+#              fleet profile config — no manual step. Other harnesses get the
+#              exact wiring written into their staged fleet pack.
+#   Missing  → prints the one-liner (clone heyjerrybecker/context-engine +
+#              python3 setup.py); in a terminal it asks and runs it on consent.
+#   Repos stay separate — Gearbox detects and links CE, it never owns it.
+#
 # EnMaaS REGISTRATION GATE (Jerry, 2026-12-09): Gearbox does not activate for
 # an Associate who is not registered with EnMaaS. We detect the locally
 # verifiable signal (ENMAAS_API_KEY/ENMAAS_KEY in env, or the macOS keychain
@@ -31,7 +40,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
 usage() {
-  echo "usage: ./scripts/install.sh [--budget 450] [--skip-registration-gate] [extra onboarding flags]"
+  echo "usage: ./scripts/install.sh [--budget 450] [--with-context] [--skip-registration-gate] [extra onboarding flags]"
   exit 1
 }
 
@@ -49,6 +58,10 @@ while [[ $# -gt 0 ]]; do
     --skip-registration-gate)
       SKIP_GATE=1
       EXTRA+=("--skip-registration-gate")
+      shift
+      ;;
+    --with-context)
+      EXTRA+=("--with-context")
       shift
       ;;
     --orch)

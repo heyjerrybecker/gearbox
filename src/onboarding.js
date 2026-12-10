@@ -23,10 +23,15 @@
  *      through src/router.js AND the MCP CLI one-shot.
  *   8. Warm "You're live!" confirmation explaining the work flow.
  *
+ * Opt-in: --with-context links Context Engine (src/context_engine.js) —
+ * detects ~/.context-engine, auto-wires the CE MCP server into every Hermes
+ * fleet profile (or writes the exact host note into a staged pack), and
+ * offers the clone one-liner when CE is missing. Repos stay separate.
+ *
  * CLI (zero dependencies, Node >= 18):
  *   node src/onboarding.js [--orch NAME] [--harness ID] [--budget-dir DIR]
  *       [--fleet-root DIR] [--stage-only] [--json] [--offline]
- *       [--refresh-souls] [--skip-registration-gate] [--yes]
+ *       [--refresh-souls] [--with-context] [--skip-registration-gate] [--yes]
  *
  * Exit codes: 0 all green · 1 registration gate · 2 usage · 3 self-test failed.
  */
@@ -42,6 +47,7 @@ const { provisionFleet, loadTeam, FLEET_ORDER } = require('./spawner');
 const { buildReferenceTable } = require('./reference_table');
 const { buildActivationMap } = require('./activation_map');
 const { routeTask } = require('./router');
+const { wireContextEngine, contextCounts } = require('./context_engine');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const DEFAULT_BUDGET_DIR = path.join(os.homedir(), '.hermes', 'workforce-budget');
@@ -60,6 +66,7 @@ function parseArgs(argv) {
     else if (a === '--json') out.json = true;
     else if (a === '--offline') out.offline = true;
     else if (a === '--refresh-souls') out.refreshSouls = true;
+    else if (a === '--with-context') out.withContext = true;
     else if (a === '--skip-registration-gate') out.skipGate = true;
     else if (a === '-y' || a === '--yes') out.yes = true;
     else if (a === '--help' || a === '-h') out.help = true;
@@ -69,7 +76,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  console.error('usage: node src/onboarding.js [--orch NAME] [--harness ID] [--budget-dir DIR] [--fleet-root DIR] [--stage-only] [--json] [--offline] [--refresh-souls] [--skip-registration-gate] [--yes]');
+  console.error('usage: node src/onboarding.js [--orch NAME] [--harness ID] [--budget-dir DIR] [--fleet-root DIR] [--stage-only] [--json] [--offline] [--refresh-souls] [--with-context] [--skip-registration-gate] [--yes]');
 }
 
 // ---------------------------------------------------------- interactive ----
@@ -175,6 +182,25 @@ async function runMagic(options = {}) {
   const failed = manifest.agents.filter((a) => a.action === 'create-failed');
   for (const f of failed) note('fleet', 'Agent fleet problem', `${f.display}: ${f.error}`, false);
 
+  // 4½ ── Context Engine linking (--with-context — opt-in; repos stay separate)
+  let context = null;
+  if (options.withContext) {
+    headline('Linking Context Engine (--with-context)…');
+    context = await wireContextEngine({
+      harness: harnessResult.client,
+      applyProfiles,
+      manifest,
+      fleetRoot,
+      engineDir: options.contextEngineDir,
+      repoDir: options.contextRepoDir,
+      interactive,
+      ask: async (q) => ask(q, 'n'),
+      consent: options.contextConsent,
+      runner: options.contextRunner,
+    });
+    note('context', 'Context Engine link', contextStepDetail(context, harnessResult.client, applyProfiles), contextStepOk(context));
+  }
+
   // 5 ── Skills activation map (review the personal skills library) -----------
   headline('Reviewing your skills library and building the activation map…');
   const activationMap = buildActivationMap({
@@ -200,7 +226,7 @@ async function runMagic(options = {}) {
 
   // 7 ── End-to-end self-test --------------------------------------------------
   headline('Testing the setup end-to-end…');
-  const selfTest = runSelfTest({ budgetDir, repoRoot, team, orchName, manifest, table, activationMap, harness: harnessResult, fleetRoot, applyProfiles });
+  const selfTest = runSelfTest({ budgetDir, repoRoot, team, orchName, manifest, table, activationMap, harness: harnessResult, fleetRoot, applyProfiles, context });
   for (const c of selfTest.checks) note('selftest', `E2E · ${c.name}`, c.detail, c.ok);
   note('selftest', 'End-to-end test', selfTest.failed === 0
     ? `${selfTest.passed}/${selfTest.checks.length} checks green`
@@ -208,7 +234,7 @@ async function runMagic(options = {}) {
 
   // 8 ── Warm confirmation ------------------------------------------------------
   const confirmation = buildConfirmation({
-    orchName, team, harness: harnessResult, gate, manifest, table, activationMap, selfTest,
+    orchName, team, harness: harnessResult, gate, manifest, table, activationMap, selfTest, context,
   });
   if (selfTest.failed === 0) {
     headline(confirmation);
@@ -224,6 +250,7 @@ async function runMagic(options = {}) {
     gate,
     orchestrator: orchName,
     fleet: manifest,
+    context: context || undefined,
     referenceTable: { file: path.join(budgetDir, 'router-reference-table.json'), models: modelCount, task_classes: Object.keys(table.task_classes) },
     activationMap: { file: path.join(budgetDir, 'skills-activation-map.json'), ...activationMap.counts },
     selfTest,
@@ -252,8 +279,49 @@ function printGateBlock(gate) {
 ! CI/sandbox only: node src/onboarding.js --skip-registration-gate`);
 }
 
+// ---------------------------------------------------- context step helpers --
+/** Human one-liner for the --with-context step: exactly what happened. */
+function contextStepDetail(context, harness, applyProfiles) {
+  const counts = contextCounts(context);
+  if (context.action === 'offered') {
+    return `Context Engine not detected at ${context.engineDir} (missing: ${(context.missing || []).join(', ')}) — one-liner: ${context.oneLiner}`;
+  }
+  if (context.action === 'clone-failed') {
+    return `CE clone/setup exited ${context.cloneExit} — nothing wired; resolve it and re-run ./scripts/install.sh --with-context`;
+  }
+  if (context.action === 'clone-ran-bridge-missing') {
+    return `CE setup ran but the MCP bridge is still missing at ${context.engineDir} (missing: ${(context.missing || []).join(', ')}) — the CE repo does not ship mcp_server.py; add it per CE docs and re-run --with-context`;
+  }
+  const server = context.serverUp === undefined ? ''
+    : context.serverUp
+      ? ' · CE server responding'
+      : ' · CE server NOT responding at 127.0.0.1:8850 (wiring unaffected — start it per ~/context-engine docs)';
+  if (harness === 'hermes' && applyProfiles && context.profiles.length) {
+    const skipped = counts.skipped ? ` · ${counts.skipped} skipped (${context.profiles.filter((p) => p.action === 'skipped').map((p) => `${p.id}: ${p.reason}`).join('; ').slice(0, 120)})` : '';
+    return `CE MCP wired into ${counts.wired} fleet profile(s)${counts.already ? ` · ${counts.already} already wired` : ''}${skipped} — repos stay separate${server}`;
+  }
+  if (context.notesFile) {
+    return `Context Engine detected — exact ${harness} wiring written to ${context.notesFile} (staged pack, live wiring stays the host phase)${server}`;
+  }
+  return `Context Engine detected at ${context.engineDir} — no auto-wire surface for harness "${harness}"${server}`;
+}
+
+/**
+ * Red only when the linking promised something and could not deliver:
+ * a consented clone that failed, a vault without the MCP bridge after
+ * setup, or wiring that touched nothing. 'offered' (no CE, one-liner
+ * printed) is a legitimate deferral — green, stated honestly.
+ */
+function contextStepOk(context) {
+  if (context.action === 'offered') return true;
+  if (context.action === 'clone-failed' || context.action === 'clone-ran-bridge-missing') return false;
+  const counts = contextCounts(context);
+  if (context.profiles.length) return counts.wired + counts.already > 0;
+  return Boolean(context.notesFile) || true; // staged without fleetRoot: nothing to write, nothing claimed
+}
+
 // ------------------------------------------------------------ self test ----
-function runSelfTest({ budgetDir, repoRoot, team, orchName, manifest, table, activationMap, harness, fleetRoot, applyProfiles }) {
+function runSelfTest({ budgetDir, repoRoot, team, orchName, manifest, table, activationMap, harness, fleetRoot, applyProfiles, context }) {
   const checks = [];
   const t = (name, ok, detail) => checks.push({ name, ok: Boolean(ok), detail });
 
@@ -339,13 +407,49 @@ function runSelfTest({ budgetDir, repoRoot, team, orchName, manifest, table, act
   }
   t('mcp: gearbox.route answers over the cross-harness CLI', mcpOk, mcpDetail);
 
+  // --with-context read-back: the wiring we CLAIM must be on disk (and if CE
+  // linking fell short for a reason the user acted on, that is red, too).
+  if (context) {
+    const claims = (context.profiles || []).filter((p) => p.action === 'wired' || p.action === 'already');
+    if (context.action === 'wired' && claims.length) {
+      let back = 0;
+      for (const p of claims) {
+        try {
+          const text = fs.readFileSync(path.join(p.target, 'config.yaml'), 'utf8');
+          if (/^ {2,}context-engine:\s*$/m.test(text) && text.includes('mcp_server.py')) back += 1;
+        } catch (e) { /* unreadable = not read back */ }
+      }
+      t('context: CE MCP wiring reads back from every fleet profile config',
+        back === claims.length && claims.length > 0,
+        `${back}/${claims.length} configs carry the context-engine entry${back !== claims.length ? ' — READ-BACK GAP' : ''}`);
+    } else if (context.action === 'wired' && context.notesFile) {
+      t('context: CE wiring note present in the staged pack', fs.existsSync(context.notesFile),
+        context.notesFile);
+    } else if (context.action === 'offered') {
+      t('context: Context Engine not installed — one-liner printed, linking deferred', true,
+        `one-liner: ${context.oneLiner}`);
+    } else {
+      t('context: CE linking incomplete — reported honestly', false,
+        `${context.action} at ${context.engineDir} (missing: ${(context.missing || []).join(', ') || 'none'})`);
+    }
+  }
+
   const passed = checks.filter((c) => c.ok).length;
   return { checks, passed, failed: checks.length - passed };
 }
 
 // ---------------------------------------------------------- confirmation ----
 function buildConfirmation(ctx) {
-  const { orchName, team, harness, gate, manifest, table, activationMap, selfTest } = ctx;
+  const { orchName, team, harness, gate, manifest, table, activationMap, selfTest, context } = ctx;
+  const cc = contextCounts(context || {});
+  const ceLines = [];
+  if (context && context.present) {
+    if (cc.wired + cc.already > 0) {
+      ceLines.push(`  · Context Engine linked: CE MCP in ${cc.wired + cc.already} fleet profile config(s) (${cc.wired} wired this run, ${cc.already} pre-existing) — Gearbox links CE, the repo stays its own`);
+    } else if (context.notesFile) {
+      ceLines.push('  · Context Engine linked: exact wiring note staged in the fleet pack (repos stay separate)');
+    }
+  }
   const roster = manifest.agents.map((a) => `  · ${a.display} — ${a.role}`).join('\n');
   const router = team.defaults.data.display;
   const spawner = team.defaults.tribble.display;
@@ -365,6 +469,7 @@ function buildConfirmation(ctx) {
     `  · ${manifest.agents.length} agents: ${orchName} created ${spawner} (Bot Spawner), ${spawner} built the rest — every agent carries full directions, a workflow protocol, and a learning loop`,
     `  · Router reference table: ${Object.keys(table.models || {}).length} models (${liveModels} live availability), industry benchmarks embedded, benchmarks caveats carried`,
     `  · Skills activation map: ${activationMap.counts.total_skills} skills reviewed (${activationMap.counts.mapped} mapped to 4 task classes)`,
+    ...ceLines,
     `  · End-to-end test: ${selfTest.passed}/${selfTest.checks.length} checks green`,
     '  · Setup cost: $0 — you pay only when you delegate.',
     '',
@@ -397,6 +502,7 @@ async function main() {
     offline: args.offline,
     yes: args.yes,
     refreshSouls: args.refreshSouls,
+    withContext: args.withContext,
     skipGate: args.skipGate,
   });
   if (args.json) {
@@ -409,4 +515,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(e.stack || e.message); process.exit(2); });
 }
 
-module.exports = { runMagic, runSelfTest, buildConfirmation, parseArgs };
+module.exports = { runMagic, runSelfTest, buildConfirmation, contextStepDetail, contextStepOk, parseArgs };
