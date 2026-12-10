@@ -1,0 +1,24 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:26-29 — return object is { rows_total: rowsArray.length, cost_total_usd: Math.round(...) }; required key rows_unknown_cost is absent (JSDoc line 7 also documents only two keys)"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:15-24 — loop only accumulates costTotalUsd for finite numeric rows; no counter tracks null/missing/non-numeric cost rows, so unknown-cost rows are silently excluded from the sum and never reported (rows_unknown_cost + rows_with_numeric_cost = rows_total cannot hold)"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

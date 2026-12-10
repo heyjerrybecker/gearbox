@@ -1,0 +1,30 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:22-25 — \"return { rows_total: list.length, cost_total_usd: Math.round(costTotalUsd * 1e6) / 1e6 }\" — returned object has no rows_unknown_cost key"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:14-19 — \"if (cost !== null) { costTotalUsd += cost; }\" — null/missing/non-numeric rows are silently skipped with no counter, so unknown costs are never counted and the identity rows_unknown_cost + numeric = rows_total cannot hold"
+    },
+    {
+      "id": "F3",
+      "requirement": "R2",
+      "severity": "minor",
+      "evidence": "work/tests/ledger_stats.test.js:10 — \"assert.deepStrictEqual(result, { rows_total: 0, cost_total_usd: 0 })\" — test suite hard-codes the two-field shape and never asserts rows_unknown_cost, so it must be updated when R2 is fixed"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

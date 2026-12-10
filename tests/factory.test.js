@@ -219,6 +219,73 @@ test('adapters generate per-trace wiring without secrets on disk (pi auth uses !
   assert.ok(goose.availability().detail.length > 0);
 });
 
+// --- opencode: deny-first permission pinning (t_896eb435, mirrors claude-code allowlist) ---
+
+test('opencode wiring pins permissions deny-first (catch-all deny, job-dir fences, zai/gearbox-only policies, no --auto)', () => {
+  const jobDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-oc-perm-'));
+  for (const d of ['work', 'wiring', 'review', 'logs']) fs.mkdirSync(path.join(jobDir, d), { recursive: true });
+  const ctx = { budgetDir: makeBudgetDir(), ledgerPath: '/tmp/gb-test-oc-ledger.jsonl', clientsFile: path.join(REPO, 'contract', 'clients.json'), client: 'opencode' };
+
+  const oc = registry.get('opencode');
+  const prep = oc.prepare({ jobDir, ctx, repoRoot: REPO });
+  assert.ok(prep.ok);
+  assert.ok(fs.readFileSync(prep.files[0], 'utf8').includes('"permissions"'));
+  const cfg = JSON.parse(fs.readFileSync(prep.files[0], 'utf8'));
+  assert.ok(Array.isArray(cfg.permissions), 'permissions list generated');
+  assert.ok(Array.isArray(cfg.policies), 'policies list generated');
+
+  // (1) allowlist floor: a catch-all deny is the FIRST rule — anything not re-allowed is denied
+  //     (OpenCode v2 is last-match-wins with an allow-all base policy, so the deny must lead).
+  assert.deepStrictEqual(cfg.permissions[0], { action: '*', resource: '*', effect: 'deny' });
+  const has = (a, r, e) => cfg.permissions.some((p) => p.action === a && p.resource === r && p.effect === e);
+  const idx = (a, r, e) => cfg.permissions.findIndex((p) => p.action === a && p.resource === r && p.effect === e);
+
+  // (2) named hard classes denied at the permission layer (policies re-enforce below)
+  for (const a of ['shell', 'webfetch', 'websearch', 'execute', 'subagent', 'skill', 'question', 'generate_image', 'external_directory']) {
+    assert.ok(has(a, '*', 'deny'), `permission deny ${a}:*`);
+  }
+
+  // (3) file surface fenced to THIS trace's job dir: escape shapes denied, job-dir absolutes re-allowed
+  for (const a of ['read', 'edit']) {
+    assert.ok(has(a, '/*', 'deny'), `${a}: absolute (external) targets denied`);
+    assert.ok(has(a, '..*', 'deny'), `${a}: leading ../ escapes denied`);
+    assert.ok(has(a, '*../*', 'deny'), `${a}: interior ../ escapes denied`);
+    assert.ok(has(a, `${jobDir}/*`, 'allow'), `${a}: this trace's job dir is the only absolute allow`);
+    assert.ok(idx(a, '/*', 'deny') < idx(a, `${jobDir}/*`, 'allow'), `${a}: in-trace allow must come after the absolute fence (last-match-wins)`);
+    for (const p of cfg.permissions.filter((x) => x.action === a && x.effect === 'allow')) {
+      assert.ok(p.resource === '*' || p.resource === `${jobDir}/*`, `${a} allows must be the fenced pair, not "${p.resource}"`);
+    }
+  }
+
+  // (4) MCP tool allowlist: exactly the four gearbox tools (dots normalize to _ in v2 action names)
+  const mcpAllows = cfg.permissions.filter((p) => p.effect === 'allow' && p.action !== 'read' && p.action !== 'edit' && p.action !== 'glob' && p.action !== 'grep');
+  assert.deepStrictEqual(mcpAllows.map((p) => p.action).sort(),
+    ['gearbox_gearbox_budget_status', 'gearbox_gearbox_ledger_append', 'gearbox_gearbox_route', 'gearbox_gearbox_verify']);
+  // glob/grep allowed (claude-code parity: Glob/Grep) — their resources are patterns, scoping documented in hosts card.
+  assert.ok(has('glob', '*', 'allow') && has('grep', '*', 'allow'));
+
+  // (5) policies harden past --auto/saved approvals: zai provider, gearbox MCP, tool hard-denies
+  const px = (a, r, e) => cfg.policies.some((p) => p.action === a && p.resource === r && p.effect === e);
+  const pidx = (a, r) => cfg.policies.findIndex((p) => p.action === a && p.resource === r);
+  assert.ok(px('provider.use', '*', 'deny') && px('provider.use', 'zai', 'allow'), 'zai (EnMaaS) is the only usable provider');
+  assert.ok(px('mcp.use', '*', 'deny') && px('mcp.use', 'gearbox', 'allow'), 'gearbox is the only usable MCP server');
+  assert.ok(pidx('provider.use', '*') < pidx('provider.use', 'zai'), 'provider allow must come after the wildcard deny');
+  assert.ok(pidx('mcp.use', '*') < pidx('mcp.use', 'gearbox'), 'mcp allow must come after the wildcard deny');
+  assert.ok(px('skill.use', '*', 'deny') && px('plugin.use', '*', 'deny') && px('websearch.use', '*', 'deny'));
+  for (const t of ['shell:*', 'webfetch:*', 'websearch:*', 'execute:*', 'subagent:*', 'question:*', 'external_directory:*']) {
+    assert.ok(px('tool.use', t, 'deny'), `policy hard-deny ${t}`);
+  }
+
+  // (6) --auto is gone: the pinned config is the boundary, not an approval flag
+  const args = oc.sessionArgs();
+  assert.ok(!args.includes('--auto'), 'no --auto flag anywhere in session args');
+  assert.ok(args.includes('--standalone') && args.includes('json'));
+
+  // (7) still secret-free on disk
+  const raw = fs.readFileSync(prep.files[0], 'utf8');
+  assert.ok(!/sk-[A-Za-z0-9]{8}/.test(raw), 'no key literals in the generated config');
+});
+
 // --- full loop, hermetic: a GUI harness refuses honestly and the conveyor escalates ---
 
 test('runTrace(chatgpt-desktop) is hermetic: verify→budget→wire→fail-closed loop→ESCALATE, hook rows on the shared ledger', async () => {

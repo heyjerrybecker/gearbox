@@ -1,0 +1,21 @@
+# cmd: node --test tests/
+# cwd: /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210181443_ybim/work
+# exit: 0
+# duration_ms: 146
+
+--- stdout ---
+✔ empty rows yields zero totals (0.647125ms)
+✔ rows with numeric costs are summed (0.081125ms)
+✔ mixed rows count unknown costs and never sum them as zero (0.056792ms)
+✔ sum is rounded to 6 decimals (0.052709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.224167
+
+--- stderr ---
+

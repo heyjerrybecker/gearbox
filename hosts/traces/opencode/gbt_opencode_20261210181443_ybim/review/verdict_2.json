@@ -1,0 +1,18 @@
+{
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R4",
+      "severity": "minor",
+      "evidence": "work/tests/ledger_stats.test.js:42-45 — invariant check `result.rows_unknown_cost + (result.rows_total - result.rows_unknown_cost)` is tautological (always true); the direct assertions at lines 38-40 carry the real verification, so R4/R5 are still satisfied"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true,
+    "R5": true
+  }
+}
