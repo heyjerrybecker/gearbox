@@ -1,0 +1,24 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:10-13 — return object has rows_total and cost_total_usd but omits rows_unknown_cost"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:4-8 — loop only totals numeric costs and never counts null, missing, or non-numeric rows"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

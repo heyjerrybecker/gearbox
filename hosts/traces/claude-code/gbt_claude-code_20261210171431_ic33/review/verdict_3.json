@@ -1,0 +1,1 @@
+{"verdict":"PASS","findings":[{"id":"F1","requirement":"R5","severity":"minor","evidence":"work/tests/ledger_stats.test.js:27-44 — mixed-row test covers null, missing, and string cost_usd only; the NaN/Infinity branch at work/src/ledger_stats.js:19 (Number.isFinite) is not exercised by any test"}],"checks":{"R1":true,"R2":true,"R3":true,"R4":true,"R5":true}}

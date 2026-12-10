@@ -41,6 +41,7 @@
 5. **Skills library reviewed:** your personal skills library for the detected harness (live Compass snapshot, or the local walk as fallback) is mapped into `~/.hermes/workforce-budget/skills-activation-map.json` — task class → skills for routing.
 6. **End-to-end self-test:** 7 checks — souls on disk, name propagation, gate, table, map, router routes every task class through the reference tier, and `gearbox.route` answers over the cross-harness MCP CLI. Anything red fails the install loudly.
 7. **"You're live!"** — a warm summary of the team, the work flow (delegate → Orchestrator → Router → team → result), and "just sit back and delegate."
+   - **Staged ≠ verified (Kendall's honesty fix, PR #2):** on non-Hermes hosts this onboarding *stages* the fleet — soul files + wiring, not runtime proof. To prove the harness's robot arms + QA conveyor live: `node src/factory.js trace --harness <id>` (worker → machine gate → independent review → revision → shared ledger). `node src/factory.js status` shows what is proven per harness; `hosts/README.md` is the map.
 
 And the Router reads it all: `src/router.js` tiers picks **live catalog → router-reference-table.json → static matrix**, and falls back to the activation map for skills when the snapshot is unusable.
 

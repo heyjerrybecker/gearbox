@@ -1,0 +1,43 @@
+# cmd: node --test tests/
+# cwd: /Users/jbecker/gearbox/hosts/traces/codex/gbt_codex_20261210172748_kctp/work
+# exit: 0
+# duration_ms: 164
+
+--- stdout ---
+TAP version 13
+# Subtest: returns zero totals for empty rows
+ok 1 - returns zero totals for empty rows
+  ---
+  duration_ms: 0.564209
+  type: 'test'
+  ...
+# Subtest: sums numeric costs
+ok 2 - sums numeric costs
+  ---
+  duration_ms: 0.065833
+  type: 'test'
+  ...
+# Subtest: sums numeric costs while counting all rows
+ok 3 - sums numeric costs while counting all rows
+  ---
+  duration_ms: 0.050541
+  type: 'test'
+  ...
+# Subtest: counts non-numeric costs as unknown without summing them
+ok 4 - counts non-numeric costs as unknown without summing them
+  ---
+  duration_ms: 0.053167
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.744459
+
+--- stderr ---
+

@@ -1,0 +1,10 @@
+# cmd: node /Users/jbecker/gearbox/hosts/traces/codex/gbt_codex_20261210172207_7a4d/logs/machine_probe.fixture.js
+# cwd: /Users/jbecker/gearbox/hosts/traces/codex/gbt_codex_20261210172207_7a4d
+# exit: 0
+# duration_ms: 48
+
+--- stdout ---
+{"exports":"[\"summarizeLedger\"]","out":[{"name":"empty","got":{"rows_total":0,"cost_total_usd":0,"rows_unknown_cost":0},"want":{"rows_total":0,"cost_total_usd":0,"rows_unknown_cost":0}},{"name":"numeric","got":{"rows_total":2,"cost_total_usd":0.3,"rows_unknown_cost":0},"want":{"rows_total":2,"cost_total_usd":0.3,"rows_unknown_cost":0}},{"name":"mixed-unknown-not-zero","got":{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3},"want":{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3}}]}
+
+--- stderr ---
+

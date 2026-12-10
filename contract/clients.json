@@ -9,32 +9,32 @@
     },
     "claude-code": {
       "display": "Claude Code (CLI/Desktop)",
-      "verified": "installed locally [V 2026-12-09]; EnMaaS client recipe tested by Red Hat harness-configs (claude-code page, fetched 2026-12-09)",
+      "verified": "FULL FACTORY TRACE PASS + user-scope MCP install live [V 2026-12-10] — hosts/traces/claude-code/gbt_claude-code_20261210171829_rt2l (worker+review sessions ran headless in-host; PostToolUse hook rows honored; headless MCP permissions need underscore-mangled tool names)",
       "write_tier": 1
     },
     "codex": {
       "display": "Codex CLI",
-      "verified": "installed locally [V 2026-12-09]; EnMaaS client recipe tested by Red Hat harness-configs (codex page, fetched 2026-12-09)",
+      "verified": "FULL FACTORY TRACE PASS + user-scope MCP install [V 2026-12-10] — hosts/traces/codex/gbt_codex_20261210173543_waqd. exec-mode MCP calls are refused unless sandbox=danger-full-access (probe matrix on file); workers use the gearbox CLI inside the workspace-write sandbox via --add-dir. Also wires ChatGPT-desktop Codex mode (shared config.toml)",
       "write_tier": 1
     },
     "chatgpt-desktop": {
       "display": "ChatGPT desktop (macOS)",
-      "verified": "EnMaaS client recipe tested by Red Hat harness-configs (chatgpt-desktop page, fetched 2026-12-09); local MCP tool wiring not yet proven (P2)",
+      "verified": "config-wired via shared ~/.codex/config.toml [V 2026-12-10]; GUI leg is a human checklist (hosts/chatgpt-desktop.md) — the app itself has NOT run a trace and Chat mode is unproven; DRAFT stays DRAFT",
       "write_tier": 1
     },
     "pi": {
       "display": "Pi coding agent",
-      "verified": "NOT installed locally [V absence 2026-12-09]; EnMaaS client recipe tested by Red Hat harness-configs (pi page, fetched 2026-12-09, repo earendil-works/pi)",
+      "verified": "FULL FACTORY TRACE PASS [V 2026-12-10] — hosts/traces/pi/gbt_pi_20261210173334_r4fi. earendil-works/pi 1.9.0 via npm; EnMaaS key via auth.json \"!printenv ENMAAS_API_KEY\" (keychain-sourced, never on disk); gearbox access is the CLI one-shot surface (pi has no native MCP)",
       "write_tier": 1
     },
     "opencode": {
       "display": "OpenCode",
-      "verified": "EnMaaS client recipe tested by Red Hat harness-configs (opencode page, fetched 2026-12-09)",
+      "verified": "FULL FACTORY TRACE PASS [V 2026-12-10] — hosts/traces/opencode/gbt_opencode_20261210172812_1ycj. OpenCode v2.5.1; native gearbox MCP under OPENCODE_CONFIG_DIR clean room + --standalone; model-written rows through its own MCP wiring",
       "write_tier": 1
     },
     "goose": {
       "display": "Goose",
-      "verified": "EnMaaS client recipe tested by Red Hat harness-configs (goose page, fetched 2026-12-09)",
+      "verified": "FULL FACTORY TRACE PASS [V 2026-12-10] — hosts/traces/goose/gbt_goose_20261210173939_sqsj. block-goose-cli 1.62 (the block/goose tap is gone); custom_enmaas provider in the CURRENT schema (engine + full base_url with /chat/completions — the older recipe shape is rejected); gearbox MCP extension; goose rows carry cost_basis:unknown (no token telemetry in 1.62)",
       "write_tier": 1
     },
     "brid": {

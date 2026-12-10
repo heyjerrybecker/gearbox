@@ -1,0 +1,1 @@
+{"verdict":"PASS","findings":[{"id":"F1","requirement":"R4","severity":"minor","evidence":"work/tests/ledger_stats.test.js:23 — assert.strictEqual(result.rows_unknown_cost + 3, result.rows_total); the expected count is hardcoded rather than derived from the rows, so the invariant check is weaker than it reads"}],"checks":{"R1":true,"R2":true,"R3":true,"R4":true,"R5":true}}

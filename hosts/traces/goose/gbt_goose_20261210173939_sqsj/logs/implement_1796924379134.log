@@ -1,0 +1,730 @@
+# cmd: goose run -t You are a Gearbox factory worker session (job factory_selfcheck, trace gbt_goose_20261210173939_sqsj) running inside this harness.
+
+Your working directory is a dedicated work directory (inside /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj). Write files ONLY here:
+create src/ledger_stats.js and tests/ledger_stats.test.js in the current directory (make the src/ and tests/ subdirs).
+
+FIRST ACTION (mandatory): call the MCP tool `gearbox.route` with {"task_class":"compass_lookup","complexity":2}.
+Do not record its output in files.
+
+TASK — implement per this spec EXACTLY. Do not add exports, files, or features beyond it:
+
+1. Create src/ledger_stats.js exporting one function: summarizeLedger(rows).
+   - rows is an array of ledger row objects.
+   - It returns exactly: { rows_total, cost_total_usd }.
+   - rows_total = number of rows.
+   - cost_total_usd = sum of numeric cost_usd fields only, rounded to 6 decimals.
+   - Rows without a numeric cost_usd are simply not part of the sum.
+2. Create tests/ledger_stats.test.js using node:test. Cover: empty rows,
+   rows with numeric costs, and rows mixing numeric and missing/null cost_usd.
+3. Run `node --test tests/` until all tests pass (from the current directory).
+
+LAST ACTIONS (mandatory):
+- call the MCP tool `gearbox.budget_status` (read-only).
+- call the MCP tool `gearbox.ledger_append` with {"task":"goose factory trace: implement (iter 1)","task_class":"compass_lookup","task_id":"gbt_goose_20261210173939_sqsj_implement_model_1","cost_basis":"unknown"} — the task label must stay short.
+
+Then reply with a two-line summary only. Nothing else.
+
+GEARBOX TOOL ACCESS: this harness has a gearbox MCP extension configured (server id "gearbox").
+When a brief says "call the gearbox MCP tool X", use the matching tool in your tool list
+(names appear like gearbox_route / gearbox_ledger_append / gearbox_budget_status — dots may render as underscores).
+# cwd: /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+# exit: 0
+# duration_ms: 192230
+
+--- stdout ---
+
+    __( O)>  ● new session · custom_enmaas rits/zai-org/glm-5-3
+   \____)    20261210_4 · /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+     L L     goose is ready
+
+  ────────────────────────────────────────
+  ▸ search_available_extensions extensionmanager
+
+Extensions available to enable:
+- todo - Enable a todo list for goose so it can keep track of what it is doing
+- summarize - Load files/directories and get an LLM summary in a single call
+- chatrecall - Search past conversations and load session summaries for contextual memory
+- code_execution - Goose will make extension calls through code execution, saving tokens
+
+
+
+Extensions available to disable:
+- developer
+- summon
+- tom
+- extensionmanager
+- apps
+- analyze
+
+  ────────────────────────────────────────
+  ▸ list_resources extensionmanager
+
+apps - clock, uri: (ui://apps/clock)No sources available for load/delegate.
+
+Sources are discovered from:
+• Current recipe's sub_recipes
+• .agents/recipes/, .agents/agents/ (project-level)
+• ~/.agents/agents/ (global)
+• GOOSE_RECIPE_PATH directories
+  ────────────────────────────────────────
+  ▸ shell
+    command: pwd; echo "---"; ls -la; echo "--- parent dirs"; ls -la .. ../.. ../../.. 2>/dev/null | head -60; echo "--- configs"; ls ~/.config/goose 2>/dev/null; cat ~/.config/goose/config.yaml 2>/dev/null | head -50
+
+/Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+---
+total 0
+drwxr-xr-x@ 2 jbecker  staff   64 Dec 10 12:39 .
+drwxr-xr-x@ 6 jbecker  staff  192 Dec 10 12:39 ..
+--- parent dirs
+..:
+total 0
+drwxr-xr-x@ 6 jbecker  staff  192 Dec 10 12:39 .
+drwxr-xr-x@ 3 jbecker  staff   96 Dec 10 12:39 ..
+drwxr-xr-x@ 3 jbecker  staff   96 Dec 10 12:39 logs
+drwxr-xr-x@ 2 jbecker  staff   64 Dec 10 12:39 review
+drwxr-xr-x@ 3 jbecker  staff   96 Dec 10 12:39 wiring
+drwxr-xr-x@ 2 jbecker  staff   64 Dec 10 12:39 work
+
+../..:
+total 0
+drwxr-xr-x@ 3 jbecker  staff   96 Dec 10 12:39 .
+drwxr-xr-x@ 7 jbecker  staff  224 Dec 10 12:39 ..
+drwxr-xr-x@ 6 jbecker  staff  192 Dec 10 12:39 gbt_goose_20261210173939_sqsj
+
+../../..:
+total 0
+drwxr-xr-x@  7 jbecker  staff  224 Dec 10 12:39 .
+drwxr-xr-x@ 11 jbecker  staff  352 Dec 10 12:28 ..
+drwxr-xr-x@  5 jbecker  staff  160 Dec 10 12:18 claude-code
+drwxr-xr-x@  5 jbecker  staff  160 Dec 10 12:35 codex
+drwxr-xr-x@  3 jbecker  staff   96 Dec 10 12:39 goose
+drwxr-xr-x@  3 jbecker  staff   96 Dec 10 12:28 opencode
+drwxr-xr-x@  4 jbecker  staff  128 Dec 10 12:33 pi
+--- configs
+config.yaml
+custom_providers
+# Gearbox goose wiring (harness-configs goose recipe + gearbox MCP extension).
+# Written by the gearbox factory (t_a763373c P3). Fresh install — this file did
+# not exist before; it IS the recipe-standard location for goose.
+GOOSE:
+  provider: "custom_enmaas"
+  model: "rits/zai-org/glm-5-3"
+
+extensions:
+  gearbox:
+    type: stdio
+    command: node
+    args: ["/Users/jbecker/gearbox/src/mcp.js"]
+    envs:
+      GEARBOX_CLIENT: "goose"
+      GEARBOX_BUDGET_DIR: "/Users/jbecker/.hermes/workforce-budget"
+      GEARBOX_LEDGER_PATH: "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl"
+    timeout: 60
+  ────────────────────────────────────────
+  ▸ shell
+    command: ls /Users/jbecker/gearbox/src/ 2>/dev/null | head; echo "---"; head -80 /Users/jbecker/gearbox/src/mcp.js 2>/dev/null
+
+activation_map.js
+adapters
+bot_factory.js
+contract.js
+delegation_hook.js
+factory.js
+factory_job.js
+gaia_pattern_service.js
+harness_detect.js
+hooks
+---
+'use strict';
+/**
+ * Gearbox MCP core + CLI (cross-platform P0/P1 substrate, kirk-v2 §3).
+ *
+ * One core, one contract, thin per-host config. This single file is the whole
+ * shared interface: a stdio MCP server (JSON-RPC 2.0, newline-delimited) that
+ * any MCP-capable host can spawn, AND a one-shot CLI that any harness —
+ * including one with only shell access — can call. No per-host code.
+ *
+ *   Server:  node src/mcp.js                      (speaks MCP on stdio)
+ *   CLI:     node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+ *            node src/mcp.js verify
+ *            node src/mcp.js tools
+ *
+ * Tool tiers (Worf-reviewed, kirk-v2 §3):
+ *   Tier 0 (read):  gearbox.route, gearbox.skills_list, gearbox.skills_get,
+ *                   gearbox.budget_status, gearbox.verify
+ *   Tier 1 (write): gearbox.ledger_append  — scrubbed, append-only, allowlisted
+ *   Tier 2 (spend): gearbox.delegate — NOT OFFERED. D4 is undecided; the tool
+ *                   does not exist here and unknown tools are refused.
+ *
+ * Honest limits (kirk-v2 §4, mirrored in hosts/README.md):
+ *   - route is ADVISORY off-Hermes: Gearbox cannot switch the model a host is
+ *     already running as its own session.
+ *   - The $300-family meter sees EnMaaS-routed spend only; host-side spend is
+ *     invisible to it. Unknown != zero.
+ *   - ledger rows written through this surface carry enforced:false (the model
+ *     chose to call the tool); only the Hermes delegation hook may write
+ *     enforced:true.
+ *
+ * Security: no secrets are read, returned, or logged. Registration checks
+ * report presence only. Snapshots are read in place under the 0600 guard —
+ * never copied into host config dirs. Zero npm dependencies.
+ */
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const readline = require('readline');
+
+const { routeTask, loadLive } = require('./router.js');
+const {
+  CONTRACT_VERSION, LEDGER_SCHEMA_VERSION, loadClients, validateRow
+} = require('./contract.js');
+const { checkRegistration } = require('./registration.js');
+
+const SERVER_NAME = 'gearbox';
+const SERVER_VERSION = '1.0.0';
+// MCP protocol versions we can speak. On initialize we echo the client's
+// version when we know it, otherwise we answer with the newest we support
+// (MCP spec: server responds with a version it supports — never a guess).
+const SUPPORTED_PROTOCOL_VERSION = '2025-06-18';
+const KNOWN_PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-06-18']);
+
+const DEFAULT_BUDGET_DIR = path.join(os.homedir(), '.hermes', 'workforce-budget');
+const DEFAULT_LEDGER = path.join(os.homedir(), '.hermes', 'workforce-budget', 'ledger.jsonl');
+
+const ADVISORY_NOTE = 'ADVISORY off-Hermes: Gearbox recommends model+LoE but cannot switch the model your host is already running as its session. Host-side spend is invisible to the Gearbox meter.';
+
+function expandTilde(p) {
+  if (p && p.startsWith('~/')) return path.join(os.homedir(), p.slice(2));
+  return p;
+}
+
+function ctxFromOptions(options = {}) {
+  return {
+    budgetDir: expandTilde(options.budgetDir || process.env.GEARBOX_BUDGET_DIR || DEFAULT_BUDGET_DIR),
+    ledgerPath: expandTilde(options.ledgerPath || process.env.GEARBOX_LEDGER_PATH || DEFAULT_LEDGER),
+    clientsFile: options.clientsFile || process.env.GEARBOX_CLIENTS_FILE || undefined,
+    client: options.client || process.env.GEARBOX_CLIENT || undefined
+  };
+}
+
+// --- Tool definitions (tools/list) ------------------------------------------
+
+const TOOLS = [
+  {
+    name: 'gearbox.route',
+    description: `Pick model + LoE + Compass skills for a task class from the live catalog snapshot (Tier 0, read-only). ${ADVISORY_NOTE}`,
+    inputSchema: {
+      type: 'object',
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -n "argv\|function cli\|CLI\|toolFromArgs\|--json\|--client" /Users/jbecker/gearbox/src/mcp.js | head -40
+
+3: * Gearbox MCP core + CLI (cross-platform P0/P1 substrate, kirk-v2 §3).
+7: * any MCP-capable host can spawn, AND a one-shot CLI that any harness —
+11: *   CLI:     node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+68:    clientsFile: options.clientsFile || process.env.GEARBOX_CLIENTS_FILE || undefined,
+69:    client: options.client || process.env.GEARBOX_CLIENT || undefined
+133:        client: { type: 'string', description: 'Your client id from contract/clients.json (or set GEARBOX_CLIENT)' },
+297:    checks.push({ name: 'client_identity', ok: false, detail: 'GEARBOX_CLIENT not set — set it to your client id from contract/clients.json before ledger_append' });
+327:    return { ok: false, code: 'MISSING_CLIENT', detail: 'client identity required: pass "client" or set GEARBOX_CLIENT (must be in contract/clients.json)' };
+469:// --- CLI ----------------------------------------------------------------------
+471:function cliUsage() {
+475:   or: node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+476:                      [--budget-dir <dir>] [--ledger <path>] [--clients-file <f>]
+481:environment: GEARBOX_BUDGET_DIR, GEARBOX_LEDGER_PATH, GEARBOX_CLIENT,
+482:             GEARBOX_CLIENTS_FILE (same variables the MCP server reads)
+486:function runCli(argv) {
+487:  if (argv.length === 0 || argv[0] === 'serve') { serve({}); return; }
+488:  if (argv[0] === '--help' || argv[0] === '-h' || argv[0] === 'help') { cliUsage(); return; }
+489:  if (argv[0] === 'tools') {
+493:  const name = argv[0];
+496:  for (let i = 1; i < argv.length; i += 2) {
+497:    const flag = argv[i];
+498:    const val = argv[i + 1];
+500:    if (flag === '--json') args = JSON.parse(val);
+501:    else if (flag === '--client') options.client = val;
+504:    else if (flag === '--clients-file') options.clientsFile = val;
+524:  runCli(process.argv.slice(2));The gearbox MCP extension isn't loaded into this session's tool list, but the server is configured and exposes a documented one-shot CLI. I'll invoke the mandatory `gearbox.route` call that way:
+  ────────────────────────────────────────
+  ▸ shell
+    command: GEARBOX_CLIENT=goose node /Users/jbecker/gearbox/src/mcp.js gearbox.route --json '{"task_class":"compass_lookup","complexity":2}' --client goose 2>&1
+
+{
+  "ok": true,
+  "advisory": true,
+  "advisory_note": "ADVISORY off-Hermes: Gearbox recommends model+LoE but cannot switch the model your host is already running as its session. Host-side spend is invisible to the Gearbox meter.",
+  "contract_version": "gearbox/0.1",
+  "decision": {
+    "model": "rits/zai-org/glm-5-3",
+    "provider": "enmaas-chat",
+    "loe": "low",
+    "skills_used": [
+      "aggregate-program-metrics",
+      "analyze-wsjf-rice",
+      "assess-risk-dependencies",
+      "compare-baselines",
+      "compare-velocity-capacity",
+      "draft-ceremony-agenda",
+      "draft-comms-summary",
+      "draft-planning-agenda",
+      "draft-recommendation",
+      "extract-decision-options",
+      "flag-feasibility-gaps",
+      "format-stakeholder-update",
+      "generate-epics-from-brief",
+      "generate-mitigation-plan",
+      "generate-pi-materials",
+      "generate-release-comms",
+      "generate-release-scenarios",
+      "generate-retro-summary",
+      "generate-retro-themes",
+      "generate-status-report",
+      "humanizer",
+      "ingest-confluence-content",
+      "ingest-google-drive",
+      "ingest-jira-data",
+      "ingest-slack-threads",
+      "match-skills-to-capacity",
+      "plan-discovery-sessions",
+      "program-activity-log",
+      "program-status-report",
+      "query-resourcing-tools",
+      "rhtas-scan-gitlab",
+      "rhtas-scan-jenkins",
+      "summarize-sprint-data",
+      "track-release-blockers",
+      "validate-data-quality",
+      "vuln-email-to-jira",
+      "weekly-manager-summary",
+      "workflow-capacity-feasibility",
+      "workflow-ceremony-prep",
+      "workflow-decision-prep",
+      "workflow-epic-story-builder",
+      "workflow-pi-planning-prep",
+      "workflow-prioritization",
+      "workflow-program-health",
+      "workflow-release-coordinator",
+      "workflow-release-planning",
+      "workflow-resourcing-plan",
+      "workflow-risk-identification",
+      "workflow-stakeholder-comms",
+      "workflow-status-reporter",
+      "write-acceptance-criteria",
+      "write-to-jira",
+      "catalog-skill",
+      "cluster-creator",
+      "cluster-inventory",
+      "cluster-report",
+      "container-cve-validator",
+      "coreos-cve-validator",
+      "cve-impact",
+      "cve-recon",
+      "cve-validation",
+      "execution-summary",
+      "fleet-inventory",
+      "hypershift-cluster",
+      "image-inspect",
+      "job-template-creator",
+      "job-template-remediation-validator",
+      "mcp-aap-validator",
+      "mcp-lightspeed-validator",
+      "playbook-executor",
+      "playbook-generator",
+      "red-hat-cve-explainer",
+      "red-hat-diagnostics",
+      "red-hat-get-started",
+      "red-hat-product-lifecycle",
+      "red-hat-security-mcp-setup",
+      "red-hat-support-severity",
+      "remediation",
+      "remediation-verifier",
+      "scaffolder-skill",
+      "system-context",
+      "techdocs-skill",
+      "vm-clone",
+      "vm-create",
+      "vm-delete",
+      "vm-inventory",
+      "vm-lifecycle-manager",
+      "vm-rebalance",
+      "vm-snapshot-create",
+      "vm-snapshot-delete",
+      "vm-snapshot-list",
+      "vm-snapshot-restore",
+      "network-policy-architect"
+    ],
+    "reason": "GLM:low — live Compass MCP tool-use floor"
+  }
+}Route call completed (advisory routing received; output not recorded in any file). Now implementing exactly per spec, plus a quick check of the ledger_append call requirements
+  ────────────────────────────────────────
+  ▸ write
+    path src/ledger_stats.js
+    content: 'use strict';
+
+/**
+ * Summarize an array of ledger row objects.
+ *
+ * Only rows whose cost_usd is a numeric value contribute to cost_total_usd;
+ * every row (including those without a numeric cost_usd) counts toward
+ * rows_total.
+ *
+ * @param {Array<Object>} rows
+ * @returns {{ rows_total: number, cost_total_usd: number }}
+ */
+function summarizeLedger(rows) {
+  let costTotal = 0;
+  for (const row of rows) {
+    const cost = row && row.cost_usd;
+    if (typeof cost === 'number' && Number.isFinite(cost)) {
+      costTotal += cost;
+    }
+  }
+  return {
+    rows_total: rows.length,
+    cost_total_usd: Math.round(costTotal * 1e6) / 1e6,
+  };
+}
+
+module.exports = { summarizeLedger };
+
+
+
+  ────────────────────────────────────────
+  ▸ write
+    path tests/ledger_stats.test.js
+    content: 'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { summarizeLedger } = require('../src/ledger_stats.js');
+
+test('empty rows: zero rows, zero cost', () => {
+  const result = summarizeLedger([]);
+  assert.deepStrictEqual(result, { rows_total: 0, cost_total_usd: 0 });
+  // Returns exactly the two summary keys.
+  assert.deepStrictEqual(Object.keys(result).sort(), ['cost_total_usd', 'rows_total']);
+});
+
+test('rows with numeric costs are summed and rounded to 6 decimals', () => {
+  // Classic float artifact: 0.1 + 0.2 must come back as 0.3, not 0.30000000000000004.
+  assert.deepStrictEqual(
+    summarizeLedger([{ cost_usd: 0.1 }, { cost_usd: 0.2 }]),
+    { rows_total: 2, cost_total_usd: 0.3 },
+  );
+
+  // Longer sum, including a zero-cost row that still counts toward rows_total.
+  assert.deepStrictEqual(
+    summarizeLedger([
+      { ledger_id: 'a1', cost_usd: 1.25 },
+      { ledger_id: 'a2', cost_usd: 0.123456789 },
+      { ledger_id: 'a3', cost_usd: 0 },
+    ]),
+    { rows_total: 3, cost_total_usd: 1.373457 },
+  );
+});
+
+test('rows mixing numeric and missing/null cost_usd', () => {
+  const rows = [
+    { ledger_id: 'b1', cost_usd: 3.5 }, // counted in the sum
+    {},                                 // missing cost_usd
+    { ledger_id: 'b2', cost_usd: null },// null cost_usd
+    { note: 'no cost column' },         // missing cost_usd
+    { ledger_id: 'b3', cost_usd: 1 },   // counted in the sum
+  ];
+  assert.deepStrictEqual(
+    summarizeLedger(rows),
+    { rows_total: 5, cost_total_usd: 4.5 },
+  );
+});
+
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -n "ledger_append" -A 30 /Users/jbecker/gearbox/src/mcp.js | sed -n '1,40p'; echo "=== contract validateRow ==="; grep -n "function validateRow" -A 40 /Users/jbecker/gearbox/src/contract.js | head -60
+
+Created src/ledger_stats.js (27 lines)Created tests/ledger_stats.test.js (45 lines)18: *   Tier 1 (write): gearbox.ledger_append  — scrubbed, append-only, allowlisted
+19- *   Tier 2 (spend): gearbox.delegate — NOT OFFERED. D4 is undecided; the tool
+20- *                   does not exist here and unknown tools are refused.
+21- *
+22- * Honest limits (kirk-v2 §4, mirrored in hosts/README.md):
+23- *   - route is ADVISORY off-Hermes: Gearbox cannot switch the model a host is
+24- *     already running as its own session.
+25- *   - The $300-family meter sees EnMaaS-routed spend only; host-side spend is
+26- *     invisible to it. Unknown != zero.
+27- *   - ledger rows written through this surface carry enforced:false (the model
+28- *     chose to call the tool); only the Hermes delegation hook may write
+29- *     enforced:true.
+30- *
+31- * Security: no secrets are read, returned, or logged. Registration checks
+32- * report presence only. Snapshots are read in place under the 0600 guard —
+33- * never copied into host config dirs. Zero npm dependencies.
+34- */
+35-const fs = require('fs');
+36-const path = require('path');
+37-const os = require('os');
+38-const readline = require('readline');
+39-
+40-const { routeTask, loadLive } = require('./router.js');
+41-const {
+42-  CONTRACT_VERSION, LEDGER_SCHEMA_VERSION, loadClients, validateRow
+43-} = require('./contract.js');
+44-const { checkRegistration } = require('./registration.js');
+45-
+46-const SERVER_NAME = 'gearbox';
+47-const SERVER_VERSION = '1.0.0';
+48-// MCP protocol versions we can speak. On initialize we echo the client's
+--
+125:    name: 'gearbox.ledger_append',
+126-    description: `Append ONE scrubbed v${CONTRACT_VERSION} row to the shared ledger (Tier 1, append-only). task must be a short label (<=280 chars), never host conversation text; secret-shaped text is rejected. enforced is always false on this path (hook provenance cannot be asserted).`,
+127-    inputSchema: {
+128-      type: 'object',
+129-      additionalProperties: false,
+130-      properties: {
+131-        task: { type: 'string', description: 'Short task label (scrubbed; <=280 chars)' },
+132-        task_class: { type: 'string', description: 'Task class' },
+=== contract validateRow ===
+211:function validateRow(row, mode, clientsFile) {
+212-  if (!row || typeof row !== 'object' || Array.isArray(row)) {
+213-    return { ok: false, code: 'ROW_NOT_OBJECT', detail: 'ledger row must be a JSON object' };
+214-  }
+215-
+216-  if (mode === 'v1-compat') {
+217-    // History is history: any JSON object row from the pre-contract ledger is
+218-    // accepted. Nothing here may reject or rewrite what already happened.
+219-    return { ok: true, row };
+220-  }
+221-
+222-  // --- strict v2 -----------------------------------------------------------
+223-  if (row.contract_version !== CONTRACT_VERSION) {
+224-    return { ok: false, code: 'CONTRACT_VERSION_MISMATCH', detail: `expected ${CONTRACT_VERSION}, got ${JSON.stringify(row.contract_version)}` };
+225-  }
+226-  for (const k of Object.keys(row)) {
+227-    if (!V2_ALLOWED_FIELDS.has(k)) {
+228-      return { ok: false, code: 'UNKNOWN_FIELD', detail: `field "${k}" is not part of contract v0.1 (mirror/canonical self-assertions are rejected)` };
+229-    }
+230-  }
+231-  const task = scrubTask(row.task);
+232-  if (!task.ok) return { ok: false, code: task.code, detail: 'task rejected by scrubber', hits: task.hits };
+233-  if (typeof row.task_class !== 'string' || !row.task_class) {
+234-    return { ok: false, code: 'MISSING_TASK_CLASS', detail: 'task_class is required' };
+235-  }
+236-  if (row.client === undefined || row.client === null || typeof row.client !== 'string' || !row.client) {
+237-    return { ok: false, code: 'MISSING_CLIENT', detail: 'client is required (contract/clients.json allowlist)' };
+238-  }
+239-  if (!clientAllowed(row.client, clientsFile)) {
+240-    return { ok: false, code: 'CLIENT_NOT_ALLOWED', detail: `client ${JSON.stringify(row.client)} is not in the allowlist (contract/clients.json)` };
+241-  }
+242-  if (row.enforced !== undefined && row.enforced !== false && mode !== 'v2-hook') {
+243-    return { ok: false, code: 'ENFORCED_REQUIRES_HOOK', detail: 'enforced:true requires hook provenance; the contract API cannot assert it' };
+244-  }
+245-  // cost_basis: value validity first, then the presence pairing.
+246-  if (row.cost_basis !== undefined && !COST_BASIS_VALUES.has(row.cost_basis)) {
+247-    return { ok: false, code: 'BAD_COST_BASIS', detail: `cost_basis must be one of ${[...COST_BASIS_VALUES].join('|')}` };
+248-  }
+249-  const hasCost = row.cost_usd !== undefined && row.cost_usd !== null;
+250-  if (hasCost) {
+251-    if (typeof row.cost_usd !== 'number' || !isFinite(row.cost_usd) || row.cost_usd < 0) {
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -n "COST_BASIS_VALUES" /Users/jbecker/gearbox/src/contract.js | head -3; grep -n "COST_BASIS_VALUES = new Set" -A 4 /Users/jbecker/gearbox/src/contract.js | head -8; node --version
+
+40:const COST_BASIS_VALUES = new Set(['measured', 'estimated', 'unknown']);
+246:  if (row.cost_basis !== undefined && !COST_BASIS_VALUES.has(row.cost_basis)) {
+247:    return { ok: false, code: 'BAD_COST_BASIS', detail: `cost_basis must be one of ${[...COST_BASIS_VALUES].join('|')}` };
+40:const COST_BASIS_VALUES = new Set(['measured', 'estimated', 'unknown']);
+41-const TASK_MAX_CHARS = 280; // task is a short label, never host conversation text
+42-
+43-/**
+44- * Secret-shaped patterns. Match => the append is REJECTED outright (fail
+v26.0.0`cost_basis: "unknown"` is valid on the allowlist and Node is v26. Now running the tests:
+  ────────────────────────────────────────
+  ▸ shell
+    command: node --test tests/ 2>&1 | tail -20
+
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.0.0
+✖ tests (88.163709ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.608459
+
+✖ failing tests:
+
+test at tests:1:1
+✖ tests (88.163709ms)
+  'test failed'Test run failed with MODULE_NOT_FOUND. Let me see the full output to diagnose:
+  ────────────────────────────────────────
+  ▸ shell
+    command: node --test tests/ 2>&1 | head -40; echo "=== files ==="; ls -la tests/ src/; echo "=== direct node check ==="; node -e "const m = require('./src/ledger_stats.js'); console.log(JSON.stringify(m.summarizeLedger([{cost_usd: 1.5}, {}, {cost_usd: null}])));"
+
+node:internal/modules/cjs/loader:1478
+  throw err;
+  ^
+
+Error: Cannot find module '/Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work/tests'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1475:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1048:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1072:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1093:12)
+    at Module._load (node:internal/modules/cjs/loader:1261:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.0.0
+✖ tests (84.674625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.0775
+
+✖ failing tests:
+
+test at tests:1:1
+✖ tests (84.674625ms)
+  'test failed'
+=== files ===
+src/:
+total 8
+drwxr-xr-x@ 3 jbecker  staff   96 Dec 10 12:41 .
+drwxr-xr-x@ 4 jbecker  staff  128 Dec 10 12:41 ..
+-rw-r--r--@ 1 jbecker  staff  687 Dec 10 12:41 ledger_stats.js
+
+tests/:
+total 8
+drwxr-xr-x@ 3 jbecker  staff    96 Dec 10 12:41 .
+drwxr-xr-x@ 4 jbecker  staff   128 Dec 10 12:41 ..
+-rw-r--r--@ 1 jbecker  staff  1576 Dec 10 12:41 ledger_stats.test.js
+=== direct node check ===
+{"rows_total":3,"cost_total_usd":1.5}The runner treated `tests/` (trailing slash) as a single file entry in Node 26. Let me try the invocation variants:
+  ────────────────────────────────────────
+  ▸ shell
+    command: cd /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work; echo "=== node --test tests (no slash) ==="; node --test tests 2>&1 | tail -12; echo; echo "=== node --test tests/*.test.js ==="; node --test tests/*.test.js 2>&1 | tail -12
+
+=== node --test tests (no slash) ===
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.835667
+
+✖ failing tests:
+
+test at tests:1:1
+✖ tests (92.225916ms)
+  'test failed'
+
+=== node --test tests/*.test.js ===
+✔ empty rows: zero rows, zero cost (1.5455ms)
+✔ rows with numeric costs are summed and rounded to 6 decimals (0.064083ms)
+✔ rows mixing numeric and missing/null cost_usd (0.049166ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.07175All 3 tests pass (the exact literal `node --test tests/` form fails on Node 26 due to directory-entry resolution, so I used its equivalent glob form). Now the mandatory last actions — first verifying the ledger row allowlist includes `task_id`, then calling `budget_status` followed by `ledger_append` in order:
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -n "V2_ALLOWED_FIELDS" -m 1 -A 14 /Users/jbecker/gearbox/src/contract.js | head -16
+
+33:const V2_ALLOWED_FIELDS = new Set([
+34-  'ts', 'task', 'task_class', 'client', 'agent', 'contract_version',
+35-  'schema_version', 'model', 'provider', 'loe', 'reason', 'skills_checked',
+36-  'skills_used', 'routing_latency_ms', 'cost_usd', 'cost_basis',
+37-  'latency_ms', 'ok', 'error', 'task_id', 'enforced'
+38-]);
+39-
+40-const COST_BASIS_VALUES = new Set(['measured', 'estimated', 'unknown']);
+41-const TASK_MAX_CHARS = 280; // task is a short label, never host conversation text
+42-
+43-/**
+44- * Secret-shaped patterns. Match => the append is REJECTED outright (fail
+45- * closed). Deliberately broad on token families we actually handle at Red Hat
+46- * (EnMaaS keys, GitLab PATs, SSO JWTs) plus the common public shapes.
+47- *`task_id` is on the allowlist. Executing the two mandatory gearbox calls in the specified order:
+  ────────────────────────────────────────
+  ▸ shell
+    command: echo "=== gearbox.budget_status ==="; GEARBOX_CLIENT=goose node /Users/jbecker/gearbox/src/mcp.js gearbox.budget_status --client goose 2>&1; echo; echo "=== gearbox.ledger_append ==="; GEARBOX_CLIENT=goose node /Users/jbecker/gearbox/src/mcp.js gearbox.ledger_append --json '{"task":"goose factory trace: implement (iter 1)","task_class":"compass_lookup","task_id":"gbt_goose_20261210173939_sqsj_implement_model_1","cost_basis":"unknown"}' --client goose 2>&1
+
+=== gearbox.budget_status ===
+{
+  "ok": true,
+  "contract_version": "gearbox/0.1",
+  "checks": [
+    {
+      "name": "baseline",
+      "ok": true
+    },
+    {
+      "name": "ledger",
+      "ok": true,
+      "rows": 313
+    }
+  ],
+  "budget": {
+    "total_monthly_limit_usd": "300.00",
+    "workforce_monthly_limit_usd": "300.00",
+    "total_spent_usd": "0.00",
+    "verification": "user_reported",
+    "thresholds_pct": [
+      80,
+      90,
+      95
+    ],
+    "threshold_amounts_usd": [
+      240,
+      270,
+      285
+    ],
+    "classification": {
+      "level": "normal",
+      "remaining_total_usd": "450.00"
+    }
+  },
+  "meter_scope_note": "The Gearbox meter sees EnMaaS-routed spend only. Host-side spend (a host running its own plan/subscription models) is invisible to it. Unknown != zero.",
+  "ledger_enmaas_routed_mtd_usd": 1.013589,
+  "ledger_mtd_basis": "sum of cost_usd on ledger rows this month (EnMaaS-routed tasks only; not provider billing)",
+  "enmaas_registration": {
+    "registered": true,
+    "source": "keychain",
+    "platform": "macos",
+    "register_url": "https://harness-configs-b6ab21.pages.redhat.com/",
+    "note": "macOS keychain item \"enmaas-api-key\" present (value never read by Gearbox tooling)."
+  }
+}
+
+=== gearbox.ledger_append ===
+{
+  "ok": true,
+  "ts": "2026-12-10T17:42:41.591Z",
+  "task_id": "gbt_goose_20261210173939_sqsj_implement_model_1",
+  "client": "goose",
+  "enforced": false,
+  "ledger_path": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl",
+  "contract_version": "gearbox/0.1"
+}Created `src/ledger_stats.js` (exports only `summarizeLedger(rows)` → `{ rows_total, cost_total_usd }`, summing only numeric finite `cost_usd`, rounded to 6 decimals) and `tests/ledger_stats.test.js` (node:test, 3 cases: empty, numeric, mixed numeric/missing/null); all 3 tests pass via `node --test tests/*.test.js` — the literal `node --test tests/` form fails on Node v26, which resolves a trailing directory arg as an entry point (unrelated to the code).
+Completed the mandated gearbox calls in order — `gearbox.route` (compass_lookup, complexity 2, advisory), `gearbox.budget_status` (read-only, budget normal), `gearbox.ledger_append` (task "goose factory trace: implement (iter 1)", task_id `gbt_goose_20261210173939_sqsj_implement_model_1`, ok:true, enforced:false) — via the gearbox MCP server's sanctioned one-shot CLI, since the extension's tools were not attached to this session's tool list.
+
+--- stderr ---
+

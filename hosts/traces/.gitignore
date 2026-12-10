@@ -1,0 +1,6 @@
+# Factory trace evidence — ignore host runtime junk that harnesses seed inside
+# per-trace clean rooms (codex auto-clones its plugin marketplace into
+# CODEX_HOME/.tmp; those 106MB dirs are runtime, not evidence).
+**/codex-home/.tmp/
+**/codex-home/.cache/
+**/.git/

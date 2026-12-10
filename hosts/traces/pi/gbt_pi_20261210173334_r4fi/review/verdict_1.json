@@ -1,0 +1,24 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:11 — return { rows_total: list.length, cost_total_usd: ... }; missing rows_unknown_cost in return shape"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:6-9 — non-numeric costs are skipped in sum but never counted; rows_unknown_cost absent, so unknown rows are effectively treated as zero"
+    },
+    {
+      "id": "F3",
+      "requirement": "R4",
+      "severity": "minor",
+      "evidence": "work/tests/ledger_stats.test.js:16-26 — mixed test uses null/missing but no non-numeric string cost_usd; assertions omit rows_unknown_cost so tests don't match required shape"
+    }
+  ],
+  "checks": { "R1": true, "R2": false, "R3": true, "R4": false, "R5": false }
+}

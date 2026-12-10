@@ -1,0 +1,49 @@
+# cmd: node --test tests/
+# cwd: /Users/jbecker/gearbox/hosts/traces/opencode/gbt_opencode_20261210172812_1ycj/work
+# exit: 0
+# duration_ms: 117
+
+--- stdout ---
+TAP version 13
+# Subtest: empty rows: zero count and zero cost
+ok 1 - empty rows: zero count and zero cost
+  ---
+  duration_ms: 0.738917
+  type: 'test'
+  ...
+# Subtest: sums rows with numeric cost_usd
+ok 2 - sums rows with numeric cost_usd
+  ---
+  duration_ms: 0.057958
+  type: 'test'
+  ...
+# Subtest: rounds the total to 6 decimals
+ok 3 - rounds the total to 6 decimals
+  ---
+  duration_ms: 0.053083
+  type: 'test'
+  ...
+# Subtest: mixing numeric, missing, and null cost_usd
+ok 4 - mixing numeric, missing, and null cost_usd
+  ---
+  duration_ms: 0.044709
+  type: 'test'
+  ...
+# Subtest: unknown is not zero: non-numeric costs are counted, never summed
+ok 5 - unknown is not zero: non-numeric costs are counted, never summed
+  ---
+  duration_ms: 0.093166
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57.261667
+
+--- stderr ---
+

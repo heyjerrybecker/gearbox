@@ -1,0 +1,517 @@
+{
+  "trace_id": "gbt_claude-code_20261210171431_ic33",
+  "harness": "claude-code",
+  "job": "factory_selfcheck",
+  "started_at": "2026-12-10T17:14:31.377Z",
+  "contract_version": "gearbox/0.1",
+  "adapter": {
+    "id": "claude-code",
+    "display": "Claude Code (CLI/Desktop)",
+    "capabilities": {
+      "mcp_native": true,
+      "headless": true,
+      "hook_rows": true,
+      "enmaas_metered": "host-level (settings.json)"
+    }
+  },
+  "seeded_gap_note": "Worker brief omits requirement R5 (unknown ≠ zero) on purpose, so the review→revision loop has a genuine finding. Stated in every trace — never hidden.",
+  "steps": [
+    {
+      "kind": "verify",
+      "label": "gearbox.verify as claude-code",
+      "status": "ok",
+      "detail": "[{\"name\":\"budget_dir\",\"ok\":true,\"detail\":\"/Users/jbecker/.hermes/workforce-budget\"},{\"name\":\"live_catalog\",\"ok\":true,\"detail\":\"trusted (0600, not degraded)\"},{\"name\":\"live_skills\",\"ok\":true,\"detail\":\"trusted (0600)\"},{\"name\":\"modes\",\"ok\":true},{\"name\":\"ledger_writable\",\"ok\":true,\"detail\":\"/Users/jbecker/.hermes/workforce-budget/ledger.jsonl\"},{\"name\":\"client_allowlist\",\"ok\":true,\"detail\":\"8 clients: hermes, claude-code, codex, chatgpt-desktop, pi, opencode, goose, brid\"},{\"name\":\"client_identity\",\"ok\":true,\"detail\":\"claude-code\"},{\"name\":\"enmaas_registration\",\"ok\":true,\"detail\":\"registered (env)\"},{\"name\":\"contract_version\",\"ok\":true,\"detail\":\"gearbox/0.1\"}]"
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (pre-spawn)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"ledger_mtd\":0.485305,\"cap\":\"300.00\"}"
+    },
+    {
+      "kind": "route",
+      "label": "advisory route (implement + review)",
+      "status": "ok",
+      "detail": "{\"implement\":{\"model\":\"rits/zai-org/glm-5-3\",\"provider\":\"enmaas-chat\",\"loe\":\"low\",\"skills_used\":[\"aggregate-program-metrics\",\"analyze-wsjf-rice\",\"assess-risk-dependencies\",\"compare-baselines\",\"compare-velocity-capacity\",\"draft-ceremony-agenda\",\"draft-comms-summary\",\"draft-planning-agenda\",\"draft-recommendation\",\"extract-decision-options\",\"flag-feasibility-gaps\",\"format-stakeholder-update\",\"generate-epics-from-brief\",\"generate-mitigation-plan\",\"generate-pi-materials\",\"generate-release-comms\",\"generate-release-scenarios\",\"generate-retro-summary\",\"generate-retro-themes\",\"generate-status-report\",\"humanizer\",\"ingest-confluence-content\",\"ingest-google-drive\",\"ingest-jira-data\",\"ingest-slack-threads\",\"match-skills-to-capacity\",\"plan-discovery-sessions\",\"program-activity-log\",\"program-status-report\",\"query-resourcing-tools\",\"rhtas-scan-gitlab\",\"rhtas-scan-jenkins\",\"summarize-sprint-data\",\"track-release-blockers\",\"validate-data-quality\",\"vuln-email-to-jira\",\"weekly-manager-summary\",\"workflow-capacity-feasibility\",\"workflow-ceremony-prep\",\"workflow-decision-prep\",\"workflow-epic-story-builder\",\"workflow-pi-planning-prep\",\"workflow-prioritization\",\"workflow-program-health\",\"workflow-release-coordinator\",\"workflow-release-planning\",\"workflow-resourcing-plan\",\"workflow-risk-identification\",\"workflow-stakeholder-comms\",\"workflow-status-reporter\",\"write-acceptance-criteria\",\"write-to-jira\",\"catalog-skill\",\"cluster-creator\",\"cluster-inventory\",\"cluster-report\",\"container-cve-validator\",\"coreos-cve-validator\",\"cve-impact\",\"cve-recon\",\"cve-validation\",\"execution-summary\",\"fleet-inventory\",\"hypershift-cluster\",\"image-inspect\",\"job-template-creator\",\"job-template-remediation-validator\",\"mcp-aap-validator\",\"mcp-lightspeed-validator\",\"playbook-executor\",\"playbook-generator\",\"red-hat-cve-explainer\",\"red-hat-diagnostics\",\"red-hat-get-started\",\"red-hat-product-lifecycle\",\"red-hat-security-mcp-setup\",\"red-hat-support-severity\",\"remediation\",\"remediation-verifier\",\"scaffolder-skill\",\"system-context\",\"techdocs-skill\",\"vm-clone\",\"vm-create\",\"vm-delete\",\"vm-inventory\",\"vm-lifecycle-manager\",\"vm-rebalance\",\"vm-snapshot-create\",\"vm-snapshot-delete\",\"vm-snapshot-list\",\"vm-snapshot-restore\",\"network-policy-architect\"],\"reason\":\"GLM:low — live Compass MCP tool-use floor\"},\"review\":{\"model\":\"rits/zai-org/glm-5-3\",\"provider\":\"enmaas-chat\",\"loe\":\"low\",\"skills_used\":[\"rhtas-scan-gitlab\",\"rhtas-scan-jenkins\",\"cluster-inventory\",\"cluster-report\",\"container-cve-validator\",\"coreos-cve-validator\",\"cve-impact\",\"cve-recon\",\"cve-validation\",\"fleet-inventory\",\"image-inspect\",\"job-template-remediation-validator\",\"mcp-aap-validator\",\"mcp-lightspeed-validator\",\"playbook-generator\",\"red-hat-cve-explainer\",\"red-hat-security-mcp-setup\",\"remediation\",\"remediation-verifier\",\"system-context\",\"vm-inventory\",\"vm-snapshot-list\",\"network-policy-architect\"],\"reason\":\"matrix winner GLM-5-3:low ($0.0004 YES with reason) — most reliable for secrets (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)\"},\"advisory_note\":\"ADVISORY off-Hermes: Gearbox recommends model+LoE but cannot switch the model your host is already running as its session. Host-side spend is invisible to the Gearbox meter.\"}"
+    },
+    {
+      "kind": "wire",
+      "label": "adapter wiring (claude-code)",
+      "status": "ok",
+      "detail": "{\"ok\":true,\"files\":[\"/Users/jbecker/gearbox/hosts/traces/claude-code/gbt_claude-code_20261210171431_ic33/wiring/mcp.json\",\"/Users/jbecker/gearbox/hosts/traces/claude-code/gbt_claude-code_20261210171431_ic33/wiring/settings-with-hook.json\"],\"model\":\"claude-haiku-5-5\",\"settings_file\":\"/Users/jbecker/gearbox/hosts/traces/claude-code/gbt_claude-code_20261210171431_ic33/wiring/settings-with-hook.json\"}"
+    },
+    {
+      "kind": "worker",
+      "role": "implement",
+      "iter": 1,
+      "status": "ok",
+      "engine": "claude -p (claude-haiku-5-5)",
+      "model": "claude-haiku-5-5",
+      "provider": "enmaas-anthropic",
+      "cost": {
+        "cost_usd": 0.006917,
+        "basis": "estimated",
+        "source": "list prices (claude-haiku-5-5) × measured tokens"
+      },
+      "mcp_evidence": {
+        "num_turns": 11,
+        "permission_denials": 0,
+        "hook_rows_expected": true
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_claude-code_20261210171431_ic33_implement_hook_1",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_implement_1.md; log implement_1796922871396.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 1,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R4-run\",\"ok\":false,\"detail\":\"node --test exit 1 ::   failureType: 'testCodeFailure'\"},{\"id\":\"R1\",\"ok\":false,\"detail\":\"machine probe crashed\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R3\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R4\",\"ok\":true,\"detail\":\"test file exists; node:test + unknown-cost coverage referenced\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 1,
+      "status": "ok",
+      "engine": "claude -p (claude-haiku-5-5)",
+      "verdict": "REVISE",
+      "parse_ok": true,
+      "findings": [
+        {
+          "id": "F1",
+          "requirement": "R2",
+          "severity": "major",
+          "evidence": "work/src/ledger_stats.js:17-20 — return { rows_total: rowsTotal, cost_total_usd: ... } omits rows_unknown_cost"
+        },
+        {
+          "id": "F2",
+          "requirement": "R5",
+          "severity": "major",
+          "evidence": "work/src/ledger_stats.js:13 — `if (row && typeof row.cost_usd === 'number' && Number.isFinite(row.cost_usd)) { costSum += ... }` silently skips null/missing/non-numeric rows; no counter for them"
+        },
+        {
+          "id": "F3",
+          "requirement": "R4",
+          "severity": "minor",
+          "evidence": "work/tests/ledger_stats.test.js:8 — assert.deepStrictEqual(summarizeLedger([]), { rows_total: 0, cost_total_usd: 0 }); tests (lines 8, 13, 18) assert the old two-key shape and never check rows_unknown_cost or the rows_unknown_cost + rows_with_numeric_cost = rows_total invariant"
+        }
+      ],
+      "checks": {
+        "R1": true,
+        "R2": false,
+        "R3": true,
+        "R4": true,
+        "R5": false
+      },
+      "cost": {
+        "cost_usd": 0.002608,
+        "basis": "estimated",
+        "source": "list prices (claude-haiku-5-5) × measured tokens"
+      },
+      "mcp_evidence": {
+        "num_turns": 6,
+        "permission_denials": 0,
+        "hook_rows_expected": false
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_claude-code_20261210171431_ic33_review_hook_1",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worker",
+      "role": "revise",
+      "iter": 2,
+      "status": "ok",
+      "engine": "claude -p (claude-haiku-5-5)",
+      "model": "claude-haiku-5-5",
+      "provider": "enmaas-anthropic",
+      "cost": {
+        "cost_usd": 0.004579,
+        "basis": "estimated",
+        "source": "list prices (claude-haiku-5-5) × measured tokens"
+      },
+      "mcp_evidence": {
+        "num_turns": 10,
+        "permission_denials": 0,
+        "hook_rows_expected": true
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_claude-code_20261210171431_ic33_revise_hook_2",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_revise_2.md; log revise_1796922961480.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 2,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R4-run\",\"ok\":true,\"detail\":\"node --test exit 0 — suite green\"},{\"id\":\"R1\",\"ok\":false,\"detail\":\"machine probe crashed\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R3\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R4\",\"ok\":true,\"detail\":\"test file exists; node:test + unknown-cost coverage referenced\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 2,
+      "status": "ok",
+      "engine": "claude -p (claude-haiku-5-5)",
+      "verdict": "PASS",
+      "parse_ok": true,
+      "findings": [
+        {
+          "id": "F1",
+          "requirement": "R4",
+          "severity": "minor",
+          "evidence": "work/tests/ledger_stats.test.js:23 — assert.strictEqual(result.rows_unknown_cost + 3, result.rows_total); the expected count is hardcoded rather than derived from the rows, so the invariant check is weaker than it reads"
+        }
+      ],
+      "checks": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": true,
+        "R5": true
+      },
+      "cost": {
+        "cost_usd": 0.003801,
+        "basis": "estimated",
+        "source": "list prices (claude-haiku-5-5) × measured tokens"
+      },
+      "mcp_evidence": {
+        "num_turns": 6,
+        "permission_denials": 0,
+        "hook_rows_expected": false
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_claude-code_20261210171431_ic33_review_hook_2",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worker",
+      "role": "revise",
+      "iter": 3,
+      "status": "ok",
+      "engine": "claude -p (claude-haiku-5-5)",
+      "model": "claude-haiku-5-5",
+      "provider": "enmaas-anthropic",
+      "cost": {
+        "cost_usd": 0.003705,
+        "basis": "estimated",
+        "source": "list prices (claude-haiku-5-5) × measured tokens"
+      },
+      "mcp_evidence": {
+        "num_turns": 9,
+        "permission_denials": 0,
+        "hook_rows_expected": true
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_claude-code_20261210171431_ic33_revise_hook_3",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_revise_3.md; log revise_1796923023671.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 3,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R4-run\",\"ok\":true,\"detail\":\"node --test exit 0 — suite green\"},{\"id\":\"R1\",\"ok\":false,\"detail\":\"machine probe crashed\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R3\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"probe crash\"},{\"id\":\"R4\",\"ok\":true,\"detail\":\"test file exists; node:test + unknown-cost coverage referenced\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 3,
+      "status": "ok",
+      "engine": "claude -p (claude-haiku-5-5)",
+      "verdict": "PASS",
+      "parse_ok": true,
+      "findings": [
+        {
+          "id": "F1",
+          "requirement": "R5",
+          "severity": "minor",
+          "evidence": "work/tests/ledger_stats.test.js:27-44 — mixed-row test covers null, missing, and string cost_usd only; the NaN/Infinity branch at work/src/ledger_stats.js:19 (Number.isFinite) is not exercised by any test"
+        }
+      ],
+      "checks": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": true,
+        "R5": true
+      },
+      "cost": {
+        "cost_usd": 0.003471,
+        "basis": "estimated",
+        "source": "list prices (claude-haiku-5-5) × measured tokens"
+      },
+      "mcp_evidence": {
+        "num_turns": 6,
+        "permission_denials": 0,
+        "hook_rows_expected": false
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_claude-code_20261210171431_ic33_review_hook_3",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    }
+  ],
+  "spend_by_basis": {
+    "estimated": 0.025081,
+    "measured": 0,
+    "unknown": 0
+  },
+  "ledger_proofs": [
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhti7eg4jw",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhti8k836d",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_implement_model_1",
+      "client": "claude-code",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_implement_hook_1",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": 0.006917,
+      "cost_basis": "estimated",
+      "agent": "factory:implement",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtj8bwvdn",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_review_model_1",
+      "client": "claude-code",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_review_hook_1",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": 0.002608,
+      "cost_basis": "estimated",
+      "agent": "factory:review",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtk3ivrhl",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtk580mzy",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtk8wn3d6",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_revise_model_2",
+      "client": "claude-code",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_revise_hook_2",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": 0.004579,
+      "cost_basis": "estimated",
+      "agent": "factory:revise",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtkjtz4ak",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_review_model_2",
+      "client": "claude-code",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_review_hook_2",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": 0.003801,
+      "cost_basis": "estimated",
+      "agent": "factory:review",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtkudoqzy",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtkuz8scb",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_revise_model_3",
+      "client": "claude-code",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_revise_hook_3",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": 0.003705,
+      "cost_basis": "estimated",
+      "agent": "factory:revise",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_posttooluse_mxhtl72amq9",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": "hook:posttooluse",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_review_model_3",
+      "client": "claude-code",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_claude-code_20261210171431_ic33_review_hook_3",
+      "client": "claude-code",
+      "enforced": true,
+      "cost_usd": 0.003471,
+      "cost_basis": "estimated",
+      "agent": "factory:review",
+      "ok": true
+    }
+  ],
+  "verdict": "ESCALATE",
+  "acceptance": {
+    "worker_harness_sessions": 3,
+    "independent_review_sessions": 3,
+    "revision_sessions": 2,
+    "revision_leg_exercised": true,
+    "machine_gate_final": false,
+    "review_verdict_final": "PASS",
+    "ledger_rows_total": 22,
+    "ledger_rows_model_written_enforced_false": 6,
+    "ledger_rows_factory_hook_enforced_true": 16,
+    "budget_guard_steps": 1,
+    "pass": false
+  },
+  "honest_boundaries": {
+    "what_is_proven": "claude-code ran its own worker + independent reviewer sessions (fresh contexts), reached ESCALATE, and wrote 22 shared-ledger rows (6 model-written enforced:false, 16 factory-wrapped enforced:true) through contract gearbox/0.1.",
+    "what_is_not_proven": "Host-side spend beyond this trace, Chat-mode surfaces, background autonomy, cross-session memory, Windows/Linux.",
+    "costs": "Cost numbers are list-price estimates from measured tokens (unknown ≠ zero), not provider billing."
+  }
+}

@@ -1,0 +1,10 @@
+# cmd: node /Users/jbecker/gearbox/hosts/traces/pi/gbt_pi_20261210173334_r4fi/logs/machine_probe.fixture.js
+# cwd: /Users/jbecker/gearbox/hosts/traces/pi/gbt_pi_20261210173334_r4fi
+# exit: 0
+# duration_ms: 52
+
+--- stdout ---
+{"exports":"[\"summarizeLedger\"]","out":[{"name":"empty","got":{"rows_total":0,"cost_total_usd":0},"want":{"rows_total":0,"cost_total_usd":0,"rows_unknown_cost":0}},{"name":"numeric","got":{"rows_total":2,"cost_total_usd":0.3},"want":{"rows_total":2,"cost_total_usd":0.3,"rows_unknown_cost":0}},{"name":"mixed-unknown-not-zero","got":{"rows_total":5,"cost_total_usd":0.75},"want":{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3}}]}
+
+--- stderr ---
+

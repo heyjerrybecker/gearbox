@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "gearbox": {
+      "command": "node",
+      "args": [
+        "/Users/jbecker/gearbox/src/mcp.js"
+      ],
+      "env": {
+        "GEARBOX_CLIENT": "claude-code",
+        "GEARBOX_BUDGET_DIR": "/Users/jbecker/.hermes/workforce-budget",
+        "GEARBOX_LEDGER_PATH": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl"
+      }
+    }
+  }
+}

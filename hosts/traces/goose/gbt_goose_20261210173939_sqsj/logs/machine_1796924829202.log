@@ -1,0 +1,21 @@
+# cmd: node --test tests/
+# cwd: /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+# exit: 0
+# duration_ms: 234
+
+--- stdout ---
+✔ empty rows: zero rows, zero cost, zero unknown (1.233166ms)
+✔ all-numeric costs are summed and rounded to 6 decimals (0.074459ms)
+✔ mixed rows: null and missing costs count as unknown, never as zero (0.074ms)
+✔ non-numeric cost values are unknown, and unknown rows add nothing to the sum (0.06ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.811125
+
+--- stderr ---
+

@@ -1,0 +1,18 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:6 — `if (typeof row.cost_usd === \"number\")` treats NaN as numeric, so a non-numeric NaN is summed instead of counted in rows_unknown_cost."
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": true,
+    "R3": false,
+    "R4": true,
+    "R5": false
+  }
+}

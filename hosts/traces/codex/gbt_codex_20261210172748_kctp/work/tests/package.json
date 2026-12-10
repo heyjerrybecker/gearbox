@@ -1,0 +1,4 @@
+{
+  "main": "./ledger_stats.test.js",
+  "type": "module"
+}

@@ -1,0 +1,30 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:21-24 — return { rows_total: ..., cost_total_usd: Math.round(costTotal * 1e6) / 1e6 } — key rows_unknown_cost is entirely absent (JSDoc line 11 also declares only two return keys)"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:17-19 — 'if (typeof cost === \"number\" && Number.isFinite(cost)) { costTotal += cost; }' with no else branch: null/missing/non-numeric rows are skipped without being counted anywhere, i.e. silently treated as zero; rows_unknown_cost + rows_with_numeric_cost = rows_total is unverifiable because rows_unknown_cost does not exist"
+    },
+    {
+      "id": "F3",
+      "requirement": "R4",
+      "severity": "minor",
+      "evidence": "work/tests/ledger_stats.test.js:10,12 — 'deepStrictEqual(result, { rows_total: 0, cost_total_usd: 0 })' and Object.keys(result).sort() === ['cost_total_usd','rows_total'] pin the incomplete 2-key shape and will fail once R2/R5 are fixed; no test ever asserts rows_unknown_cost"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

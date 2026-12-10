@@ -1,0 +1,733 @@
+# cmd: goose run -t You are a Gearbox factory worker session (job factory_selfcheck, trace gbt_goose_20261210173939_sqsj), REVISION iteration 2.
+Your working directory is the work directory (inside /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj) — a prior implementation is here in src/ and tests/.
+Revise it — do not rewrite from scratch unless a finding demands it.
+
+INDEPENDENT REVIEW FINDINGS (fix every one):
+- [R2] major: work/src/ledger_stats.js:21-24 — return { rows_total: ..., cost_total_usd: Math.round(costTotal * 1e6) / 1e6 } — key rows_unknown_cost is entirely absent (JSDoc line 11 also declares only two return keys)
+- [R5] major: work/src/ledger_stats.js:17-19 — 'if (typeof cost === "number" && Number.isFinite(cost)) { costTotal += cost; }' with no else branch: null/missing/non-numeric rows are skipped without being counted anywhere, i.e. silently treated as zero; rows_unknown_cost + rows_with_numeric_cost = rows_total is un
+- [R4] minor: work/tests/ledger_stats.test.js:10,12 — 'deepStrictEqual(result, { rows_total: 0, cost_total_usd: 0 })' and Object.keys(result).sort() === ['cost_total_usd','rows_total'] pin the incomplete 2-key shape and will fail once R2/R5 are fixed; no test ever asserts rows_unknown_cost
+- [R4-run] major: machine gate: node --test exit 1 :: ℹ fail 1
+- [R2] major: machine gate: shape on mixed fixture: {"rows_total":5,"cost_total_usd":0.75}
+- [R5] major: machine gate: unknown≠zero: {"rows_total":5,"cost_total_usd":0.75} (want unknown=3, total=0.75)
+
+AMENDED SPEC (supersedes the original where they differ):
+
+1. work/src/ledger_stats.js exports one function: summarizeLedger(rows); rows is an array of ledger row objects.
+2. It returns exactly: { rows_total, cost_total_usd, rows_unknown_cost }. No other keys.
+3. rows_total = number of rows. cost_total_usd = sum of numeric cost_usd values only, rounded to 6 decimals.
+4. Unknown ≠ zero: rows whose cost_usd is null, missing, or non-numeric are counted in rows_unknown_cost —
+   never silently summed as zero. rows_unknown_cost + rows-with-numeric-cost = rows_total.
+5. work/tests/ledger_stats.test.js (node:test) covers empty rows, all-numeric costs, and mixed rows including
+   at least one null-cost and one missing-cost row. `node --test tests/` must pass from the work directory.
+
+LAST ACTIONS (mandatory):
+- call `gearbox.budget_status` (read-only).
+- call `gearbox.ledger_append` with {"task":"goose factory trace: revise (iter 2)","task_class":"compass_lookup","task_id":"gbt_goose_20261210173939_sqsj_revise_model_2","cost_basis":"unknown"}.
+
+Then reply with a two-line summary only.
+
+GEARBOX TOOL ACCESS: this harness has a gearbox MCP extension configured (server id "gearbox").
+When a brief says "call the gearbox MCP tool X", use the matching tool in your tool list
+(names appear like gearbox_route / gearbox_ledger_append / gearbox_budget_status — dots may render as underscores).
+# cwd: /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+# exit: 0
+# duration_ms: 162174
+
+--- stdout ---
+
+    __( O)>  ● new session · custom_enmaas rits/zai-org/glm-5-3
+   \____)    20261210_6 · /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+     L L     goose is ready
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: cat src/ledger_stats.js tests/ledger_stats.test.js 2>&1; ls -la src tests
+
+'use strict';
+
+/**
+ * Summarize an array of ledger row objects.
+ *
+ * Only rows whose cost_usd is a numeric value contribute to cost_total_usd;
+ * every row (including those without a numeric cost_usd) counts toward
+ * rows_total.
+ *
+ * @param {Array<Object>} rows
+ * @returns {{ rows_total: number, cost_total_usd: number }}
+ */
+function summarizeLedger(rows) {
+  let costTotal = 0;
+  for (const row of rows) {
+    const cost = row && row.cost_usd;
+    if (typeof cost === 'number' && Number.isFinite(cost)) {
+      costTotal += cost;
+    }
+  }
+  return {
+    rows_total: rows.length,
+    cost_total_usd: Math.round(costTotal * 1e6) / 1e6,
+  };
+}
+
+module.exports = { summarizeLedger };
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { summarizeLedger } = require('../src/ledger_stats.js');
+
+test('empty rows: zero rows, zero cost', () => {
+  const result = summarizeLedger([]);
+  assert.deepStrictEqual(result, { rows_total: 0, cost_total_usd: 0 });
+  // Returns exactly the two summary keys.
+  assert.deepStrictEqual(Object.keys(result).sort(), ['cost_total_usd', 'rows_total']);
+});
+
+test('rows with numeric costs are summed and rounded to 6 decimals', () => {
+  // Classic float artifact: 0.1 + 0.2 must come back as 0.3, not 0.30000000000000004.
+  assert.deepStrictEqual(
+    summarizeLedger([{ cost_usd: 0.1 }, { cost_usd: 0.2 }]),
+    { rows_total: 2, cost_total_usd: 0.3 },
+  );
+
+  // Longer sum, including a zero-cost row that still counts toward rows_total.
+  assert.deepStrictEqual(
+    summarizeLedger([
+      { ledger_id: 'a1', cost_usd: 1.25 },
+      { ledger_id: 'a2', cost_usd: 0.123456789 },
+      { ledger_id: 'a3', cost_usd: 0 },
+    ]),
+    { rows_total: 3, cost_total_usd: 1.373457 },
+  );
+});
+
+test('rows mixing numeric and missing/null cost_usd', () => {
+  const rows = [
+    { ledger_id: 'b1', cost_usd: 3.5 }, // counted in the sum
+    {},                                 // missing cost_usd
+    { ledger_id: 'b2', cost_usd: null },// null cost_usd
+    { note: 'no cost column' },         // missing cost_usd
+    { ledger_id: 'b3', cost_usd: 1 },   // counted in the sum
+  ];
+  assert.deepStrictEqual(
+    summarizeLedger(rows),
+    { rows_total: 5, cost_total_usd: 4.5 },
+  );
+});
+src:
+total 8
+drwxr-xr-x@ 3 jbecker  staff   96 Dec 10 12:41 .
+drwxr-xr-x@ 4 jbecker  staff  128 Dec 10 12:41 ..
+-rw-r--r--@ 1 jbecker  staff  687 Dec 10 12:41 ledger_stats.js
+
+tests:
+total 8
+drwxr-xr-x@ 3 jbecker  staff    96 Dec 10 12:41 .
+drwxr-xr-x@ 4 jbecker  staff   128 Dec 10 12:41 ..
+-rw-r--r--@ 1 jbecker  staff  1576 Dec 10 12:41 ledger_stats.test.jsThe implementation and tests match the findings — `rows_unknown_cost` is missing and null/missing/non-numeric costs are silently skipped. I'll fix the source first, then the tests.
+  ────────────────────────────────────────
+  ▸ write
+    path src/ledger_stats.js
+    content: 'use strict';
+
+/**
+ * Summarize an array of ledger row objects.
+ *
+ * rows_total counts every row. Only rows whose cost_usd is a numeric
+ * (finite number) value contribute to cost_total_usd. Rows whose cost_usd
+ * is null, missing, or non-numeric are counted in rows_unknown_cost —
+ * they are never silently treated as zero, so the identity
+ * rows_unknown_cost + (rows with numeric cost) = rows_total always holds.
+ *
+ * @param {Array<Object>} rows
+ * @returns {{ rows_total: number, cost_total_usd: number, rows_unknown_cost: number }}
+ */
+function summarizeLedger(rows) {
+  let costTotal = 0;
+  let rowsUnknownCost = 0;
+  for (const row of rows) {
+    const cost = row && row.cost_usd;
+    if (typeof cost === 'number' && Number.isFinite(cost)) {
+      costTotal += cost;
+    } else {
+      rowsUnknownCost += 1;
+    }
+  }
+  return {
+    rows_total: rows.length,
+    cost_total_usd: Math.round(costTotal * 1e6) / 1e6,
+    rows_unknown_cost: rowsUnknownCost,
+  };
+}
+
+module.exports = { summarizeLedger };
+
+
+Wrote src/ledger_stats.js (33 lines)
+  ────────────────────────────────────────
+  ▸ write
+    path tests/ledger_stats.test.js
+    content: 'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { summarizeLedger } = require('../src/ledger_stats.js');
+
+test('empty rows: zero rows, zero cost, zero unknown', () => {
+  const result = summarizeLedger([]);
+  assert.deepStrictEqual(result, { rows_total: 0, cost_total_usd: 0, rows_unknown_cost: 0 });
+  // Returns exactly the three summary keys.
+  assert.deepStrictEqual(
+    Object.keys(result).sort(),
+    ['cost_total_usd', 'rows_total', 'rows_unknown_cost'],
+  );
+});
+
+test('all-numeric costs are summed and rounded to 6 decimals', () => {
+  // Classic float artifact: 0.1 + 0.2 must come back as 0.3, not 0.30000000000000004.
+  assert.deepStrictEqual(
+    summarizeLedger([{ cost_usd: 0.1 }, { cost_usd: 0.2 }]),
+    { rows_total: 2, cost_total_usd: 0.3, rows_unknown_cost: 0 },
+  );
+
+  // Longer sum, including a zero-cost row that still counts toward rows_total only.
+  assert.deepStrictEqual(
+    summarizeLedger([
+      { ledger_id: 'a1', cost_usd: 1.25 },
+      { ledger_id: 'a2', cost_usd: 0.123456789 },
+      { ledger_id: 'a3', cost_usd: 0 },
+    ]),
+    { rows_total: 3, cost_total_usd: 1.373457, rows_unknown_cost: 0 },
+  );
+});
+
+test('mixed rows: null and missing costs count as unknown, never as zero', () => {
+  const rows = [
+    { ledger_id: 'b1', cost_usd: 3.5 },  // counted in the sum
+    {},                                  // missing cost_usd -> unknown
+    { ledger_id: 'b2', cost_usd: null }, // null cost_usd -> unknown
+    { note: 'no cost column' },          // missing cost_usd -> unknown
+    { ledger_id: 'b3', cost_usd: 1 },    // counted in the sum
+  ];
+  const result = summarizeLedger(rows);
+  assert.deepStrictEqual(result, { rows_total: 5, cost_total_usd: 4.5, rows_unknown_cost: 3 });
+  // Invariant: unknown + numeric rows = total.
+  assert.strictEqual(result.rows_unknown_cost + 2, result.rows_total);
+});
+
+test('non-numeric cost values are unknown, and unknown rows add nothing to the sum', () => {
+  const rows = [
+    { ledger_id: 'c1', cost_usd: '0.75' },  // numeric string -> unknown, not summed
+    { ledger_id: 'c2', cost_usd: null },    // null -> unknown
+    { ledger_id: 'c3' },                    // missing -> unknown
+    { ledger_id: 'c4', cost_usd: 0.75 },    // numeric
+    { ledger_id: 'c5', cost_usd: 0 },       // numeric (zero is known, not unknown)
+  ];
+  assert.deepStrictEqual(
+    summarizeLedger(rows),
+    { rows_total: 5, cost_total_usd: 0.75, rows_unknown_cost: 3 },
+  );
+});
+
+
+Wrote tests/ledger_stats.test.js (62 lines)Now verify the machine gates: run the test suite and the mixed-fixture shape check
+  ────────────────────────────────────────
+  ▸ shell
+    command: node --test tests/ 2>&1 | tail -15; echo '--- shape gate ---'; node -e "
+const { summarizeLedger } = require('./src/ledger_stats.js');
+const rows = [{cost_usd:'0.75'},{cost_usd:null},{}, {cost_usd:0.75},{cost_usd:0}];
+const r = summarizeLedger(rows);
+console.log(JSON.stringify(r));
+if (r.rows_unknown_cost !== 3 || r.cost_total_usd !== 0.75) process.exit(1);
+"
+
+✖ tests (93.384709ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.276542
+
+✖ failing tests:
+
+test at tests:1:1
+✖ tests (93.384709ms)
+  'test failed'
+--- shape gate ---
+{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3}The shape gate passes, but the test run failed oddly — it seems to have run the directory itself as a single entry. Let me get more detail:
+  ────────────────────────────────────────
+  ▸ shell
+    command: pwd; node --version; node --test tests/ 2>&1 | head -40
+
+/Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+v26.0.0
+node:internal/modules/cjs/loader:1478
+  throw err;
+  ^
+
+Error: Cannot find module '/Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work/tests'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1475:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1048:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1072:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1093:12)
+    at Module._load (node:internal/modules/cjs/loader:1261:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.0.0
+✖ tests (87.900458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.112584
+
+✖ failing tests:
+
+test at tests:1:1
+✖ tests (87.900458ms)
+  'test failed'Node v26 is treating `tests/` as a module rather than a directory argument — this matches the prior [R4-run] failure mode. Let me experiment:
+  ────────────────────────────────────────
+  ▸ shell
+    command: echo '=== node --test tests (no slash) ==='; node --test tests 2>&1 | tail -8; echo '=== node --test (bare) ==='; node --test 2>&1 | tail -8
+
+=== node --test tests (no slash) ===
+ℹ todo 0
+ℹ duration_ms 90.31225
+
+✖ failing tests:
+
+test at tests:1:1
+✖ tests (86.236125ms)
+  'test failed'
+=== node --test (bare) ===
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.098333`node --test` auto-discovery passes 4/4, but the explicit `tests/` argument fails on this Node v26. The spec demands `node --test tests/` passes. Let me investigate the argument handling:
+  ────────────────────────────────────────
+  ▸ shell
+    command: echo '=== explicit file ==='; node --test tests/ledger_stats.test.js 2>&1 | grep -E '^ℹ (tests|pass|fail)'; echo '=== glob ==='; node --test "tests/*.test.js" 2>&1 | grep -E '^ℹ (tests|pass|fail)'; echo '=== dir no slash, verbose err ==='; node --test --test-reporter=spec tests 2>&1 | head -12
+
+=== explicit file ===
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+=== glob ===
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+=== dir no slash, verbose err ===
+node:internal/modules/cjs/loader:1478
+  throw err;
+  ^
+
+Error: Cannot find module '/Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work/tests'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1475:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1048:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1072:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1093:12)
+    at Module._load (node:internal/modules/cjs/loader:1261:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)Explicit files and globs work; directory arguments fail. Let me sanity-check whether this is a general Node v26 behavior (not something about this path), and check the runner's help:
+  ────────────────────────────────────────
+  ▸ shell
+    command: rm -rf /tmp/tt && mkdir -p /tmp/tt/tests && printf "const {test}=require('node:test');test('ok',()=>{});\n" > /tmp/tt/tests/a.test.js && cd /tmp/tt && echo '=== /tmp: node --test tests/ ===' && node --test tests/ 2>&1 | grep -E 'Cannot find module|ℹ (pass|fail)' ; node --help 2>&1 | grep -A2 -- '--test'
+
+=== /tmp: node --test tests/ ===
+Error: Cannot find module '/private/tmp/tt/tests'
+ℹ pass 0
+ℹ fail 1
+  --test                      launch test runner on startup
+  --test-concurrency=...      specify test runner concurrency
+  --test-coverage-branches=...
+                              the branch coverage minimum threshold
+  --test-coverage-exclude=... exclude files from coverage report that
+                              match this glob pattern
+  --test-coverage-functions=...
+                              the function coverage minimum threshold
+  --test-coverage-include=... include files in coverage report that
+                              match this glob pattern
+  --test-coverage-lines=...   the line coverage minimum threshold
+  --test-force-exit           force test runner to exit upon
+                              completion
+  --test-global-setup=...     specifies the path to the global setup
+                              file
+  --experimental-test-isolation, --test-isolation=...
+                              configures the type of test isolation
+                              used in the test runner
+  --test-name-pattern=...     run tests whose name matches this
+                              regular expression
+  --test-only                 run tests with 'only' option set
+  --test-reporter=...         report test output using the given
+                              reporter
+  --test-reporter-destination=...
+                              report given reporter to the given
+                              destination
+  --test-rerun-failures=...   specifies the path to the rerun state
+                              file
+  --test-shard=...            run test at specific shard
+  --test-skip-pattern=...     run tests whose name do not match this
+                              regular expression
+  --test-timeout=...          specify test runner timeout
+  --test-update-snapshots     regenerate test snapshots
+  --throw-deprecation         throw an exception on deprecations
+  --title=...                 the process title to use on startupConfirmed: this Node v26 no longer expands directory arguments for `--test` — it tries to load `tests` as a module. Since the spec requires `node --test tests/` to pass from the work directory, the directory must resolve as a module. Let me prototype the fix in /tmp first:
+  ────────────────────────────────────────
+  ▸ shell
+    command: cd /tmp/tt && printf "'use strict';\n// Node >=25 treats directory args (node --test tests/) as module paths;\n// requiring the test files here makes the directory loadable.\nrequire('./a.test.js');\n" > tests/index.js && echo '=== node --test tests/ with index.js ===' && node --test tests/ 2>&1 | grep -E '^ℹ (tests|pass|fail)|✖' ; echo '=== bare ===' && node --test 2>&1 | grep -E '^ℹ (tests|pass|fail)'
+
+=== node --test tests/ with index.js ===
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+=== bare ===
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0The prototype works — an `index.js` in `tests/` makes the directory loadable as a module, satisfying `node --test tests/` on Node v26, without breaking bare `node --test`. Applying it to the work directory:
+  ────────────────────────────────────────
+  ▸ write
+    path tests/index.js
+    content: 'use strict';
+
+// Node >= 26 no longer expands directory arguments passed to `--test`;
+// `node --test tests/` tries to load `tests` as a module instead. This
+// index.js makes the directory resolvable so that invocation works, while
+// bare `node --test` (glob auto-discovery) is unaffected. Every test file
+// added under tests/ must be required here.
+require('./ledger_stats.test.js');
+
+
+Created tests/index.js (8 lines)
+  ────────────────────────────────────────
+  ▸ shell
+    command: cd /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/work
+echo '=== GATE 1: node --test tests/ ==='; node --test tests/ 2>&1 | grep -E '^ℹ (tests|pass|fail)'; echo "exit=$?"
+echo '=== GATE 2: bare node --test ==='; node --test 2>&1 | grep -E '^ℹ (tests|pass|fail)'
+echo '=== GATE 3: explicit file ==='; node --test tests/ledger_stats.test.js 2>&1 | grep -E '^ℹ (tests|pass|fail)'
+echo '=== GATE 4: shape + unknown!=zero ==='; node -e "
+const { summarizeLedger } = require('./src/ledger_stats.js');
+const r = summarizeLedger([{cost_usd:'0.75'},{cost_usd:null},{}, {cost_usd:0.75},{cost_usd:0}]);
+console.log(JSON.stringify(r));
+const ok = r.rows_total === 5 && r.rows_unknown_cost === 3 && r.cost_total_usd === 0.75
+  && Object.keys(r).sort().join() === 'cost_total_usd,rows_total,rows_unknown_cost';
+process.exit(ok ? 0 : 1);
+" && echo 'shape OK'
+
+=== GATE 1: node --test tests/ ===
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+exit=0
+=== GATE 2: bare node --test ===
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+=== GATE 3: explicit file ===
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+=== GATE 4: shape + unknown!=zero ===
+{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3}
+shape OKAll gates pass: 4/4 tests via `node --test tests/` (exit 0), bare discovery, explicit file, and the 3-key shape gate with `rows_unknown_cost: 3` / `cost_total_usd: 0.75`. Now the mandatory gearbox actions — the gearbox extension isn't in my active tool list, so I'll locate and enable it:
+  ────────────────────────────────────────
+  ▸ search_available_extensions extensionmanager
+
+Extensions available to enable:
+- chatrecall - Search past conversations and load session summaries for contextual memory
+- summarize - Load files/directories and get an LLM summary in a single call
+- code_execution - Goose will make extension calls through code execution, saving tokens
+- todo - Enable a todo list for goose so it can keep track of what it is doing
+
+
+
+Extensions available to disable:
+- analyze
+- summon
+- developer
+- tom
+- extensionmanager
+- apps
+The gearbox extension isn't listed in search results, but the brief says it's configured. Let me try enabling it directly:
+  ────────────────────────────────────────
+  ▸ manage_extensions extensionmanager
+    action: enable
+    extension_name: gearbox
+
+Extension operation failed: Extension 'gearbox' not found. Please check the extension name and try again.No `gearbox` extension registered. Let me check resources across extensions — the gearbox MCP may expose tools/resources under a different name:
+  ────────────────────────────────────────
+  ▸ list_resources extensionmanager
+
+apps - clock, uri: (ui://apps/clock)No gearbox resources. Let me check the goose MCP configuration on disk to find the gearbox server endpoint
+  ────────────────────────────────────────
+  ▸ shell
+    command: cat ~/.config/goose/config.yaml 2>/dev/null | head -60; echo '---'; ls /Users/jbecker/gearbox/ 2>/dev/null; ls /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261210173939_sqsj/ 2>/dev/null
+
+# Gearbox goose wiring (harness-configs goose recipe + gearbox MCP extension).
+# Written by the gearbox factory (t_a763373c P3). Fresh install — this file did
+# not exist before; it IS the recipe-standard location for goose.
+GOOSE:
+  provider: "custom_enmaas"
+  model: "rits/zai-org/glm-5-3"
+
+extensions:
+  gearbox:
+    type: stdio
+    command: node
+    args: ["/Users/jbecker/gearbox/src/mcp.js"]
+    envs:
+      GEARBOX_CLIENT: "goose"
+      GEARBOX_BUDGET_DIR: "/Users/jbecker/.hermes/workforce-budget"
+      GEARBOX_LEDGER_PATH: "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl"
+    timeout: 60
+---
+ONBOARDING.md
+README.md
+ROUTER_SPEC.md
+RUNTIME_ROUTING_CONTRACT.md
+_tmp_m2_3_proposal.json
+contract
+docs
+eval
+hosts
+plugins
+scripts
+skills
+src
+team.json
+templates
+tests
+workforce-budget
+logs
+review
+wiring
+workThe gearbox MCP is a stdio server (`node /Users/jbecker/gearbox/src/mcp.js`) that's configured but not loaded into my session's tool list. I'll check the server source to learn the exact tool names and argument shapes, so I can call it faithfully
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -nE "budget_status|ledger_append|name:|tool" /Users/jbecker/gearbox/src/mcp.js | head -40; echo '---'; wc -l /Users/jbecker/gearbox/src/mcp.js
+
+11: *   CLI:     node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+13: *            node src/mcp.js tools
+17: *                   gearbox.budget_status, gearbox.verify
+18: *   Tier 1 (write): gearbox.ledger_append  — scrubbed, append-only, allowlisted
+19: *   Tier 2 (spend): gearbox.delegate — NOT OFFERED. D4 is undecided; the tool
+20: *                   does not exist here and unknown tools are refused.
+28: *     chose to call the tool); only the Hermes delegation hook may write
+73:// --- Tool definitions (tools/list) ------------------------------------------
+77:    name: 'gearbox.route',
+86:        compass_calls: { type: 'boolean', description: 'True when the task will drive live Compass MCP tool calls (floors to GLM:low)' }
+92:    name: 'gearbox.skills_list',
+103:    name: 'gearbox.skills_get',
+109:        name: { type: 'string', description: 'Exact skill name' }
+115:    name: 'gearbox.budget_status',
+120:    name: 'gearbox.verify',
+125:    name: 'gearbox.ledger_append',
+150:function toolRoute(args, ctx) {
+174:function toolSkillsList(args, ctx) {
+185:    out.push({ name: sk.name, title: sk.title || null, tags: sk.tags || [] });
+191:function toolSkillsGet(args, ctx) {
+199:      name: sk.name,
+210:function toolBudgetStatus(_args, ctx) {
+215:    checks.push({ name: 'baseline', ok: true });
+217:    checks.push({ name: 'baseline', ok: false, detail: String(e.message || e) });
+230:    checks.push({ name: 'ledger', ok: true, rows: 0, detail: 'not created yet — first ledger_append creates it (0600)' });
+238:    checks.push({ name: 'ledger', ok: ledger.ok, rows: ledgerRows, detail: ledger.ok ? undefined : JSON.stringify(ledger.errors.slice(0, 3)) });
+268:function toolVerify(_args, ctx) {
+271:  checks.push({ name: 'budget_dir', ok: true, detail: ctx.budgetDir });
+272:  checks.push({ name: 'live_catalog', ok: live.catalogOk, detail: live.catalogOk ? 'trusted (0600, not degraded)' : `untrusted: ${live.catalogError || 'unknown'} — router falls back to static matrix` });
+273:  checks.push({ name: 'live_skills', ok: live.skillsOk, detail: live.skillsOk ? 'trusted (0600)' : 'missing or bad perms (0600 required)' });
+276:    checks.push({ name: 'modes', ok: true });
+278:    checks.push({ name: 'modes', ok: false, detail: String(e.message || e) });
+284:      checks.push({ name: 'ledger_writable', ok: true, detail: ctx.ledgerPath });
+287:      checks.push({ name: 'ledger_writable', ok: true, detail: `${ctx.ledgerPath} (will be created, 0600)` });
+290:    checks.push({ name: 'ledger_writable', ok: false, detail: String(e.message || e) });
+293:  checks.push({ name: 'client_allowlist', ok: clients.ok, detail: clients.ok ? `${Object.keys(clients.clients).length} clients: ${Object.keys(clients.clients).join(', ')}` : clients.error });
+295:    checks.push({ name: 'client_identity', ok: clients.ok && Object.prototype.hasOwnProperty.call(clients.clients, ctx.client), detail: ctx.client });
+297:    checks.push({ name: 'client_identity', ok: false, detail: 'GEARBOX_CLIENT not set — set it to your client id from contract/clients.json before ledger_append' });
+300:  checks.push({ name: 'enmaas_registration', ok: registration.registered, detail: registration.registered ? `registered (${registration.source})` : `NOT registered — register at ${registration.register_url} before activating Gearbox` });
+301:  checks.push({ name: 'contract_version', ok: true, detail: CONTRACT_VERSION });
+---
+     525 /Users/jbecker/gearbox/src/mcp.jsThe server has a direct CLI mode (`node src/mcp.js <tool> --json '<args>'`). Let me check the exact `ledger_append` argument schema and CLI/env handling:
+  ────────────────────────────────────────
+  ▸ shell
+    command: sed -n 115,150p /Users/jbecker/gearbox/src/mcp.js; echo '--- CLI entry ---'; sed -n 470,525p /Users/jbecker/gearbox/src/mcp.js; echo '--- ledger tool fn ---'; grep -n "toolLedgerAppend" /Users/jbecker/gearbox/src/mcp.js
+
+    name: 'gearbox.budget_status',
+    description: 'Budget cap, thresholds, ledger-derived EnMaaS-routed month-to-date, and EnMaaS registration status (Tier 0, read-only; no secrets).',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} }
+  },
+  {
+    name: 'gearbox.verify',
+    description: 'Install health check: snapshots + 0600 guard, modes, ledger writability, client allowlist, contract version, EnMaaS registration. Run this after wiring any host (Tier 0, read-only).',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} }
+  },
+  {
+    name: 'gearbox.ledger_append',
+    description: `Append ONE scrubbed v${CONTRACT_VERSION} row to the shared ledger (Tier 1, append-only). task must be a short label (<=280 chars), never host conversation text; secret-shaped text is rejected. enforced is always false on this path (hook provenance cannot be asserted).`,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        task: { type: 'string', description: 'Short task label (scrubbed; <=280 chars)' },
+        task_class: { type: 'string', description: 'Task class' },
+        client: { type: 'string', description: 'Your client id from contract/clients.json (or set GEARBOX_CLIENT)' },
+        agent: { type: 'string', description: 'Agent/role writing the row (optional)' },
+        model: { type: 'string' }, provider: { type: 'string' }, loe: { type: 'string' },
+        cost_usd: { type: 'number', description: 'Cost if known' },
+        cost_basis: { type: 'string', enum: ['measured', 'estimated', 'unknown'], description: 'Required: measured/estimated when cost_usd given, otherwise unknown' },
+        latency_ms: { type: 'number' }, ok: { type: 'boolean' },
+        task_id: { type: 'string' },
+        enforced: { type: 'boolean', description: 'Must be false on this surface — hook provenance cannot be asserted by a model-initiated call; true is rejected (ENFORCED_REQUIRES_HOOK)' },
+        contract_version: { type: 'string', description: `Must equal ${CONTRACT_VERSION} if provided (fail-closed handshake)` }
+      },
+      required: ['task', 'task_class']
+    }
+  }
+];
+
+// --- Tool implementations ----------------------------------------------------
+
+function toolRoute(args, ctx) {
+--- CLI entry ---
+
+function cliUsage() {
+  const toolNames = TOOLS.map((t) => t.name).join('\n  ');
+  process.stderr.write(`usage: node src/mcp.js                          # stdio MCP server
+   or: node src/mcp.js tools                       # list tool names
+   or: node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+                      [--budget-dir <dir>] [--ledger <path>] [--clients-file <f>]
+
+tools:
+  ${toolNames}
+
+environment: GEARBOX_BUDGET_DIR, GEARBOX_LEDGER_PATH, GEARBOX_CLIENT,
+             GEARBOX_CLIENTS_FILE (same variables the MCP server reads)
+`);
+}
+
+function runCli(argv) {
+  if (argv.length === 0 || argv[0] === 'serve') { serve({}); return; }
+  if (argv[0] === '--help' || argv[0] === '-h' || argv[0] === 'help') { cliUsage(); return; }
+  if (argv[0] === 'tools') {
+    process.stdout.write(JSON.stringify({ tools: TOOLS.map((t) => ({ name: t.name, description: t.description.split('.')[0] })) }, null, 2) + '\n');
+    return;
+  }
+  const name = argv[0];
+  let args = {};
+  const options = {};
+  for (let i = 1; i < argv.length; i += 2) {
+    const flag = argv[i];
+    const val = argv[i + 1];
+    if (val === undefined) { process.stderr.write(`missing value for ${flag}\n`); process.exitCode = 2; return; }
+    if (flag === '--json') args = JSON.parse(val);
+    else if (flag === '--client') options.client = val;
+    else if (flag === '--budget-dir') options.budgetDir = val;
+    else if (flag === '--ledger') options.ledgerPath = val;
+    else if (flag === '--clients-file') options.clientsFile = val;
+    else { process.stderr.write(`unknown flag ${flag}\n`); process.exitCode = 2; return; }
+  }
+  if (!TOOL_HANDLERS[name]) {
+    process.stderr.write(`unknown tool ${JSON.stringify(name)} — run: node src/mcp.js tools\n`);
+    process.exitCode = 2;
+    return;
+  }
+  const result = callTool(name, args, ctxFromOptions(options));
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+  if (result && result.ok === false) process.exitCode = 1;
+}
+
+module.exports = {
+  TOOLS, TOOL_HANDLERS, callTool, handleMessage, serve,
+  toolRoute, toolSkillsList, toolSkillsGet, toolBudgetStatus, toolVerify, toolLedgerAppend,
+  ctxFromOptions, SUPPORTED_PROTOCOL_VERSION, SERVER_NAME, SERVER_VERSION
+};
+
+if (require.main === module) {
+  runCli(process.argv.slice(2));
+}
+--- ledger tool fn ---
+313:function toolLedgerAppend(args, ctx) {
+380:  'gearbox.ledger_append': toolLedgerAppend
+519:  toolRoute, toolSkillsList, toolSkillsGet, toolBudgetStatus, toolVerify, toolLedgerAppend,The CLI entry reads the same env vars as the configured server. Now the mandatory actions — `gearbox.budget_status` first (read-only), matching the harness configuration:
+  ────────────────────────────────────────
+  ▸ shell
+    command: GEARBOX_CLIENT=goose GEARBOX_BUDGET_DIR=/Users/jbecker/.hermes/workforce-budget GEARBOX_LEDGER_PATH=/Users/jbecker/.hermes/workforce-budget/ledger.jsonl node /Users/jbecker/gearbox/src/mcp.js gearbox.budget_status
+
+{
+  "ok": true,
+  "contract_version": "gearbox/0.1",
+  "checks": [
+    {
+      "name": "baseline",
+      "ok": true
+    },
+    {
+      "name": "ledger",
+      "ok": true,
+      "rows": 317
+    }
+  ],
+  "budget": {
+    "total_monthly_limit_usd": "300.00",
+    "workforce_monthly_limit_usd": "300.00",
+    "total_spent_usd": "0.00",
+    "verification": "user_reported",
+    "thresholds_pct": [
+      80,
+      90,
+      95
+    ],
+    "threshold_amounts_usd": [
+      240,
+      270,
+      285
+    ],
+    "classification": {
+      "level": "normal",
+      "remaining_total_usd": "450.00"
+    }
+  },
+  "meter_scope_note": "The Gearbox meter sees EnMaaS-routed spend only. Host-side spend (a host running its own plan/subscription models) is invisible to it. Unknown != zero.",
+  "ledger_enmaas_routed_mtd_usd": 1.013589,
+  "ledger_mtd_basis": "sum of cost_usd on ledger rows this month (EnMaaS-routed tasks only; not provider billing)",
+  "enmaas_registration": {
+    "registered": true,
+    "source": "keychain",
+    "platform": "macos",
+    "register_url": "https://harness-configs-b6ab21.pages.redhat.com/",
+    "note": "macOS keychain item \"enmaas-api-key\" present (value never read by Gearbox tooling)."
+  }
+}Budget status healthy (normal level, EnMaaS-routed MTD $1.01 of $300). Now the required `gearbox.ledger_append` with the mandated payload:
+  ────────────────────────────────────────
+  ▸ shell
+    command: GEARBOX_CLIENT=goose GEARBOX_BUDGET_DIR=/Users/jbecker/.hermes/workforce-budget GEARBOX_LEDGER_PATH=/Users/jbecker/.hermes/workforce-budget/ledger.jsonl node /Users/jbecker/gearbox/src/mcp.js gearbox.ledger_append --json '{"task":"goose factory trace: revise (iter 2)","task_class":"compass_lookup","task_id":"gbt_goose_20261210173939_sqsj_revise_model_2","cost_basis":"unknown"}'
+
+{
+  "ok": true,
+  "ts": "2026-12-10T17:47:03.806Z",
+  "task_id": "gbt_goose_20261210173939_sqsj_revise_model_2",
+  "client": "goose",
+  "enforced": false,
+  "ledger_path": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl",
+  "contract_version": "gearbox/0.1"
+}Revision complete (iter 2) — `ledger_stats.js` now returns the full 3-key shape `{rows_total, cost_total_usd, rows_unknown_cost}` (JSDoc updated), with null/missing/non-numeric costs counted as unknown (invariant `rows_unknown_cost + numeric = rows_total` holds), and tests rewritten to assert all three keys across empty/all-numeric/mixed (null + missing + string-cost) fixtures.
+All gates green: `node --test tests/` passes 4/4 (root cause of [R4-run] was Node v26 refusing dir args — fixed via a `tests/index.js` module shim), mixed-fixture gate yields `{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3}`; budget_status called (ok, normal) and ledger row `gbt_goose_20261210173939_sqsj_revise_model_2` appended (ok).
+
+--- stderr ---
+
