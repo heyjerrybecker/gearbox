@@ -5,7 +5,7 @@
 
 **🌐 Live experience:** **[heyjerrybecker.github.io/gearbox](https://heyjerrybecker.github.io/gearbox/)** — router × workforce, living org chart, $300 default.
 
-**You → Muse Spark (Scotty) → GLM C-Suite → GLM/Luna subs — with harness-level routing.**
+**You → Muse Spark → GLM C-Suite → GLM/Luna subs — with harness-level routing.**
 
 Gearbox is the Harness²-powered router that keeps defaults cheap (Muse Spark / GLM-5-3) and *dials up* to frontier (6.1 Sol / Opus 5.5 via EnMaaS + Anthropic) only when task complexity + budget headroom warrant it ($300 default via `install.sh` — alerts 80/90/95% at $240/$270/$285; `--budget 450` → $360/$405/$427.5). Every delegation logs model, provider, LoE, reason + cost to `~/.gaia/mlflow` (`hermes-budget-trends`) for continuous learning.
 
