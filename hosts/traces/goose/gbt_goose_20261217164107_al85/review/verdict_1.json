@@ -1,0 +1,24 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:26-29 — return { rows_total: list.length, cost_total_usd: Number(total.toFixed(6)) } — the returned object omits rows_unknown_cost entirely (docstring at line 6 even claims 'Returns exactly { rows_total, cost_total_usd }')"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:20-24 — only branch is 'if (typeof cost === number && Number.isFinite(cost)) { total += cost; }' — null, missing, and non-numeric cost_usd rows are skipped with no counter, and the identifier rows_unknown_cost appears nowhere in the file, so rows_unknown_cost + numeric rows = rows_total cannot hold"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

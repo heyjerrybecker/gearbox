@@ -1,4 +1,4 @@
-# Draft reply — Kendall's PR #2 maintainer-guidance question (DRAFT — Jerry posts; no auto-send)
+# FINAL draft — Kendall's PR #2 maintainer-guidance reply (wording final, t_4585783d; Jerry posts; no auto-send)
 
 **Where:** github.com/heyjerrybecker/gearbox PR #2 (starryeyez024:fix/onboarding-completion-status)
 **His question:** "Which supported runtime and launch procedure enables that workflow today?
@@ -42,6 +42,16 @@ Honest details worth knowing before you try it:
 - Per-harness cards with exactly what is proven vs not: `hosts/<harness>.md`.
   Canonical Claude Code trace: `hosts/traces/claude-code/gbt_claude-code_20261210171829_rt2l/`
   (verdict PASS, 18 ledger rows, ~$0.022).
+- **Staged vs provisioned, said plainly (your PR's core distinction, kept):**
+  `./scripts/install.sh` behaves differently by host. On a **Hermes** host it
+  *provisions* — real `hermes profile` objects (existing ones reused, never
+  overwritten), so the fleet is running software from minute one. On any other
+  host it *stages* a fleet pack — soul files + wiring notes at
+  `~/.gearbox/fleet/<harness>/`, never edited into your host's config behind
+  your back. Staged ≠ verified: a card flips to VERIFIED only after that
+  harness's own trace runs there, and `hosts/README.md#quickstart` is the
+  copy-paste path from `git clone` to that first trace (~$0.02 estimated per
+  run; goose honestly `unknown`, unknown ≠ zero).
 
 Your staged-fleet honesty fix is the foundation this builds on — the factory never flips
 a card to VERIFIED until that harness's own install→verify→ledger loop has actually run.

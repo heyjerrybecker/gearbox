@@ -1,0 +1,20 @@
+# cmd: /opt/homebrew/Cellar/node/26.0.0/bin/node --test tests/ledger_stats.test.js
+# cwd: /Users/jbecker/gearbox/hosts/traces/pi/gbt_pi_20261217163441_2lso/work
+# exit: 0
+# duration_ms: 219
+
+--- stdout ---
+✔ empty rows (1.286125ms)
+✔ rows with numeric costs (0.068334ms)
+✔ mixed numeric and missing/null cost_usd (0.061584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.893333
+
+--- stderr ---
+

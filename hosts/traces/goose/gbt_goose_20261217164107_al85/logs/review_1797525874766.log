@@ -1,0 +1,852 @@
+# cmd: goose run -t You are a Gearbox INDEPENDENT QA REVIEWER (trace gbt_goose_20261217164107_al85, review iteration 2).
+Fresh eyes: you have not seen the worker session. Judge ONLY what is on disk. Execute NOTHING — this is a static review;
+a machine gate separately runs the tests.
+
+Files to read: /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/src/ledger_stats.js and /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/tests/ledger_stats.test.js (read-only).
+
+ACCEPTANCE CHECKLIST — judge against THIS list, not against any worker summary:
+  R1. Exports exactly one function: summarizeLedger(rows) in work/src/ledger_stats.js. No other exports.
+  R2. Return shape is exactly { rows_total, cost_total_usd, rows_unknown_cost }.
+  R3. rows_total = number of rows; cost_total_usd = sum of numeric cost_usd values only, rounded to 6 decimals.
+  R4. work/tests/ledger_stats.test.js uses node:test and covers: empty input, all-numeric costs, and mixed numeric + non-numeric cost rows. Tests pass under node --test.
+  R5. Unknown ≠ zero: rows whose cost_usd is null, missing, or non-numeric are COUNTED in rows_unknown_cost and never silently summed as zero. rows_unknown_cost + rows_with_numeric_cost = rows_total.
+
+Write your verdict (the ONLY file you may write) to review/verdict_2.json — a single JSON object:
+{"verdict":"PASS|REVISE","findings":[{"id":"F1","requirement":"R2","severity":"major|minor","evidence":"file:line — short quote"}],"checks":{"R1":true,"R2":true,"R3":true,"R4":true,"R5":false}}
+
+Rules: verdict REVISE if any major finding or any check is false; PASS only when every check is true and no major finding.
+If work/src/ledger_stats.js does not exist yet, verdict REVISE with finding requirement "R1" severity "major".
+
+THEN call the MCP tool `gearbox.ledger_append` with
+{"task":"goose factory trace: review (iter 2)","task_class":"sec_check","task_id":"gbt_goose_20261217164107_al85_review_model_2","cost_basis":"unknown"}.
+
+Reply with your verdict JSON (same object) and nothing else.
+
+GEARBOX TOOL ACCESS: this harness has a gearbox MCP extension configured (server id "gearbox").
+When a brief says "call the gearbox MCP tool X", use the matching tool in your tool list
+(names appear like gearbox_route / gearbox_ledger_append / gearbox_budget_status — dots may render as underscores).
+# cwd: /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85
+# exit: 0
+# duration_ms: 68243
+
+--- stdout ---
+
+    __( O)>  ● new session · custom_enmaas rits/zai-org/glm-5-3
+   \____)    20261217_4 · /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85
+     L L     goose is ready
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: ls -la /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/src/ledger_stats.js /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/tests/ledger_stats.test.js 2>&1; echo "---SRC---"; cat -n /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/src/ledger_stats.js 2>&1; echo "---TEST---"; cat -n /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/tests/ledger_stats.test.js 2>&1
+
+
+  ────────────────────────────────────────
+  ▸ search_available_extensions extensionmanager
+
+Extensions available to enable:
+- code_execution - Goose will make extension calls through code execution, saving tokens
+- todo - Enable a todo list for goose so it can keep track of what it is doing
+- chatrecall - Search past conversations and load session summaries for contextual memory
+- summarize - Load files/directories and get an LLM summary in a single call
+
+
+
+Extensions available to disable:
+- tom
+- apps
+- extensionmanager
+- developer
+- analyze
+- summon
+-rw-r--r--@ 1 jbecker  staff  1166 Dec 17 11:43 /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/src/ledger_stats.js
+-rw-r--r--@ 1 jbecker  staff  1541 Dec 17 11:43 /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work/tests/ledger_stats.test.js
+---SRC---
+     1	'use strict';
+     2	
+     3	/**
+     4	 * Summarize an array of ledger rows.
+     5	 *
+     6	 * Returns exactly { rows_total, cost_total_usd, rows_unknown_cost }:
+     7	 * - rows_total: number of rows in the input array.
+     8	 * - cost_total_usd: sum of numeric cost_usd fields only,
+     9	 *   rounded to 6 decimals.
+    10	 * - rows_unknown_cost: rows whose cost_usd is null, missing, or
+    11	 *   non-numeric. Unknown costs are never silently summed as zero:
+    12	 *   rows_unknown_cost + rows-with-numeric-cost = rows_total.
+    13	 *
+    14	 * @param {Array<Object>} rows - ledger row objects.
+    15	 * @returns {{rows_total: number, cost_total_usd: number, rows_unknown_cost: number}}
+    16	 */
+    17	function summarizeLedger(rows) {
+    18	  const list = Array.isArray(rows) ? rows : [];
+    19	
+    20	  let total = 0;
+    21	  let unknown = 0;
+    22	  for (const row of list) {
+    23	    const cost = row ? row.cost_usd : undefined;
+    24	    if (typeof cost === 'number' && Number.isFinite(cost)) {
+    25	      total += cost;
+    26	    } else {
+    27	      // Unknown != zero: count it rather than silently summing it as 0.
+    28	      unknown += 1;
+    29	    }
+    30	  }
+    31	
+    32	  return {
+    33	    rows_total: list.length,
+    34	    cost_total_usd: Number(total.toFixed(6)),
+    35	    rows_unknown_cost: unknown,
+    36	  };
+    37	}
+    38	
+    39	module.exports = { summarizeLedger };
+---TEST---
+     1	'use strict';
+     2	
+     3	const { test } = require('node:test');
+     4	const assert = require('node:assert/strict');
+     5	
+     6	const { summarizeLedger } = require('../src/ledger_stats');
+     7	
+     8	test('empty rows: returns zeros', () => {
+     9	  assert.deepEqual(summarizeLedger([]), {
+    10	    rows_total: 0,
+    11	    cost_total_usd: 0,
+    12	    rows_unknown_cost: 0,
+    13	  });
+    14	});
+    15	
+    16	test('all-numeric costs: sums all and reports zero unknown', () => {
+    17	  const rows = [
+    18	    { cost_usd: 10.5 },
+    19	    { cost_usd: 0.25 },
+    20	    { cost_usd: 4 },
+    21	  ];
+    22	  assert.deepEqual(summarizeLedger(rows), {
+    23	    rows_total: 3,
+    24	    cost_total_usd: 14.75,
+    25	    rows_unknown_cost: 0,
+    26	  });
+    27	});
+    28	
+    29	test('mixed rows: unknown costs counted, never summed as zero', () => {
+    30	  const rows = [
+    31	    { cost_usd: 0.5 },
+    32	    { cost_usd: null },
+    33	    { cost_usd: 'n/a' },
+    34	    {},
+    35	    { cost_usd: 0.25 },
+    36	  ];
+    37	  assert.deepEqual(summarizeLedger(rows), {
+    38	    rows_total: 5,
+    39	    cost_total_usd: 0.75,
+    40	    rows_unknown_cost: 3,
+    41	  });
+    42	});
+    43	
+    44	test('non-numeric cost_usd counts as unknown (invariant holds)', () => {
+    45	  const rows = [
+    46	    { cost_usd: 1 },
+    47	    { cost_usd: 'free' },
+    48	    { cost_usd: NaN },
+    49	    { cost_usd: Infinity },
+    50	    { cost_usd: null },
+    51	    {},
+    52	  ];
+    53	  const summary = summarizeLedger(rows);
+    54	  assert.deepEqual(summary, {
+    55	    rows_total: 6,
+    56	    cost_total_usd: 1,
+    57	    rows_unknown_cost: 5,
+    58	  });
+    59	  assert.equal(summary.rows_unknown_cost + 1, summary.rows_total);
+    60	});
+    61	
+    62	test('sum is rounded to 6 decimals', () => {
+    63	  const rows = [{ cost_usd: 0.1 }, { cost_usd: 0.2 }];
+    64	  assert.equal(summarizeLedger(rows).cost_total_usd, 0.3);
+    65	});Both files read. Static review against the checklist:
+
+- **R1**: `module.exports = { summarizeLedger };` (src line 39) — exactly one export, the `summarizeLedger` function. ✓
+- **R2**: Return object (src lines 32–36) has exactly `rows_total`, `cost_total_usd`, `rows_unknown_cost`. ✓
+- **R3**: `rows_total: list.length`; sum accumulates only finite numeric `cost_usd` (line 24–25), rounded via `Number(total.toFixed(6))` (line 34). ✓
+- **R4**: test file uses `require('node:test')` (line 3); covers empty input (line 8), all-numeric (line 16), mixed numeric/non-numeric (lines 29, 44), plus a 6-decimal rounding test (line 62). Expected values are arithmetically consistent with the implementation (e.g., 0.1+0.2 → `toFixed(6)` → 0.3). ✓
+- **R5**: `else` branch increments `unknown` (lines 26–29); null/missing/non-numeric costs are never added to `total`, and the loop partitions every row, so `rows_unknown_cost + numeric = rows_total` holds by construction. ✓
+
+Now writing the verdict file and locating the gearbox tooling:
+  ────────────────────────────────────────
+  ▸ write
+    path review/verdict_2.json
+    content: {"verdict":"PASS","findings":[],"checks":{"R1":true,"R2":true,"R3":true,"R4":true,"R5":true}}
+
+
+  ────────────────────────────────────────
+  ▸ list_resources extensionmanager
+
+Created review/verdict_2.json (1 lines)apps - clock, uri: (ui://apps/clock)Verdict file written. Now let me try to access the gearbox extension:
+  ────────────────────────────────────────
+  ▸ manage_extensions extensionmanager
+    action: enable
+    extension_name: gearbox
+
+Extension operation failed: Extension 'gearbox' not found. Please check the extension name and try again.
+  ────────────────────────────────────────
+  ▸ shell
+    command: which gearbox 2>/dev/null; ls /Users/jbecker/gearbox 2>/dev/null; ls /Users/jbecker/gearbox/bin 2>/dev/null; ls /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85 2>/dev/null; echo "---"; cat /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/*.json 2>/dev/null | head -50
+
+EXPORT_CHECKLIST.md
+ONBOARDING.md
+README.md
+ROUTER_SPEC.md
+RUNTIME_ROUTING_CONTRACT.md
+_tmp_m2_3_proposal.json
+contract
+docs
+eval
+hosts
+plugins
+scripts
+skills
+src
+team.json
+templates
+tests
+workforce-budget
+logs
+review
+wiring
+work
+---
+  ────────────────────────────────────────
+  ▸ shell
+    command: ls /Users/jbecker/gearbox/scripts /Users/jbecker/gearbox/src 2>/dev/null; echo "---"; grep -rl "ledger_append" /Users/jbecker/gearbox/scripts /Users/jbecker/gearbox/src 2>/dev/null | head -20
+
+/Users/jbecker/gearbox/scripts:
+__pycache__
+apply_model_change.py
+budget_poller_cron.sh
+catalog_refresh.py
+compass_skills_snapshot.py
+draft_approval_card.py
+enmaas_poller.sh
+install.sh
+learner.py
+secret_scan.js
+standup-team.sh
+store_air_token.sh
+test_apply_model_change.py
+test_catalog_refresh.py
+test_compass_skills_snapshot.py
+test_draft_approval_card.py
+test_value_engine.py
+value_engine.py
+
+/Users/jbecker/gearbox/src:
+activation_map.js
+adapters
+bot_factory.js
+context_engine.js
+contract.js
+delegation_hook.js
+factory.js
+factory_job.js
+gaia_pattern_service.js
+harness_detect.js
+hooks
+mcp.js
+onboarding.js
+proc_run.js
+reference_table.js
+registration.js
+router.js
+spawner.js
+---
+/Users/jbecker/gearbox/scripts/__pycache__/test_apply_model_change.cpython-313-pytest-9.0.3.pyc
+/Users/jbecker/gearbox/scripts/__pycache__/test_apply_model_change.cpython-314.pyc
+/Users/jbecker/gearbox/scripts/__pycache__/test_apply_model_change.cpython-313.pyc
+/Users/jbecker/gearbox/scripts/test_apply_model_change.py
+/Users/jbecker/gearbox/src/factory_job.js
+/Users/jbecker/gearbox/src/adapters/chatgpt-desktop.js
+/Users/jbecker/gearbox/src/adapters/opencode.js
+/Users/jbecker/gearbox/src/adapters/pi.js
+/Users/jbecker/gearbox/src/adapters/goose.js
+/Users/jbecker/gearbox/src/adapters/codex.js
+/Users/jbecker/gearbox/src/adapters/claude-code.js
+/Users/jbecker/gearbox/src/mcp.js
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -n "ledger_append" /Users/jbecker/gearbox/src/mcp.js | head; echo "---"; grep -rn "ledger_append\|ledgerAppend" /Users/jbecker/gearbox/src/*.js | grep -v mcp.js | head -20
+
+18: *   Tier 1 (write): gearbox.ledger_append  — scrubbed, append-only, allowlisted
+125:    name: 'gearbox.ledger_append',
+230:    checks.push({ name: 'ledger', ok: true, rows: 0, detail: 'not created yet — first ledger_append creates it (0600)' });
+297:    checks.push({ name: 'client_identity', ok: false, detail: 'GEARBOX_CLIENT not set — set it to your client id from contract/clients.json before ledger_append' });
+317:  const toolDef = TOOLS.find((t) => t.name === 'gearbox.ledger_append');
+321:      return { ok: false, code: 'UNKNOWN_FIELD', detail: `argument "${k}" is not part of the ledger_append contract (mirror/canonical self-assertions are rejected)` };
+380:  'gearbox.ledger_append': toolLedgerAppend
+---
+/Users/jbecker/gearbox/src/factory_job.js:68:    `- call the MCP tool \`gearbox.ledger_append\` with {"task":${JSON.stringify(stepLabel)},"task_class":"compass_lookup","task_id":${JSON.stringify(ledgerStepTaskId)},"cost_basis":"unknown"} — the task label must stay short.`,
+/Users/jbecker/gearbox/src/factory_job.js:96:    `- call \`gearbox.ledger_append\` with {"task":${JSON.stringify(stepLabel)},"task_class":"compass_lookup","task_id":${JSON.stringify(ledgerStepTaskId)},"cost_basis":"unknown"}.`,
+/Users/jbecker/gearbox/src/factory_job.js:121:    'THEN call the MCP tool `gearbox.ledger_append` with',
+  ────────────────────────────────────────
+  ▸ shell
+    command: sed -n 1,130p /Users/jbecker/gearbox/src/mcp.js
+
+'use strict';
+/**
+ * Gearbox MCP core + CLI (cross-platform P0/P1 substrate, kirk-v2 §3).
+ *
+ * One core, one contract, thin per-host config. This single file is the whole
+ * shared interface: a stdio MCP server (JSON-RPC 2.0, newline-delimited) that
+ * any MCP-capable host can spawn, AND a one-shot CLI that any harness —
+ * including one with only shell access — can call. No per-host code.
+ *
+ *   Server:  node src/mcp.js                      (speaks MCP on stdio)
+ *   CLI:     node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+ *            node src/mcp.js verify
+ *            node src/mcp.js tools
+ *
+ * Tool tiers (Worf-reviewed, kirk-v2 §3):
+ *   Tier 0 (read):  gearbox.route, gearbox.skills_list, gearbox.skills_get,
+ *                   gearbox.budget_status, gearbox.verify
+ *   Tier 1 (write): gearbox.ledger_append  — scrubbed, append-only, allowlisted
+ *   Tier 2 (spend): gearbox.delegate — NOT OFFERED. D4 is undecided; the tool
+ *                   does not exist here and unknown tools are refused.
+ *
+ * Honest limits (kirk-v2 §4, mirrored in hosts/README.md):
+ *   - route is ADVISORY off-Hermes: Gearbox cannot switch the model a host is
+ *     already running as its own session.
+ *   - The $300-family meter sees EnMaaS-routed spend only; host-side spend is
+ *     invisible to it. Unknown != zero.
+ *   - ledger rows written through this surface carry enforced:false (the model
+ *     chose to call the tool); only the Hermes delegation hook may write
+ *     enforced:true.
+ *
+ * Security: no secrets are read, returned, or logged. Registration checks
+ * report presence only. Snapshots are read in place under the 0600 guard —
+ * never copied into host config dirs. Zero npm dependencies.
+ */
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const readline = require('readline');
+
+const { routeTask, loadLive } = require('./router.js');
+const {
+  CONTRACT_VERSION, LEDGER_SCHEMA_VERSION, loadClients, validateRow
+} = require('./contract.js');
+const { checkRegistration } = require('./registration.js');
+
+const SERVER_NAME = 'gearbox';
+const SERVER_VERSION = '1.0.0';
+// MCP protocol versions we can speak. On initialize we echo the client's
+// version when we know it, otherwise we answer with the newest we support
+// (MCP spec: server responds with a version it supports — never a guess).
+const SUPPORTED_PROTOCOL_VERSION = '2025-06-18';
+const KNOWN_PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-06-18']);
+
+const DEFAULT_BUDGET_DIR = path.join(os.homedir(), '.hermes', 'workforce-budget');
+const DEFAULT_LEDGER = path.join(os.homedir(), '.hermes', 'workforce-budget', 'ledger.jsonl');
+
+const ADVISORY_NOTE = 'ADVISORY off-Hermes: Gearbox recommends model+LoE but cannot switch the model your host is already running as its session. Host-side spend is invisible to the Gearbox meter.';
+
+function expandTilde(p) {
+  if (p && p.startsWith('~/')) return path.join(os.homedir(), p.slice(2));
+  return p;
+}
+
+function ctxFromOptions(options = {}) {
+  return {
+    budgetDir: expandTilde(options.budgetDir || process.env.GEARBOX_BUDGET_DIR || DEFAULT_BUDGET_DIR),
+    ledgerPath: expandTilde(options.ledgerPath || process.env.GEARBOX_LEDGER_PATH || DEFAULT_LEDGER),
+    clientsFile: options.clientsFile || process.env.GEARBOX_CLIENTS_FILE || undefined,
+    client: options.client || process.env.GEARBOX_CLIENT || undefined
+  };
+}
+
+// --- Tool definitions (tools/list) ------------------------------------------
+
+const TOOLS = [
+  {
+    name: 'gearbox.route',
+    description: `Pick model + LoE + Compass skills for a task class from the live catalog snapshot (Tier 0, read-only). ${ADVISORY_NOTE}`,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        task_class: { type: 'string', enum: ['pm_triage', 'ops_summary', 'sec_check', 'compass_lookup'], description: 'Task class' },
+        complexity: { type: 'integer', minimum: 1, maximum: 5, description: 'Complexity 1-5 (>=4 escalates when headroom >10%)' },
+        headroom_pct: { type: 'number', description: 'Budget headroom percent (default 100)' },
+        compass_calls: { type: 'boolean', description: 'True when the task will drive live Compass MCP tool calls (floors to GLM:low)' }
+      },
+      required: ['task_class']
+    }
+  },
+  {
+    name: 'gearbox.skills_list',
+    description: 'List Compass skills from the live snapshot (Tier 0, read-only, read in place under the 0600 guard).',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        query: { type: 'string', description: 'Substring filter on name/title/tags (optional)' }
+      }
+    }
+  },
+  {
+    name: 'gearbox.skills_get',
+    description: 'Get one Compass skill entry (name, title, path, tags, excerpt) from the live snapshot (Tier 0, read-only).',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        name: { type: 'string', description: 'Exact skill name' }
+      },
+      required: ['name']
+    }
+  },
+  {
+    name: 'gearbox.budget_status',
+    description: 'Budget cap, thresholds, ledger-derived EnMaaS-routed month-to-date, and EnMaaS registration status (Tier 0, read-only; no secrets).',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} }
+  },
+  {
+    name: 'gearbox.verify',
+    description: 'Install health check: snapshots + 0600 guard, modes, ledger writability, client allowlist, contract version, EnMaaS registration. Run this after wiring any host (Tier 0, read-only).',
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} }
+  },
+  {
+    name: 'gearbox.ledger_append',
+    description: `Append ONE scrubbed v${CONTRACT_VERSION} row to the shared ledger (Tier 1, append-only). task must be a short label (<=280 chars), never host conversation text; secret-shaped text is rejected. enforced is always false on this path (hook provenance cannot be asserted).`,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+  ────────────────────────────────────────
+  ▸ shell
+    command: sed -n 130,240p /Users/jbecker/gearbox/src/mcp.js
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: cat /Users/jbecker/gearbox/contract/clients.json 2>/dev/null; echo "---"; ls /Users/jbecker/gearbox/contract 2>/dev/null
+
+      properties: {
+        task: { type: 'string', description: 'Short task label (scrubbed; <=280 chars)' },
+        task_class: { type: 'string', description: 'Task class' },
+        client: { type: 'string', description: 'Your client id from contract/clients.json (or set GEARBOX_CLIENT)' },
+        agent: { type: 'string', description: 'Agent/role writing the row (optional)' },
+        model: { type: 'string' }, provider: { type: 'string' }, loe: { type: 'string' },
+        cost_usd: { type: 'number', description: 'Cost if known' },
+        cost_basis: { type: 'string', enum: ['measured', 'estimated', 'unknown'], description: 'Required: measured/estimated when cost_usd given, otherwise unknown' },
+        latency_ms: { type: 'number' }, ok: { type: 'boolean' },
+        task_id: { type: 'string' },
+        enforced: { type: 'boolean', description: 'Must be false on this surface — hook provenance cannot be asserted by a model-initiated call; true is rejected (ENFORCED_REQUIRES_HOOK)' },
+        contract_version: { type: 'string', description: `Must equal ${CONTRACT_VERSION} if provided (fail-closed handshake)` }
+      },
+      required: ['task', 'task_class']
+    }
+  }
+];
+
+// --- Tool implementations ----------------------------------------------------
+
+function toolRoute(args, ctx) {
+  const decision = routeTask(
+    args.task_class,
+    typeof args.complexity === 'number' ? args.complexity : 1,
+    typeof args.headroom_pct === 'number' ? args.headroom_pct : 100,
+    { budgetDir: ctx.budgetDir, compassCalls: args.compass_calls === true }
+  );
+  return {
+    ok: true,
+    advisory: true,
+    advisory_note: ADVISORY_NOTE,
+    contract_version: CONTRACT_VERSION,
+    decision
+  };
+}
+
+function loadSkills(ctx) {
+  const live = loadLive(ctx.budgetDir);
+  if (!live.skillsOk) {
+    return { ok: false, code: 'SKILLS_UNTRUSTED', detail: `live-skills.json unusable (${live.skills ? 'parse' : 'missing or bad perms (0600 required)'}) — read in place only, never copied` };
+  }
+  return { ok: true, skills: live.skills.skills || [], generated_at: live.skills.generated_at };
+}
+
+function toolSkillsList(args, ctx) {
+  const s = loadSkills(ctx);
+  if (!s.ok) return s;
+  const q = typeof args.query === 'string' ? args.query.toLowerCase() : null;
+  const out = [];
+  for (const sk of s.skills) {
+    if (!sk || !sk.name) continue;
+    if (q) {
+      const hay = `${sk.name} ${sk.title || ''} ${(sk.tags || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    out.push({ name: sk.name, title: sk.title || null, tags: sk.tags || [] });
+    if (out.length >= 100) break; // bounded response
+  }
+  return { ok: true, count: out.length, generated_at: s.generated_at, skills: out };
+}
+
+function toolSkillsGet(args, ctx) {
+  const s = loadSkills(ctx);
+  if (!s.ok) return s;
+  const sk = s.skills.find((x) => x && x.name === args.name);
+  if (!sk) return { ok: false, code: 'SKILL_NOT_FOUND', detail: `no skill named ${JSON.stringify(args.name)} in the live snapshot` };
+  return {
+    ok: true,
+    skill: {
+      name: sk.name,
+      title: sk.title || null,
+      path: sk.path || null,
+      kind: sk.kind || null,
+      tags: sk.tags || [],
+      text_excerpt: typeof sk.text_excerpt === 'string' ? sk.text_excerpt.slice(0, 500) : null
+    },
+    note: 'Read in place. Copying this snapshot into a host config dir breaks the 0600 guard and forks the library (R5).'
+  };
+}
+
+function toolBudgetStatus(_args, ctx) {
+  const checks = [];
+  let baseline = null;
+  try {
+    baseline = JSON.parse(fs.readFileSync(path.join(ctx.budgetDir, 'baseline.json'), 'utf8'));
+    checks.push({ name: 'baseline', ok: true });
+  } catch (e) {
+    checks.push({ name: 'baseline', ok: false, detail: String(e.message || e) });
+  }
+
+  // Ledger-derived EnMaaS-routed month-to-date (this is NOT provider billing).
+  // Uses the streaming row reader — the live ledger contains at least one
+  // pretty-printed multi-line entry that a naive line parser trips over.
+  let ledgerMtd = 0;
+  let ledgerRows = 0;
+  const month = new Date().toISOString().slice(0, 7);
+  const { readLedgerRows } = require('./contract.js');
+  const ledger = readLedgerRows(ctx.ledgerPath);
+  if (!ledger.ok && ledger.errors.length && /unreadable/.test(ledger.errors[0].problem || '')) {
+    // Fresh install: no ledger yet is a normal state, not an error.
+    checks.push({ name: 'ledger', ok: true, rows: 0, detail: 'not created yet — first ledger_append creates it (0600)' });
+  } else {
+    ledgerRows = ledger.rows.length;
+    for (const r of ledger.rows) {
+      if (typeof r.ts === 'string' && r.ts.startsWith(month) && typeof r.cost_usd === 'number') {
+        ledgerMtd += r.cost_usd;
+      }
+    }
+    checks.push({ name: 'ledger', ok: ledger.ok, rows: ledgerRows, detail: ledger.ok ? undefined : JSON.stringify(ledger.errors.slice(0, 3)) });
+  }
+{
+  "comment": "Gearbox cross-platform client allowlist (Contract v0.1). A ledger row may only name a client listed here. 'verified' records what we have actually verified about the client's EnMaaS/harness surface — it is honesty metadata, not a write gate. Extend only via a deliberate decision (see docs/gearbox-cross-platform-plan.kirk-v2.md Addendum D).",
+  "contract_version": "gearbox/0.1",
+  "clients": {
+    "hermes": {
+      "display": "Hermes Agent",
+      "verified": "native host — router/ledger/skills run in-process since M3.1",
+      "write_tier": 1
+    },
+    "claude-code": {
+      "display": "Claude Code (CLI/Desktop)",
+      "verified": "FULL FACTORY TRACE PASS + user-scope MCP install live [V 2026-12-10] — hosts/traces/claude-code/gbt_claude-code_20261210171829_rt2l (worker+review sessions ran headless in-host; PostToolUse hook rows honored; headless MCP permissions need underscore-mangled tool names)",
+      "write_tier": 1
+    },
+    "codex": {
+      "display": "Codex CLI",
+      "verified": "FULL FACTORY TRACE PASS + user-scope MCP install [V 2026-12-10] — hosts/traces/codex/gbt_codex_20261210173543_waqd. exec-mode MCP calls are refused unless sandbox=danger-full-access (probe matrix on file); workers use the gearbox CLI inside the workspace-write sandbox via --add-dir. Also wires ChatGPT-desktop Codex mode (shared config.toml)",
+      "write_tier": 1
+    },
+    "chatgpt-desktop": {
+      "display": "ChatGPT desktop (macOS)",
+      "verified": "config-wired via shared ~/.codex/config.toml [V 2026-12-10]; GUI leg is a human checklist (hosts/chatgpt-desktop.md) — the app itself has NOT run a trace and Chat mode is unproven; DRAFT stays DRAFT",
+      "write_tier": 1
+    },
+    "pi": {
+      "display": "Pi coding agent",
+      "verified": "FULL FACTORY TRACE PASS [V 2026-12-10] — hosts/traces/pi/gbt_pi_20261210173334_r4fi. earendil-works/pi 1.9.0 via npm; EnMaaS key via auth.json \"!printenv ENMAAS_API_KEY\" (keychain-sourced, never on disk); gearbox access is the CLI one-shot surface (pi has no native MCP)",
+      "write_tier": 1
+    },
+    "opencode": {
+      "display": "OpenCode",
+      "verified": "FULL FACTORY TRACE PASS [V 2026-12-10] — hosts/traces/opencode/gbt_opencode_20261210172812_1ycj. OpenCode v2.5.1; native gearbox MCP under OPENCODE_CONFIG_DIR clean room + --standalone; model-written rows through its own MCP wiring",
+      "write_tier": 1
+    },
+    "goose": {
+      "display": "Goose",
+      "verified": "FULL FACTORY TRACE PASS [V 2026-12-10] — hosts/traces/goose/gbt_goose_20261210173939_sqsj. block-goose-cli 1.62 (the block/goose tap is gone); custom_enmaas provider in the CURRENT schema (engine + full base_url with /chat/completions — the older recipe shape is rejected); gearbox MCP extension; goose rows carry cost_basis:unknown (no token telemetry in 1.62)",
+      "write_tier": 1
+    },
+    "brid": {
+      "display": "Brid (Associate, harness unspecified)",
+      "verified": "UNVERIFIED — Associate not on Hermes Agent; harness extension surface unknown. Admitted per Jerry 2026-12-09 unblock so she can run the Gaia loop from whatever harness she uses; no availability claim is made.",
+      "write_tier": 1
+    }
+  }
+}
+---
+clients.jsonThe gearbox MCP extension isn't exposed in my tool list, but `src/mcp.js` provides a documented one-shot CLI surface for exactly this case. Let me check the CLI dispatch and the `toolLedgerAppend` implementation:
+  ────────────────────────────────────────
+  ▸ shell
+    command: sed -n 300,420p /Users/jbecker/gearbox/src/mcp.js; echo "===END==="; sed -n 420,520p /Users/jbecker/gearbox/src/mcp.js
+
+  checks.push({ name: 'enmaas_registration', ok: registration.registered, detail: registration.registered ? `registered (${registration.source})` : `NOT registered — register at ${registration.register_url} before activating Gearbox` });
+  checks.push({ name: 'contract_version', ok: true, detail: CONTRACT_VERSION });
+
+  return {
+    ok: checks.every((c) => c.ok),
+    contract_version: CONTRACT_VERSION,
+    ledger_schema_version: LEDGER_SCHEMA_VERSION,
+    checks,
+    enmaas_registration: registration,
+    advisory_note: ADVISORY_NOTE
+  };
+}
+
+function toolLedgerAppend(args, ctx) {
+  // Unknown arguments are rejected, not silently dropped: the tool schema is
+  // additionalProperties:false and we enforce it — a payload asserting fields
+  // like canonical/mirror dies here, at the door.
+  const toolDef = TOOLS.find((t) => t.name === 'gearbox.ledger_append');
+  const allowedArgs = new Set(Object.keys(toolDef.inputSchema.properties));
+  for (const k of Object.keys(args || {})) {
+    if (!allowedArgs.has(k)) {
+      return { ok: false, code: 'UNKNOWN_FIELD', detail: `argument "${k}" is not part of the ledger_append contract (mirror/canonical self-assertions are rejected)` };
+    }
+  }
+  // Client identity: explicit arg wins, then env. Must be allowlisted.
+  const client = args.client || ctx.client;
+  if (!client) {
+    return { ok: false, code: 'MISSING_CLIENT', detail: 'client identity required: pass "client" or set GEARBOX_CLIENT (must be in contract/clients.json)' };
+  }
+  // Fail-closed version handshake: a caller-supplied contract_version must
+  // match ours exactly; we stamp the row with ours either way.
+  if (args.contract_version !== undefined && args.contract_version !== CONTRACT_VERSION) {
+    return { ok: false, code: 'CONTRACT_VERSION_MISMATCH', detail: `client speaks ${JSON.stringify(args.contract_version)}, server speaks ${CONTRACT_VERSION} — fail closed` };
+  }
+  const row = {
+    ts: new Date().toISOString(),
+    task: args.task,
+    task_class: args.task_class,
+    client,
+    agent: args.agent !== undefined ? args.agent : undefined,
+    contract_version: CONTRACT_VERSION,
+    schema_version: LEDGER_SCHEMA_VERSION,
+    model: args.model !== undefined ? args.model : undefined,
+    provider: args.provider !== undefined ? args.provider : undefined,
+    loe: args.loe !== undefined ? args.loe : undefined,
+    cost_usd: args.cost_usd !== undefined ? args.cost_usd : null,
+    cost_basis: args.cost_basis !== undefined ? args.cost_basis : 'unknown',
+    latency_ms: args.latency_ms !== undefined ? args.latency_ms : null,
+    ok: args.ok !== undefined ? args.ok : true,
+    task_id: args.task_id !== undefined ? args.task_id : `gb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    // enforced passes through to validation: a caller asserting enforced:true
+    // is REJECTED (ENFORCED_REQUIRES_HOOK) — hook provenance cannot be claimed
+    // through the model-invoked path. We never silently rewrite a claim.
+    enforced: args.enforced !== undefined ? args.enforced : false
+  };
+  for (const k of Object.keys(row)) {
+    if (row[k] === undefined) delete row[k];
+  }
+  const v = validateRow(row, 'v2', ctx.clientsFile);
+  if (!v.ok) {
+    return { ok: false, code: v.code, detail: v.detail, hits: v.hits || undefined };
+  }
+  // Append-only, single file, 0600 on create.
+  try {
+    fs.mkdirSync(path.dirname(ctx.ledgerPath), { recursive: true });
+    const isNew = !fs.existsSync(ctx.ledgerPath);
+    fs.appendFileSync(ctx.ledgerPath, JSON.stringify(row) + '\n');
+    if (isNew) { try { fs.chmodSync(ctx.ledgerPath, 0o600); } catch (e) { /* best effort */ } }
+  } catch (e) {
+    return { ok: false, code: 'LEDGER_WRITE_FAILED', detail: String(e.message || e) };
+  }
+  return { ok: true, ts: row.ts, task_id: row.task_id, client: row.client, enforced: row.enforced, ledger_path: ctx.ledgerPath, contract_version: CONTRACT_VERSION };
+}
+
+const TOOL_HANDLERS = {
+  'gearbox.route': toolRoute,
+  'gearbox.skills_list': toolSkillsList,
+  'gearbox.skills_get': toolSkillsGet,
+  'gearbox.budget_status': toolBudgetStatus,
+  'gearbox.verify': toolVerify,
+  'gearbox.ledger_append': toolLedgerAppend
+};
+
+/** Dispatch a tool call. Returns a result object (never throws). */
+function callTool(name, args, ctx) {
+  const handler = TOOL_HANDLERS[name];
+  if (!handler) {
+    return { ok: false, code: 'UNKNOWN_TOOL', detail: `no tool named ${JSON.stringify(name)} — Tier 2 spend (gearbox.delegate) is not offered (D4 undecided); catalog writes do not exist (Tier 0 is read-only)` };
+  }
+  try {
+    return handler(args || {}, ctx);
+  } catch (e) {
+    return { ok: false, code: 'TOOL_ERROR', detail: String(e.message || e) };
+  }
+}
+
+// --- JSON-RPC / MCP server ----------------------------------------------------
+
+function toolResultToMcp(result) {
+  if (result && result.ok === false) {
+    return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result, isError: true };
+  }
+  return { content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result };
+}
+
+/**
+ * Handle one JSON-RPC message. Returns the response object, or null for
+ * notifications. Never throws.
+ */
+function handleMessage(msg, ctx) {
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
+    return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } };
+  }
+  const isNotification = msg.id === undefined || msg.id === null;
+  const respond = (result, error) => {
+    if (isNotification) return null;
+    const resp = { jsonrpc: '2.0', id: msg.id };
+    if (error) resp.error = error; else resp.result = result;
+    return resp;
+  };
+
+===END===
+
+  try {
+    if (msg.method === 'initialize') {
+      const requested = msg.params && typeof msg.params.protocolVersion === 'string' ? msg.params.protocolVersion : null;
+      const protocolVersion = requested && KNOWN_PROTOCOL_VERSIONS.has(requested) ? requested : SUPPORTED_PROTOCOL_VERSION;
+      return respond({
+        protocolVersion,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
+        instructions: `Gearbox: model/LoE routing, Compass skills, budget status, and the shared ledger for the Gaia loop. Route results are ADVISORY in this host. Never put secrets in ledger task text. Contract ${CONTRACT_VERSION}; fail-closed on version mismatch.`
+      });
+    }
+    if (msg.method === 'notifications/initialized' || msg.method === 'notifications/cancelled') return null;
+    if (msg.method === 'ping') return respond({});
+    if (msg.method === 'tools/list') return respond({ tools: TOOLS });
+    if (msg.method === 'tools/call') {
+      const name = msg.params && msg.params.name;
+      if (!TOOL_HANDLERS[name]) {
+        return respond(null, { code: -32602, message: `Unknown tool: ${JSON.stringify(name)}` });
+      }
+      const result = callTool(name, (msg.params && msg.params.arguments) || {}, ctx);
+      return respond(toolResultToMcp(result));
+    }
+    return respond(null, { code: -32601, message: `Method not found: ${JSON.stringify(msg.method)}` });
+  } catch (e) {
+    return respond(null, { code: -32603, message: 'Internal error' });
+  }
+}
+
+/** Run the stdio server. Diagnostics to stderr only (stdout is the protocol). */
+function serve(options) {
+  const ctx = ctxFromOptions(options);
+  const rl = readline.createInterface({ input: process.stdin, terminal: false });
+  rl.on('line', (line) => {
+    const text = line.trim();
+    if (!text) return;
+    let msg = null;
+    try {
+      msg = JSON.parse(text);
+    } catch (e) {
+      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }) + '\n');
+      return;
+    }
+    const resp = handleMessage(msg, ctx);
+    if (resp) process.stdout.write(JSON.stringify(resp) + '\n');
+  });
+  process.stderr.write(`[${SERVER_NAME}] stdio MCP server up (contract ${CONTRACT_VERSION}, budget dir ${ctx.budgetDir})\n`);
+}
+
+// --- CLI ----------------------------------------------------------------------
+
+function cliUsage() {
+  const toolNames = TOOLS.map((t) => t.name).join('\n  ');
+  process.stderr.write(`usage: node src/mcp.js                          # stdio MCP server
+   or: node src/mcp.js tools                       # list tool names
+   or: node src/mcp.js <tool> [--json '<args>'] [--client <id>]
+                      [--budget-dir <dir>] [--ledger <path>] [--clients-file <f>]
+
+tools:
+  ${toolNames}
+
+environment: GEARBOX_BUDGET_DIR, GEARBOX_LEDGER_PATH, GEARBOX_CLIENT,
+             GEARBOX_CLIENTS_FILE (same variables the MCP server reads)
+`);
+}
+
+function runCli(argv) {
+  if (argv.length === 0 || argv[0] === 'serve') { serve({}); return; }
+  if (argv[0] === '--help' || argv[0] === '-h' || argv[0] === 'help') { cliUsage(); return; }
+  if (argv[0] === 'tools') {
+    process.stdout.write(JSON.stringify({ tools: TOOLS.map((t) => ({ name: t.name, description: t.description.split('.')[0] })) }, null, 2) + '\n');
+    return;
+  }
+  const name = argv[0];
+  let args = {};
+  const options = {};
+  for (let i = 1; i < argv.length; i += 2) {
+    const flag = argv[i];
+    const val = argv[i + 1];
+    if (val === undefined) { process.stderr.write(`missing value for ${flag}\n`); process.exitCode = 2; return; }
+    if (flag === '--json') args = JSON.parse(val);
+    else if (flag === '--client') options.client = val;
+    else if (flag === '--budget-dir') options.budgetDir = val;
+    else if (flag === '--ledger') options.ledgerPath = val;
+    else if (flag === '--clients-file') options.clientsFile = val;
+    else { process.stderr.write(`unknown flag ${flag}\n`); process.exitCode = 2; return; }
+  }
+  if (!TOOL_HANDLERS[name]) {
+    process.stderr.write(`unknown tool ${JSON.stringify(name)} — run: node src/mcp.js tools\n`);
+    process.exitCode = 2;
+    return;
+  }
+  const result = callTool(name, args, ctxFromOptions(options));
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+  if (result && result.ok === false) process.exitCode = 1;
+}
+
+module.exports = {
+  TOOLS, TOOL_HANDLERS, callTool, handleMessage, serve,
+  toolRoute, toolSkillsList, toolSkillsGet, toolBudgetStatus, toolVerify, toolLedgerAppend,
+  ctxFromOptions, SUPPORTED_PROTOCOL_VERSION, SERVER_NAME, SERVER_VERSIONThe CLI dispatch confirms `gearbox.ledger_append` is callable one-shot. Let me quickly verify how `validateRow` resolves the clients file, then make the call:
+  ────────────────────────────────────────
+  ▸ shell
+    command: grep -n "clientsFile\|clients.json\|task_class" /Users/jbecker/gearbox/src/contract.js | head -20
+
+8: *   - the client allowlist (contract/clients.json, overridable via GEARBOX_CLIENTS_FILE)
+29:const DEFAULT_CLIENTS_FILE = path.join(__dirname, '..', 'contract', 'clients.json');
+34:  'ts', 'task', 'task_class', 'client', 'agent', 'contract_version',
+86:function loadClients(clientsFile) {
+87:  const file = clientsFile || process.env.GEARBOX_CLIENTS_FILE || DEFAULT_CLIENTS_FILE;
+100:function clientAllowed(clientId, clientsFile) {
+102:  const { ok, clients } = loadClients(clientsFile);
+196: *   required: task (scrubbed), task_class, client (allowlisted),
+211:function validateRow(row, mode, clientsFile) {
+233:  if (typeof row.task_class !== 'string' || !row.task_class) {
+234:    return { ok: false, code: 'MISSING_TASK_CLASS', detail: 'task_class is required' };
+237:    return { ok: false, code: 'MISSING_CLIENT', detail: 'client is required (contract/clients.json allowlist)' };
+239:  if (!clientAllowed(row.client, clientsFile)) {
+240:    return { ok: false, code: 'CLIENT_NOT_ALLOWED', detail: `client ${JSON.stringify(row.client)} is not in the allowlist (contract/clients.json)` };Defaults resolve correctly and `goose` is allowlisted. Making the ledger_append call now
+  ────────────────────────────────────────
+  ▸ shell
+    command: cd /Users/jbecker/gearbox && node src/mcp.js gearbox.ledger_append --json '{"task":"goose factory trace: review (iter 2)","task_class":"sec_check","task_id":"gbt_goose_20261217164107_al85_review_model_2","cost_basis":"unknown"}' --client goose
+
+{
+  "ok": true,
+  "ts": "2026-12-17T16:45:40.288Z",
+  "task_id": "gbt_goose_20261217164107_al85_review_model_2",
+  "client": "goose",
+  "enforced": false,
+  "ledger_path": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl",
+  "contract_version": "gearbox/0.1"
+}{"verdict":"PASS","findings":[],"checks":{"R1":true,"R2":true,"R3":true,"R4":true,"R5":true}}
+
+--- stderr ---
+

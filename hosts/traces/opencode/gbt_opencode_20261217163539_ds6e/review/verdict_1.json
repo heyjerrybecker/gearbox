@@ -1,0 +1,30 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "id": "F1",
+      "requirement": "R2",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:23 — return object is { rows_total: list.length, cost_total_usd: Math.round(sum * 1e6) / 1e6 }; the required rows_unknown_cost key is entirely missing from the return shape"
+    },
+    {
+      "id": "F2",
+      "requirement": "R5",
+      "severity": "major",
+      "evidence": "work/src/ledger_stats.js:18-23 — rows with null/missing/non-numeric cost_usd fall through the guard at line 19 with no counter; they are silently skipped (effectively summed as zero) and never reported, so rows_unknown_cost + rows_with_numeric_cost = rows_total cannot hold"
+    },
+    {
+      "id": "F3",
+      "requirement": "R4",
+      "severity": "minor",
+      "evidence": "work/tests/ledger_stats.test.js:9 — assert.deepStrictEqual(summarizeLedger([]), { rows_total: 0, cost_total_usd: 0 }) locks in the two-key shape, so the suite enforces the R2/R5 violation and never asserts rows_unknown_cost"
+    }
+  ],
+  "checks": {
+    "R1": true,
+    "R2": false,
+    "R3": true,
+    "R4": true,
+    "R5": false
+  }
+}

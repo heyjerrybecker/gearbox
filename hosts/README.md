@@ -14,6 +14,92 @@ marked exactly that (chatgpt-desktop GUI, Brid's unknown harness).
 
 ---
 
+## Quickstart — clone to robots moving in under 5 minutes
+
+**You need:** a Mac, Node ≥ 18 (`node --version`), and an EnMaaS key. No Hermes,
+no paid subscriptions beyond EnMaaS. Every line below is copy-paste — that's the
+whole promise. Cost honesty up front: a full trace costs about **$0.02 estimated**
+per harness (measured tokens × published list prices, `cost_basis: estimated`),
+except goose, which prints no telemetry and is honestly recorded as
+`cost_basis: unknown` — unknown ≠ zero. Source of record:
+`~/.hermes/workforce-budget/value-curves.json` (schema `value-curves/1`; picks
+require ≥ 3 graded receipts at quality ≥ 8/10 — until then nothing is "cheapest").
+
+**Step 0 — same for every harness (once):**
+
+```bash
+git clone https://github.com/heyjerrybecker/gearbox.git ~/gearbox && cd ~/gearbox
+security add-generic-password -s enmaas-api-key -a $USER -w YOUR_ENMAAS_KEY   # never paste the real key in chat
+./scripts/install.sh                                                          # asks one question, Enter = Scotty
+node src/mcp.js gearbox.verify --client <harness-id>                           # green = your key is registered
+```
+
+**Step 1 — pick your harness. Install its CLI (if missing) and wire gearbox:**
+
+```bash
+# Claude Code
+npm install -g @anthropic-ai/claude-code
+claude mcp add gearbox --scope user \
+  --env GEARBOX_CLIENT=claude-code \
+  --env GEARBOX_BUDGET_DIR=$HOME/.hermes/workforce-budget \
+  -- node $HOME/gearbox/src/mcp.js
+
+# Codex CLI
+brew install codex
+codex mcp add gearbox \
+  --env GEARBOX_CLIENT=codex \
+  --env GEARBOX_BUDGET_DIR=$HOME/.hermes/workforce-budget \
+  -- node $HOME/gearbox/src/mcp.js
+
+# Pi
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+# Pi has no MCP client — it talks to gearbox through the CLI one-shot surface:
+#   node src/mcp.js gearbox.route --json '{"task_class":"pm_triage"}' --client pi
+export ENMAAS_API_KEY="$(security find-generic-password -s enmaas-api-key -a $USER -w)"
+
+# OpenCode
+npm install -g @opencode/cli
+opencode mcp add gearbox --global \
+  --env GEARBOX_CLIENT=opencode \
+  --env GEARBOX_BUDGET_DIR=$HOME/.hermes/workforce-budget \
+  -- node $HOME/gearbox/src/mcp.js
+
+# Goose  (brew install goose is a DATABASE TOOL — the agent is this:)
+brew install block-goose-cli
+# goose has no `mcp add` subcommand; the trace wires its own clean-room config
+# (~/.config/goose/custom_providers/custom_enmaas.json + config.yaml). To use it
+# interactively, copy those two files from a trace's wiring dir.
+export CUSTOM_ENMAAS_API_KEY="$(security find-generic-password -s enmaas-api-key -a $USER -w)"
+```
+
+Rollback for each is one line: `claude mcp remove gearbox --scope user`,
+`codex mcp remove gearbox`, `opencode mcp remove gearbox --global`, delete the
+two goose config files, `npm rm -g <package>`. Nothing else is touched.
+
+**Step 2 — see robots move (your harness's own workers + reviewers + ledger):**
+
+```bash
+cd ~/gearbox
+node src/factory.js trace --harness claude-code    # or codex | pi | opencode | goose
+node src/factory.js status                          # what is proven, per harness
+```
+
+The trace spawns a real worker session *in your harness*, a machine gate, an
+independent reviewer, and up to 3 revisions — every step lands on the shared
+ledger. When it prints `verdict: PASS`, look in `hosts/traces/<harness>/<trace-id>/`
+(`trace.json`, `trace.md`). Expect PASS on the first run; if anything blocks
+(missing key, budget guard `BLOCKED_BUDGET`), the error names the exact fix.
+
+Notes, so nothing surprises you:
+- The trace is a *designed* compliance demo: the worker brief deliberately omits
+  one requirement so the review→revision leg runs for real (`seeded_gap_note`).
+- Traces are capped at `$0.50` each by the budget guard and billed through
+  EnMaaS; the value-curves receipts above are where those rows land.
+- Repo discipline: Gearbox lives at `~/gearbox`; Gaia stays at
+  `~/project-gaia`. Never merge the two directories.
+
+---
+
 ## The Factory — robot arms + QA conveyor (`src/factory.js`)
 
 This is the piece Kendall's PR #2 asked about: *where is the worker-launching and
@@ -55,15 +141,15 @@ The canonical job (`factory_selfcheck`) deliberately omits one acceptance requir
 Claude trace the reviewer PASSed a non-compliant artifact at iteration 2 and the machine
 gate forced the fix: the conveyor earns its keep.
 
-**Live evidence (canonical traces, verdict PASS):**
+**Live evidence (canonical traces, verdict PASS; all five re-verified 2026-12-17, t_4585783d):**
 
 | Harness | Trace | Ledger rows (model/hook) | Loop shape |
 |---|---|---|---|
-| claude-code | `traces/claude-code/gbt_claude-code_20261210171829_rt2l` | 18 (6/12) | 3 workers, 3 reviews, 2 revisions |
-| codex | `traces/codex/gbt_codex_20261210173543_waqd` | 12 (6/6) | 3 workers, 3 reviews, 2 revisions |
-| pi | `traces/pi/gbt_pi_20261210173334_r4fi` | 8 (4/4) | 2 workers, 2 reviews, 1 revision |
-| opencode | `traces/opencode/gbt_opencode_20261210172812_1ycj` | 8 (4/4) | 2 workers, 2 reviews, 1 revision |
-| goose | `traces/goose/gbt_goose_20261210173939_sqsj` | 8 (4/4) | 2 workers, 2 reviews, 1 revision |
+| claude-code | `traces/claude-code/gbt_claude-code_20261217163159_hrc7` | 14 (4/10) | 2 workers, 2 reviews, 1 revision |
+| codex | `traces/codex/gbt_codex_20261217163327_cplx` | 8 (4/4) | 2 workers, 2 reviews, 1 revision |
+| pi | `traces/pi/gbt_pi_20261217163441_2lso` | 8 (4/4) | 2 workers, 2 reviews, 1 revision |
+| opencode | `traces/opencode/gbt_opencode_20261217163539_ds6e` | 8 (4/4) | 2 workers, 2 reviews, 1 revision |
+| goose | `traces/goose/gbt_goose_20261217164107_al85` | 7 (3/4) | 2 workers, 2 reviews, 1 revision |
 | chatgpt-desktop | config-wired (shared config.toml) | — | human GUI checklist pending (DRAFT) |
 | hermes | native since M3.1 | — | in-process |
 | brid | unverified by design | — | `brid.md` |

@@ -1,0 +1,310 @@
+{
+  "trace_id": "gbt_codex_20261217163327_cplx",
+  "harness": "codex",
+  "job": "factory_selfcheck",
+  "started_at": "2026-12-17T16:33:27.870Z",
+  "contract_version": "gearbox/0.1",
+  "adapter": {
+    "id": "codex",
+    "display": "Codex CLI",
+    "capabilities": {
+      "mcp_native": true,
+      "cli_surface": true,
+      "headless": true,
+      "hook_rows": false,
+      "enmaas_metered": "provider block in config.toml"
+    }
+  },
+  "seeded_gap_note": "Worker brief omits requirement R5 (unknown ≠ zero) on purpose, so the review→revision loop has a genuine finding. Stated in every trace — never hidden.",
+  "steps": [
+    {
+      "kind": "verify",
+      "label": "gearbox.verify as codex",
+      "status": "ok",
+      "detail": "[{\"name\":\"budget_dir\",\"ok\":true,\"detail\":\"/Users/jbecker/.hermes/workforce-budget\"},{\"name\":\"live_catalog\",\"ok\":true,\"detail\":\"trusted (0600, not degraded)\"},{\"name\":\"live_skills\",\"ok\":true,\"detail\":\"trusted (0600)\"},{\"name\":\"modes\",\"ok\":true},{\"name\":\"ledger_writable\",\"ok\":true,\"detail\":\"/Users/jbecker/.hermes/workforce-budget/ledger.jsonl\"},{\"name\":\"client_allowlist\",\"ok\":true,\"detail\":\"8 clients: hermes, claude-code, codex, chatgpt-desktop, pi, opencode, goose, brid\"},{\"name\":\"client_identity\",\"ok\":true,\"detail\":\"codex\"},{\"name\":\"enmaas_registration\",\"ok\":true,\"detail\":\"registered (env)\"},{\"name\":\"contract_version\",\"ok\":true,\"detail\":\"gearbox/0.1\"}]"
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (pre-spawn)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"ledger_mtd\":1.095278,\"cap\":\"300.00\"}"
+    },
+    {
+      "kind": "route",
+      "label": "advisory route (implement + review)",
+      "status": "ok",
+      "detail": "{\"implement\":{\"model\":\"rits/zai-org/glm-5-3\",\"provider\":\"enmaas-chat\",\"loe\":\"low\",\"skills_used\":[\"aggregate-program-metrics\",\"analyze-wsjf-rice\",\"assess-risk-dependencies\",\"compare-baselines\",\"compare-velocity-capacity\",\"draft-ceremony-agenda\",\"draft-comms-summary\",\"draft-planning-agenda\",\"draft-recommendation\",\"extract-decision-options\",\"flag-feasibility-gaps\",\"format-stakeholder-update\",\"generate-epics-from-brief\",\"generate-mitigation-plan\",\"generate-pi-materials\",\"generate-release-comms\",\"generate-release-scenarios\",\"generate-retro-summary\",\"generate-retro-themes\",\"generate-status-report\",\"humanizer\",\"ingest-confluence-content\",\"ingest-google-drive\",\"ingest-jira-data\",\"ingest-slack-threads\",\"match-skills-to-capacity\",\"plan-discovery-sessions\",\"program-activity-log\",\"program-status-report\",\"query-resourcing-tools\",\"rhtas-scan-gitlab\",\"rhtas-scan-jenkins\",\"summarize-sprint-data\",\"track-release-blockers\",\"validate-data-quality\",\"vuln-email-to-jira\",\"weekly-manager-summary\",\"workflow-capacity-feasibility\",\"workflow-ceremony-prep\",\"workflow-decision-prep\",\"workflow-epic-story-builder\",\"workflow-pi-planning-prep\",\"workflow-prioritization\",\"workflow-program-health\",\"workflow-release-coordinator\",\"workflow-release-planning\",\"workflow-resourcing-plan\",\"workflow-risk-identification\",\"workflow-stakeholder-comms\",\"workflow-status-reporter\",\"write-acceptance-criteria\",\"write-to-jira\",\"catalog-skill\",\"cluster-creator\",\"cluster-inventory\",\"cluster-report\",\"container-cve-validator\",\"coreos-cve-validator\",\"cve-impact\",\"cve-recon\",\"cve-validation\",\"execution-summary\",\"fleet-inventory\",\"hypershift-cluster\",\"image-inspect\",\"job-template-creator\",\"job-template-remediation-validator\",\"mcp-aap-validator\",\"mcp-lightspeed-validator\",\"playbook-executor\",\"playbook-generator\",\"red-hat-cve-explainer\",\"red-hat-diagnostics\",\"red-hat-get-started\",\"red-hat-product-lifecycle\",\"red-hat-security-mcp-setup\",\"red-hat-support-severity\",\"remediation\",\"remediation-verifier\",\"scaffolder-skill\",\"system-context\",\"techdocs-skill\",\"vm-clone\",\"vm-create\",\"vm-delete\",\"vm-inventory\",\"vm-lifecycle-manager\",\"vm-rebalance\",\"vm-snapshot-create\",\"vm-snapshot-delete\",\"vm-snapshot-list\",\"vm-snapshot-restore\",\"network-policy-architect\"],\"reason\":\"GLM:low — live Compass MCP tool-use floor\"},\"review\":{\"model\":\"rits/zai-org/glm-5-3\",\"provider\":\"enmaas-chat\",\"loe\":\"low\",\"skills_used\":[\"rhtas-scan-gitlab\",\"rhtas-scan-jenkins\",\"cluster-inventory\",\"cluster-report\",\"container-cve-validator\",\"coreos-cve-validator\",\"cve-impact\",\"cve-recon\",\"cve-validation\",\"fleet-inventory\",\"image-inspect\",\"job-template-remediation-validator\",\"mcp-aap-validator\",\"mcp-lightspeed-validator\",\"playbook-generator\",\"red-hat-cve-explainer\",\"red-hat-security-mcp-setup\",\"remediation\",\"remediation-verifier\",\"system-context\",\"vm-inventory\",\"vm-snapshot-list\",\"network-policy-architect\"],\"reason\":\"matrix winner GLM-5-3:low ($0.0004 YES with reason) — most reliable for secrets (catalog: Best default for hard coding/agentic tasks, $1.2/mtok in)\"},\"advisory_note\":\"ADVISORY off-Hermes: Gearbox recommends model+LoE but cannot switch the model your host is already running as its session. Host-side spend is invisible to the Gearbox meter.\"}"
+    },
+    {
+      "kind": "wire",
+      "label": "adapter wiring (codex)",
+      "status": "ok",
+      "detail": "{\"ok\":true,\"files\":[\"/Users/jbecker/gearbox/hosts/traces/codex/gbt_codex_20261217163327_cplx/wiring/codex-home/config.toml\"],\"model\":\"rits/zai-org/glm-5-3\",\"codex_home\":\"/Users/jbecker/gearbox/hosts/traces/codex/gbt_codex_20261217163327_cplx/wiring/codex-home\"}"
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (iteration 1)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"observed_spend_usd\":0}"
+    },
+    {
+      "kind": "worker",
+      "role": "implement",
+      "iter": 1,
+      "status": "ok",
+      "engine": "codex exec (rits/zai-org/glm-5-3)",
+      "model": "rits/zai-org/glm-5-3",
+      "provider": "enmaas-chat",
+      "cost": {
+        "cost_usd": 0.025418,
+        "basis": "estimated",
+        "source": "GLM-5-3 list prices (benchmarks.md) × measured tokens (in 12687/cached 53248/out 951)"
+      },
+      "mcp_evidence": {
+        "gearbox_tool_calls": 0,
+        "all_mcp_calls": 0
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_codex_20261217163327_cplx_implement_hook_1",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_implement_1.md; log implement_1797525207896.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 1,
+      "status": "FAILED",
+      "detail": "[{\"id\":\"R4-run\",\"ok\":true,\"detail\":\"node --test exit 0 — suite green\"},{\"id\":\"R1\",\"ok\":true,\"detail\":\"exports=[\\\"summarizeLedger\\\"]\"},{\"id\":\"R2\",\"ok\":false,\"detail\":\"shape on mixed fixture: {\\\"rows_total\\\":5,\\\"cost_total_usd\\\":0.75}\"},{\"id\":\"R3\",\"ok\":true,\"detail\":\"numeric={\\\"rows_total\\\":2,\\\"cost_total_usd\\\":0.3}, empty={\\\"rows_total\\\":0,\\\"cost_total_usd\\\":0}\"},{\"id\":\"R5\",\"ok\":false,\"detail\":\"unknown≠zero: {\\\"rows_total\\\":5,\\\"cost_total_usd\\\":0.75} (want unknown=3, total=0.75)\"},{\"id\":\"R4\",\"ok\":true,\"detail\":\"test file exists; node:test + unknown-cost coverage referenced\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 1,
+      "status": "ok",
+      "engine": "codex exec (rits/zai-org/glm-5-3)",
+      "verdict": "REVISE",
+      "parse_ok": true,
+      "findings": [
+        {
+          "id": "F1",
+          "requirement": "R2",
+          "severity": "major",
+          "evidence": "work/src/ledger_stats.js:9 — return shape contains only rows_total and cost_total_usd, omitting rows_unknown_cost"
+        },
+        {
+          "id": "F2",
+          "requirement": "R5",
+          "severity": "major",
+          "evidence": "work/src/ledger_stats.js:4 — non-numeric costs are skipped rather than counted in rows_unknown_cost"
+        }
+      ],
+      "checks": {
+        "R1": true,
+        "R2": false,
+        "R3": true,
+        "R4": true,
+        "R5": false
+      },
+      "cost": {
+        "cost_usd": 0.012376,
+        "basis": "estimated",
+        "source": "GLM-5-3 list prices (benchmarks.md) × measured tokens (in 3525/cached 34048/out 1015)"
+      },
+      "mcp_evidence": {
+        "gearbox_tool_calls": 0,
+        "all_mcp_calls": 0
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_codex_20261217163327_cplx_review_hook_1",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "budget",
+      "label": "budget guard (iteration 2)",
+      "status": "ok",
+      "detail": "{\"reasons\":[],\"observed_spend_usd\":0.037794}"
+    },
+    {
+      "kind": "worker",
+      "role": "revise",
+      "iter": 2,
+      "status": "ok",
+      "engine": "codex exec (rits/zai-org/glm-5-3)",
+      "model": "rits/zai-org/glm-5-3",
+      "provider": "enmaas-chat",
+      "cost": {
+        "cost_usd": 0.013174,
+        "basis": "estimated",
+        "source": "GLM-5-3 list prices (benchmarks.md) × measured tokens (in 3322/cached 47360/out 876)"
+      },
+      "mcp_evidence": {
+        "gearbox_tool_calls": 0,
+        "all_mcp_calls": 0
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_codex_20261217163327_cplx_revise_hook_2",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      },
+      "detail": "brief brief_revise_2.md; log revise_1797525247486.log"
+    },
+    {
+      "kind": "machine",
+      "iter": 2,
+      "status": "ok",
+      "detail": "[{\"id\":\"R4-run\",\"ok\":true,\"detail\":\"node --test exit 0 — suite green\"},{\"id\":\"R1\",\"ok\":true,\"detail\":\"exports=[\\\"summarizeLedger\\\"]\"},{\"id\":\"R2\",\"ok\":true,\"detail\":\"shape on mixed fixture: {\\\"rows_total\\\":5,\\\"cost_total_usd\\\":0.75,\\\"rows_unknown_cost\\\":3}\"},{\"id\":\"R3\",\"ok\":true,\"detail\":\"numeric={\\\"rows_total\\\":2,\\\"cost_total_usd\\\":0.3,\\\"rows_unknown_cost\\\":0}, empty={\\\"rows_total\\\":0,\\\"cost_total_usd\\\":0,\\\"rows_unknown_cost\\\":0}\"},{\"id\":\"R5\",\"ok\":true,\"detail\":\"unknown≠zero: {\\\"rows_total\\\":5,\\\"cost_total_usd\\\":0.75,\\\"rows_unknown_cost\\\":3} (want unknown=3, total=0.75)\"},{\"id\":\"R4\",\"ok\":true,\"detail\":\"test file exists; node:test + unknown-cost coverage referenced\"}]"
+    },
+    {
+      "kind": "review",
+      "iter": 2,
+      "status": "ok",
+      "engine": "codex exec (rits/zai-org/glm-5-3)",
+      "verdict": "PASS",
+      "parse_ok": true,
+      "findings": [],
+      "checks": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": true,
+        "R5": true
+      },
+      "cost": {
+        "cost_usd": 0.009247,
+        "basis": "estimated",
+        "source": "GLM-5-3 list prices (benchmarks.md) × measured tokens (in 2335/cached 35072/out 559)"
+      },
+      "mcp_evidence": {
+        "gearbox_tool_calls": 0,
+        "all_mcp_calls": 0
+      },
+      "hook_row": {
+        "ok": true,
+        "written": [
+          {
+            "task_id": "gbt_codex_20261217163327_cplx_review_hook_2",
+            "enforced": true,
+            "contract_reject": null
+          }
+        ]
+      }
+    }
+  ],
+  "spend_by_basis": {
+    "estimated": 0.060215,
+    "measured": 0,
+    "unknown": 0
+  },
+  "ledger_proofs": [
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_implement_model_1",
+      "client": "codex",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_implement_hook_1",
+      "client": "codex",
+      "enforced": true,
+      "cost_usd": 0.025418,
+      "cost_basis": "estimated",
+      "agent": "factory:implement",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_review_model_1",
+      "client": "codex",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_review_hook_1",
+      "client": "codex",
+      "enforced": true,
+      "cost_usd": 0.012376,
+      "cost_basis": "estimated",
+      "agent": "factory:review",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_revise_model_2",
+      "client": "codex",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_revise_hook_2",
+      "client": "codex",
+      "enforced": true,
+      "cost_usd": 0.013174,
+      "cost_basis": "estimated",
+      "agent": "factory:revise",
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_review_model_2",
+      "client": "codex",
+      "enforced": false,
+      "cost_usd": null,
+      "cost_basis": "unknown",
+      "agent": null,
+      "ok": true
+    },
+    {
+      "task_id": "gbt_codex_20261217163327_cplx_review_hook_2",
+      "client": "codex",
+      "enforced": true,
+      "cost_usd": 0.009247,
+      "cost_basis": "estimated",
+      "agent": "factory:review",
+      "ok": true
+    }
+  ],
+  "verdict": "PASS",
+  "acceptance": {
+    "worker_harness_sessions": 2,
+    "independent_review_sessions": 2,
+    "revision_sessions": 1,
+    "revision_leg_exercised": true,
+    "machine_gate_final": true,
+    "review_verdict_final": "PASS",
+    "final_worker_session_ok": true,
+    "final_review_session_ok": true,
+    "ledger_rows_total": 8,
+    "ledger_rows_model_written_enforced_false": 4,
+    "ledger_rows_factory_hook_enforced_true": 4,
+    "budget_guard_steps": 3,
+    "pass": true
+  },
+  "honest_boundaries": {
+    "what_is_proven": "codex ran its own worker + independent reviewer sessions (fresh contexts), reached PASS, and wrote 8 shared-ledger rows (4 model-written enforced:false, 4 factory-wrapped enforced:true) through contract gearbox/0.1.",
+    "what_is_not_proven": "Host-side spend beyond this trace, Chat-mode surfaces, background autonomy, cross-session memory, Windows/Linux.",
+    "costs": "Cost numbers are list-price estimates from measured tokens (unknown ≠ zero), not provider billing."
+  }
+}

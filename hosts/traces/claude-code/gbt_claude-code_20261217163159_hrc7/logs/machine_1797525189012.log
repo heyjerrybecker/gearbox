@@ -1,0 +1,20 @@
+# cmd: /opt/homebrew/Cellar/node/26.0.0/bin/node --test tests/ledger_stats.test.js
+# cwd: /Users/jbecker/gearbox/hosts/traces/claude-code/gbt_claude-code_20261217163159_hrc7/work
+# exit: 0
+# duration_ms: 201
+
+--- stdout ---
+✔ empty rows (1.405166ms)
+✔ all numeric costs (0.087208ms)
+✔ mixed rows: null, missing, and non-numeric costs are unknown, not zero (0.055916ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.783667
+
+--- stderr ---
+

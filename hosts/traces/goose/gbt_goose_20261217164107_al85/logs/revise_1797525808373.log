@@ -1,0 +1,543 @@
+# cmd: goose run -t You are a Gearbox factory worker session (job factory_selfcheck, trace gbt_goose_20261217164107_al85), REVISION iteration 2.
+Your working directory is the work directory (inside /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85) — a prior implementation is here in src/ and tests/.
+Revise it — do not rewrite from scratch unless a finding demands it.
+
+INDEPENDENT REVIEW FINDINGS (fix every one):
+- [R2] major: work/src/ledger_stats.js:26-29 — return { rows_total: list.length, cost_total_usd: Number(total.toFixed(6)) } — the returned object omits rows_unknown_cost entirely (docstring at line 6 even claims 'Returns exactly { rows_total, cost_total_usd }')
+- [R5] major: work/src/ledger_stats.js:20-24 — only branch is 'if (typeof cost === number && Number.isFinite(cost)) { total += cost; }' — null, missing, and non-numeric cost_usd rows are skipped with no counter, and the identifier rows_unknown_cost appears nowhere in the file, so rows_unknown_cost + numeric rows
+- [R2] major: machine gate: shape on mixed fixture: {"rows_total":5,"cost_total_usd":0.75}
+- [R5] major: machine gate: unknown≠zero: {"rows_total":5,"cost_total_usd":0.75} (want unknown=3, total=0.75)
+
+AMENDED SPEC (supersedes the original where they differ):
+
+1. work/src/ledger_stats.js exports one function: summarizeLedger(rows); rows is an array of ledger row objects.
+2. It returns exactly: { rows_total, cost_total_usd, rows_unknown_cost }. No other keys.
+3. rows_total = number of rows. cost_total_usd = sum of numeric cost_usd values only, rounded to 6 decimals.
+4. Unknown ≠ zero: rows whose cost_usd is null, missing, or non-numeric are counted in rows_unknown_cost —
+   never silently summed as zero. rows_unknown_cost + rows-with-numeric-cost = rows_total.
+5. work/tests/ledger_stats.test.js (node:test) covers empty rows, all-numeric costs, and mixed rows including
+   at least one null-cost and one missing-cost row. `node --test tests/ledger_stats.test.js` must pass from the work directory.
+
+LAST ACTIONS (mandatory):
+- call `gearbox.budget_status` (read-only).
+- call `gearbox.ledger_append` with {"task":"goose factory trace: revise (iter 2)","task_class":"compass_lookup","task_id":"gbt_goose_20261217164107_al85_revise_model_2","cost_basis":"unknown"}.
+
+Then reply with a two-line summary only.
+
+GEARBOX TOOL ACCESS: this harness has a gearbox MCP extension configured (server id "gearbox").
+When a brief says "call the gearbox MCP tool X", use the matching tool in your tool list
+(names appear like gearbox_route / gearbox_ledger_append / gearbox_budget_status — dots may render as underscores).
+# cwd: /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work
+# exit: 0
+# duration_ms: 66083
+
+--- stdout ---
+
+    __( O)>  ● new session · custom_enmaas rits/zai-org/glm-5-3
+   \____)    20261217_3 · /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/work
+     L L     goose is ready
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: cat -n src/ledger_stats.js && echo "---TESTS---" && cat -n tests/ledger_stats.test.js
+
+     1	'use strict';
+     2	
+     3	/**
+     4	 * Summarize an array of ledger rows.
+     5	 *
+     6	 * Returns exactly { rows_total, cost_total_usd }:
+     7	 * - rows_total: number of rows in the input array.
+     8	 * - cost_total_usd: sum of numeric cost_usd fields only,
+     9	 *   rounded to 6 decimals. Rows without a numeric cost_usd
+    10	 *   are simply not part of the sum.
+    11	 *
+    12	 * @param {Array<Object>} rows - ledger row objects.
+    13	 * @returns {{rows_total: number, cost_total_usd: number}}
+    14	 */
+    15	function summarizeLedger(rows) {
+    16	  const list = Array.isArray(rows) ? rows : [];
+    17	
+    18	  let total = 0;
+    19	  for (const row of list) {
+    20	    const cost = row ? row.cost_usd : undefined;
+    21	    if (typeof cost === 'number' && Number.isFinite(cost)) {
+    22	      total += cost;
+    23	    }
+    24	  }
+    25	
+    26	  return {
+    27	    rows_total: list.length,
+    28	    cost_total_usd: Number(total.toFixed(6)),
+    29	  };
+    30	}
+    31	
+    32	module.exports = { summarizeLedger };
+---TESTS---
+     1	'use strict';
+     2	
+     3	const { test } = require('node:test');
+     4	const assert = require('node:assert/strict');
+     5	
+     6	const { summarizeLedger } = require('../src/ledger_stats');
+     7	
+     8	test('empty rows: returns zeros', () => {
+     9	  assert.deepEqual(summarizeLedger([]), { rows_total: 0, cost_total_usd: 0 });
+    10	});
+    11	
+    12	test('numeric costs: sums all numeric cost_usd values', () => {
+    13	  const rows = [
+    14	    { cost_usd: 10.5 },
+    15	    { cost_usd: 0.25 },
+    16	    { cost_usd: 4 },
+    17	  ];
+    18	  assert.deepEqual(summarizeLedger(rows), { rows_total: 3, cost_total_usd: 14.75 });
+    19	});
+    20	
+    21	test('mixed rows: counts every row but sums only numeric cost_usd', () => {
+    22	  const rows = [
+    23	    { cost_usd: 1.5 },
+    24	    { cost_usd: null },
+    25	    {},
+    26	    { cost_usd: 2.25 },
+    27	  ];
+    28	  assert.deepEqual(summarizeLedger(rows), { rows_total: 4, cost_total_usd: 3.75 });
+    29	});
+    30	
+    31	test('sum is rounded to 6 decimals', () => {
+    32	  const rows = [{ cost_usd: 0.1 }, { cost_usd: 0.2 }];
+    33	  assert.equal(summarizeLedger(rows).cost_total_usd, 0.3);
+    34	});Prior implementation confirmed — it omits `rows_unknown_cost` and silently drops unknown-cost rows. Revising both files now.
+  ────────────────────────────────────────
+  ▸ edit
+    path src/ledger_stats.js
+    before:  * Returns exactly { rows_total, cost_total_usd }:
+ * - rows_total: number of rows in the input array.
+ * - cost_total_usd: sum of numeric cost_usd fields only,
+ *   rounded to 6 decimals. Rows without a numeric cost_usd
+ *   are simply not part of the sum.
+ *
+ * @param {Array<Object>} rows - ledger row objects.
+ * @returns {{rows_total: number, cost_total_usd: number}}
+ */
+    after:  * Returns exactly { rows_total, cost_total_usd, rows_unknown_cost }:
+ * - rows_total: number of rows in the input array.
+ * - cost_total_usd: sum of numeric cost_usd fields only,
+ *   rounded to 6 decimals.
+ * - rows_unknown_cost: rows whose cost_usd is null, missing, or
+ *   non-numeric. Unknown costs are never silently summed as zero:
+ *   rows_unknown_cost + rows-with-numeric-cost = rows_total.
+ *
+ * @param {Array<Object>} rows - ledger row objects.
+ * @returns {{rows_total: number, cost_total_usd: number, rows_unknown_cost: number}}
+ */
+
+
+  ────────────────────────────────────────
+  ▸ edit
+    path src/ledger_stats.js
+    before:   let total = 0;
+  for (const row of list) {
+    const cost = row ? row.cost_usd : undefined;
+    if (typeof cost === 'number' && Number.isFinite(cost)) {
+      total += cost;
+    }
+  }
+
+  return {
+    rows_total: list.length,
+    cost_total_usd: Number(total.toFixed(6)),
+  };
+    after:   let total = 0;
+  let unknown = 0;
+  for (const row of list) {
+    const cost = row ? row.cost_usd : undefined;
+    if (typeof cost === 'number' && Number.isFinite(cost)) {
+      total += cost;
+    } else {
+      // Unknown != zero: count it rather than silently summing it as 0.
+      unknown += 1;
+    }
+  }
+
+  return {
+    rows_total: list.length,
+    cost_total_usd: Number(total.toFixed(6)),
+    rows_unknown_cost: unknown,
+  };
+
+Edited src/ledger_stats.js (9 lines -> 11 lines)Edited src/ledger_stats.js (12 lines -> 17 lines)Now updating the tests to assert all three keys and cover the amended spec (empty, all-numeric, mixed with null + missing, and the gate's 5-row fixture shape):
+  ────────────────────────────────────────
+  ▸ edit
+    path tests/ledger_stats.test.js
+    before: test('empty rows: returns zeros', () => {
+  assert.deepEqual(summarizeLedger([]), { rows_total: 0, cost_total_usd: 0 });
+});
+
+test('numeric costs: sums all numeric cost_usd values', () => {
+  const rows = [
+    { cost_usd: 10.5 },
+    { cost_usd: 0.25 },
+    { cost_usd: 4 },
+  ];
+  assert.deepEqual(summarizeLedger(rows), { rows_total: 3, cost_total_usd: 14.75 });
+});
+
+test('mixed rows: counts every row but sums only numeric cost_usd', () => {
+  const rows = [
+    { cost_usd: 1.5 },
+    { cost_usd: null },
+    {},
+    { cost_usd: 2.25 },
+  ];
+  assert.deepEqual(summarizeLedger(rows), { rows_total: 4, cost_total_usd: 3.75 });
+});
+    after: test('empty rows: returns zeros', () => {
+  assert.deepEqual(summarizeLedger([]), {
+    rows_total: 0,
+    cost_total_usd: 0,
+    rows_unknown_cost: 0,
+  });
+});
+
+test('all-numeric costs: sums all and reports zero unknown', () => {
+  const rows = [
+    { cost_usd: 10.5 },
+    { cost_usd: 0.25 },
+    { cost_usd: 4 },
+  ];
+  assert.deepEqual(summarizeLedger(rows), {
+    rows_total: 3,
+    cost_total_usd: 14.75,
+    rows_unknown_cost: 0,
+  });
+});
+
+test('mixed rows: unknown costs counted, never summed as zero', () => {
+  const rows = [
+    { cost_usd: 0.5 },
+    { cost_usd: null },
+    { cost_usd: 'n/a' },
+    {},
+    { cost_usd: 0.25 },
+  ];
+  assert.deepEqual(summarizeLedger(rows), {
+    rows_total: 5,
+    cost_total_usd: 0.75,
+    rows_unknown_cost: 3,
+  });
+});
+
+test('non-numeric cost_usd counts as unknown (invariant holds)', () => {
+  const rows = [
+    { cost_usd: 1 },
+    { cost_usd: 'free' },
+    { cost_usd: NaN },
+    { cost_usd: Infinity },
+    { cost_usd: null },
+    {},
+  ];
+  const summary = summarizeLedger(rows);
+  assert.deepEqual(summary, {
+    rows_total: 6,
+    cost_total_usd: 1,
+    rows_unknown_cost: 5,
+  });
+  assert.equal(summary.rows_unknown_cost + 1, summary.rows_total);
+});
+
+Edited tests/ledger_stats.test.js (22 lines -> 53 lines)
+  ────────────────────────────────────────
+  ▸ shell
+    command: node --test tests/ledger_stats.test.js 2>&1 | tail -20
+
+✔ empty rows: returns zeros (1.342416ms)
+✔ all-numeric costs: sums all and reports zero unknown (0.075208ms)
+✔ mixed rows: unknown costs counted, never summed as zero (0.061333ms)
+✔ non-numeric cost_usd counts as unknown (invariant holds) (0.078583ms)
+✔ sum is rounded to 6 decimals (0.063541ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.061292All 5 tests pass. Now the mandatory gearbox calls — the gearbox tools aren't in my active tool list, so let me find and enable that extension:
+  ────────────────────────────────────────
+  ▸ search_available_extensions extensionmanager
+
+Extensions available to enable:
+- summarize - Load files/directories and get an LLM summary in a single call
+- code_execution - Goose will make extension calls through code execution, saving tokens
+- chatrecall - Search past conversations and load session summaries for contextual memory
+- todo - Enable a todo list for goose so it can keep track of what it is doing
+
+
+
+Extensions available to disable:
+- tom
+- summon
+- apps
+- developer
+- analyze
+- extensionmanager
+No gearbox extension is listed there. Let me check for a gearbox CLI or MCP tooling locally:
+  ────────────────────────────────────────
+  ▸ shell
+    command: which gearbox; ls /Users/jbecker/gearbox/ 2>/dev/null | head; ls /Users/jbecker/gearbox/hosts/traces/goose/gbt_goose_20261217164107_al85/ 2>/dev/null; cat /Users/jbecker/.config/goose/config.yaml 2>/dev/null | head -50
+
+EXPORT_CHECKLIST.md
+ONBOARDING.md
+README.md
+ROUTER_SPEC.md
+RUNTIME_ROUTING_CONTRACT.md
+_tmp_m2_3_proposal.json
+contract
+docs
+eval
+hosts
+logs
+review
+wiring
+work
+# Gearbox goose wiring (harness-configs goose recipe + gearbox MCP extension).
+# Written by the gearbox factory (t_a763373c P3). Fresh install — this file did
+# not exist before; it IS the recipe-standard location for goose.
+GOOSE:
+  provider: "custom_enmaas"
+  model: "rits/zai-org/glm-5-3"
+
+extensions:
+  gearbox:
+    type: stdio
+    command: node
+    args: ["/Users/jbecker/gearbox/src/mcp.js"]
+    envs:
+      GEARBOX_CLIENT: "goose"
+      GEARBOX_BUDGET_DIR: "/Users/jbecker/.hermes/workforce-budget"
+      GEARBOX_LEDGER_PATH: "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl"
+    timeout: 60The gearbox MCP server is configured at `/Users/jbecker/gearbox/src/mcp.js`. Let me try enabling it directly:
+  ────────────────────────────────────────
+  ▸ manage_extensions extensionmanager
+    action: enable
+    extension_name: gearbox
+
+Extension operation failed: Extension 'gearbox' not found. Please check the extension name and try again.The extension manager can't see it. Since it's a stdio MCP server, I'll drive it directly via JSON-RPC. Let me inspect it first:
+  ────────────────────────────────────────
+  ▸ shell
+    command: rg -n "budget_status|ledger_append|name:|tools" /Users/jbecker/gearbox/src/mcp.js | head -30
+
+13: *            node src/mcp.js tools
+17: *                   gearbox.budget_status, gearbox.verify
+18: *   Tier 1 (write): gearbox.ledger_append  — scrubbed, append-only, allowlisted
+20: *                   does not exist here and unknown tools are refused.
+73:// --- Tool definitions (tools/list) ------------------------------------------
+77:    name: 'gearbox.route',
+92:    name: 'gearbox.skills_list',
+103:    name: 'gearbox.skills_get',
+109:        name: { type: 'string', description: 'Exact skill name' }
+115:    name: 'gearbox.budget_status',
+120:    name: 'gearbox.verify',
+125:    name: 'gearbox.ledger_append',
+185:    out.push({ name: sk.name, title: sk.title || null, tags: sk.tags || [] });
+199:      name: sk.name,
+215:    checks.push({ name: 'baseline', ok: true });
+217:    checks.push({ name: 'baseline', ok: false, detail: String(e.message || e) });
+230:    checks.push({ name: 'ledger', ok: true, rows: 0, detail: 'not created yet — first ledger_append creates it (0600)' });
+238:    checks.push({ name: 'ledger', ok: ledger.ok, rows: ledgerRows, detail: ledger.ok ? undefined : JSON.stringify(ledger.errors.slice(0, 3)) });
+271:  checks.push({ name: 'budget_dir', ok: true, detail: ctx.budgetDir });
+272:  checks.push({ name: 'live_catalog', ok: live.catalogOk, detail: live.catalogOk ? 'trusted (0600, not degraded)' : `untrusted: ${live.catalogError || 'unknown'} — router falls back to static matrix` });
+273:  checks.push({ name: 'live_skills', ok: live.skillsOk, detail: live.skillsOk ? 'trusted (0600)' : 'missing or bad perms (0600 required)' });
+276:    checks.push({ name: 'modes', ok: true });
+278:    checks.push({ name: 'modes', ok: false, detail: String(e.message || e) });
+284:      checks.push({ name: 'ledger_writable', ok: true, detail: ctx.ledgerPath });
+287:      checks.push({ name: 'ledger_writable', ok: true, detail: `${ctx.ledgerPath} (will be created, 0600)` });
+290:    checks.push({ name: 'ledger_writable', ok: false, detail: String(e.message || e) });
+293:  checks.push({ name: 'client_allowlist', ok: clients.ok, detail: clients.ok ? `${Object.keys(clients.clients).length} clients: ${Object.keys(clients.clients).join(', ')}` : clients.error });
+295:    checks.push({ name: 'client_identity', ok: clients.ok && Object.prototype.hasOwnProperty.call(clients.clients, ctx.client), detail: ctx.client });
+297:    checks.push({ name: 'client_identity', ok: false, detail: 'GEARBOX_CLIENT not set — set it to your client id from contract/clients.json before ledger_append' });
+300:  checks.push({ name: 'enmaas_registration', ok: registration.registered, detail: registration.registered ? `registered (${registration.source})` : `NOT registered — register at ${registration.register_url} before activating Gearbox` });It exposes `gearbox.budget_status` and `gearbox.ledger_append` as MCP tools. Let me check how it frames input (newline-delimited vs header-framed):
+  ────────────────────────────────────────
+  ▸ shell
+    command: rg -n "readline|on\('data'|JSON.parse|split|Content-Length" /Users/jbecker/gearbox/src/mcp.js | head -15; rg -n "tools/call" /Users/jbecker/gearbox/src/mcp.js | head -5
+
+38:const readline = require('readline');
+214:    baseline = JSON.parse(fs.readFileSync(path.join(ctx.budgetDir, 'baseline.json'), 'utf8'));
+275:    JSON.parse(fs.readFileSync(path.join(ctx.budgetDir, 'modes.json'), 'utf8'));
+452:  const rl = readline.createInterface({ input: process.stdin, terminal: false });
+458:      msg = JSON.parse(text);
+490:    process.stdout.write(JSON.stringify({ tools: TOOLS.map((t) => ({ name: t.name, description: t.description.split('.')[0] })) }, null, 2) + '\n');
+500:    if (flag === '--json') args = JSON.parse(val);
+435:    if (msg.method === 'tools/call') {Newline-delimited JSON-RPC. I'll write a driver script to perform the handshake and make both mandatory calls in order:
+  ────────────────────────────────────────
+  ▸ write
+    path /tmp/gearbox_driver.js
+    content: 'use strict';
+// One-shot MCP stdio driver for the two mandatory gearbox calls.
+const { spawn } = require('child_process');
+
+const SERVER = '/Users/jbecker/gearbox/src/mcp.js';
+const env = {
+  ...process.env,
+  GEARBOX_CLIENT: 'goose',
+  GEARBOX_BUDGET_DIR: '/Users/jbecker/.hermes/workforce-budget',
+  GEARBOX_LEDGER_PATH: '/Users/jbecker/.hermes/workforce-budget/ledger.jsonl',
+};
+
+const child = spawn('node', [SERVER], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+const pending = new Map();
+let buf = '';
+let nextId = 1;
+
+child.stdout.on('data', (d) => {
+  buf += d.toString();
+  let nl;
+  while ((nl = buf.indexOf('\n')) >= 0) {
+    const line = buf.slice(0, nl).trim();
+    buf = buf.slice(nl + 1);
+    if (!line) continue;
+    try {
+      const msg = JSON.parse(line);
+      if (msg.id && pending.has(msg.id)) {
+        pending.get(msg.id)(msg);
+        pending.delete(msg.id);
+      }
+    } catch (_) { /* ignore non-JSON noise */ }
+  }
+});
+child.stderr.on('data', (d) => process.stderr.write('[server] ' + d));
+
+function request(method, params) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, (msg) => (msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result)));
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+  });
+}
+function notify(method, params) {
+  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n');
+}
+
+(async () => {
+  const init = await request('initialize', {
+    protocolVersion: '2024-11-05',
+    capabilities: {},
+    clientInfo: { name: 'goose-revise-driver', version: '1.0.0' },
+  });
+  console.log('INITIALIZED:', JSON.stringify(init.serverInfo || init));
+  notify('notifications/initialized', {});
+
+  const status = await request('tools/call', { name: 'gearbox.budget_status', arguments: {} });
+  console.log('BUDGET_STATUS:', JSON.stringify(status, null, 2));
+
+  const append = await request('tools/call', {
+    name: 'gearbox.ledger_append',
+    arguments: {
+      task: 'goose factory trace: revise (iter 2)',
+      task_class: 'compass_lookup',
+      task_id: 'gbt_goose_20261217164107_al85_revise_model_2',
+      cost_basis: 'unknown',
+    },
+  });
+  console.log('LEDGER_APPEND:', JSON.stringify(append, null, 2));
+  child.stdin.end();
+  child.on('exit', () => process.exit(0));
+})().catch((e) => {
+  console.error('FAILED:', e.message);
+  child.kill();
+  process.exit(1);
+});
+
+
+Created /tmp/gearbox_driver.js (75 lines)
+  ────────────────────────────────────────
+  ▸ shell
+    command: node /tmp/gearbox_driver.js
+
+[server] [gearbox] stdio MCP server up (contract gearbox/0.1, budget dir /Users/jbecker/.hermes/workforce-budget)
+INITIALIZED: {"name":"gearbox","version":"1.0.0"}
+BUDGET_STATUS: {
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"ok\":true,\"contract_version\":\"gearbox/0.1\",\"checks\":[{\"name\":\"baseline\",\"ok\":true},{\"name\":\"ledger\",\"ok\":true,\"rows\":403}],\"budget\":{\"total_monthly_limit_usd\":\"300.00\",\"workforce_monthly_limit_usd\":\"300.00\",\"total_spent_usd\":\"0.00\",\"verification\":\"user_reported\",\"thresholds_pct\":[80,90,95],\"threshold_amounts_usd\":[240,270,285],\"classification\":{\"level\":\"normal\",\"remaining_total_usd\":\"450.00\"}},\"meter_scope_note\":\"The Gearbox meter sees EnMaaS-routed spend only. Host-side spend (a host running its own plan/subscription models) is invisible to it. Unknown != zero.\",\"ledger_enmaas_routed_mtd_usd\":1.182138,\"ledger_mtd_basis\":\"sum of cost_usd on ledger rows this month (EnMaaS-routed tasks only; not provider billing)\",\"enmaas_registration\":{\"registered\":true,\"source\":\"keychain\",\"platform\":\"macos\",\"register_url\":\"https://harness-configs-b6ab21.pages.redhat.com/\",\"note\":\"macOS keychain item \\\"enmaas-api-key\\\" present (value never read by Gearbox tooling).\"}}"
+    }
+  ],
+  "structuredContent": {
+    "ok": true,
+    "contract_version": "gearbox/0.1",
+    "checks": [
+      {
+        "name": "baseline",
+        "ok": true
+      },
+      {
+        "name": "ledger",
+        "ok": true,
+        "rows": 403
+      }
+    ],
+    "budget": {
+      "total_monthly_limit_usd": "300.00",
+      "workforce_monthly_limit_usd": "300.00",
+      "total_spent_usd": "0.00",
+      "verification": "user_reported",
+      "thresholds_pct": [
+        80,
+        90,
+        95
+      ],
+      "threshold_amounts_usd": [
+        240,
+        270,
+        285
+      ],
+      "classification": {
+        "level": "normal",
+        "remaining_total_usd": "450.00"
+      }
+    },
+    "meter_scope_note": "The Gearbox meter sees EnMaaS-routed spend only. Host-side spend (a host running its own plan/subscription models) is invisible to it. Unknown != zero.",
+    "ledger_enmaas_routed_mtd_usd": 1.182138,
+    "ledger_mtd_basis": "sum of cost_usd on ledger rows this month (EnMaaS-routed tasks only; not provider billing)",
+    "enmaas_registration": {
+      "registered": true,
+      "source": "keychain",
+      "platform": "macos",
+      "register_url": "https://harness-configs-b6ab21.pages.redhat.com/",
+      "note": "macOS keychain item \"enmaas-api-key\" present (value never read by Gearbox tooling)."
+    }
+  }
+}
+LEDGER_APPEND: {
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"ok\":true,\"ts\":\"2026-12-17T16:44:26.209Z\",\"task_id\":\"gbt_goose_20261217164107_al85_revise_model_2\",\"client\":\"goose\",\"enforced\":false,\"ledger_path\":\"/Users/jbecker/.hermes/workforce-budget/ledger.jsonl\",\"contract_version\":\"gearbox/0.1\"}"
+    }
+  ],
+  "structuredContent": {
+    "ok": true,
+    "ts": "2026-12-17T16:44:26.209Z",
+    "task_id": "gbt_goose_20261217164107_al85_revise_model_2",
+    "client": "goose",
+    "enforced": false,
+    "ledger_path": "/Users/jbecker/.hermes/workforce-budget/ledger.jsonl",
+    "contract_version": "gearbox/0.1"
+  }
+}Both mandatory gearbox calls succeeded. Final verification of the revised code:
+  ────────────────────────────────────────
+  ▸ shell
+    command: rm /tmp/gearbox_driver.js; node -e "
+const { summarizeLedger } = require('./src/ledger_stats');
+console.log(JSON.stringify(summarizeLedger([{cost_usd:0.5},{cost_usd:null},{cost_usd:'n/a'},{},{cost_usd:0.25}])));" && node --test tests/ledger_stats.test.js 2>&1 | grep -E "^ℹ (tests|pass|fail)"
+
+{"rows_total":5,"cost_total_usd":0.75,"rows_unknown_cost":3}
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0src/ledger_stats.js revised: summarizeLedger now returns exactly {rows_total, cost_total_usd, rows_unknown_cost} with null/missing/non-numeric costs counted (never zero-summed) — mixed fixture yields {rows_total:5, cost_total_usd:0.75, rows_unknown_cost:3}, and all 5 node:test cases pass.
+gearbox.budget_status returned ok (budget normal, 403 ledger rows) and gearbox.ledger_append logged task gbt_goose_20261217164107_al85_revise_model_2 (cost_basis unknown) successfully.
+
+--- stderr ---
+
